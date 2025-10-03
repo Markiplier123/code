@@ -1,0 +1,484 @@
+{
+  "meta": {
+    "generated_at": "2025-09-05T02:04:28.784483",
+    "ecu": "HVAC",
+    "source": {
+      "word": "/mnt/data/21eti_UDS_RU_HVAC_PN_42_Actuator_Calibration.docx",
+      "excel": "/mnt/data/19eti_UDS_HVAC_PN-42-01-006 1.xlsx"
+    }
+  },
+  "logical_definitions": [
+    {
+      "ecu": "HVAC",
+      "xmit": "3103D003",
+      "identifier_type": "routine_id",
+      "identifier": "$D003",
+      "label": "Actuator Calibration Complete Flag",
+      "rx_tx": "RX",
+      "byte_index": 4,
+      "bit_index": 1,
+      "size_bytes": 0,
+      "size_bits": 1,
+      "data_type": "Table",
+      "conversion": {
+        "id": 2105,
+        "name": "True / False (1Bit)",
+        "kind": "table",
+        "units": "",
+        "factor_m": null,
+        "offset_b": null,
+        "formula": "",
+        "mask": "$1",
+        "min_hex": "$0",
+        "max_hex": "$1",
+        "raw_min": "",
+        "raw_max": "",
+        "scaled_min": null,
+        "scaled_max": null,
+        "table": [
+          {
+            "raw": "$0",
+            "text": "False"
+          },
+          {
+            "raw": "$1",
+            "text": "True"
+          }
+        ],
+        "length_type": "",
+        "min_length": null,
+        "max_length": null,
+        "encoding_type": ""
+      },
+      "source_trace": {
+        "primary_sheet": "Routines",
+        "identifier_block": "$D003 - Actuator Calibration ($D003)",
+        "rows_hint": "Byte 4 Bit 1 mapped from Word Logical Definitions for LID 30112"
+      }
+    },
+    {
+      "ecu": "HVAC",
+      "xmit": "3103D003",
+      "identifier_type": "routine_id",
+      "identifier": "$D003",
+      "label": "Actuator Calibration Active Flag",
+      "rx_tx": "RX",
+      "byte_index": 4,
+      "bit_index": 0,
+      "size_bytes": 0,
+      "size_bits": 1,
+      "data_type": "Table",
+      "conversion": {
+        "id": 2105,
+        "name": "True / False (1Bit)",
+        "kind": "table",
+        "units": "",
+        "factor_m": null,
+        "offset_b": null,
+        "formula": "",
+        "mask": "$1",
+        "min_hex": "$0",
+        "max_hex": "$1",
+        "raw_min": "",
+        "raw_max": "",
+        "scaled_min": null,
+        "scaled_max": null,
+        "table": [
+          {
+            "raw": "$0",
+            "text": "False"
+          },
+          {
+            "raw": "$1",
+            "text": "True"
+          }
+        ],
+        "length_type": "",
+        "min_length": null,
+        "max_length": null,
+        "encoding_type": ""
+      },
+      "source_trace": {
+        "primary_sheet": "Routines",
+        "identifier_block": "$D003 - Actuator Calibration ($D003)",
+        "rows_hint": "Byte 4 Bit 0 mapped from Word Logical Definitions for LID 30111"
+      }
+    },
+    {
+      "ecu": "HVAC",
+      "xmit": "3103D003",
+      "identifier_type": "routine_id",
+      "identifier": "$D003",
+      "label": "Actuator Calibration Timed Out Flag",
+      "rx_tx": "RX",
+      "byte_index": 4,
+      "bit_index": 3,
+      "size_bytes": 0,
+      "size_bits": 1,
+      "data_type": "Table",
+      "conversion": {
+        "id": 2105,
+        "name": "True / False (1Bit)",
+        "kind": "table",
+        "units": "",
+        "factor_m": null,
+        "offset_b": null,
+        "formula": "",
+        "mask": "$1",
+        "min_hex": "$0",
+        "max_hex": "$1",
+        "raw_min": "",
+        "raw_max": "",
+        "scaled_min": null,
+        "scaled_max": null,
+        "table": [
+          {
+            "raw": "$0",
+            "text": "False"
+          },
+          {
+            "raw": "$1",
+            "text": "True"
+          }
+        ],
+        "length_type": "",
+        "min_length": null,
+        "max_length": null,
+        "encoding_type": ""
+      },
+      "source_trace": {
+        "primary_sheet": "Routines",
+        "identifier_block": "$D003 - Actuator Calibration ($D003)",
+        "rows_hint": "Byte 4 Bit 3 mapped from Word Logical Definitions for LID 30114"
+      }
+    },
+    {
+      "ecu": "HVAC",
+      "xmit": "3103D003",
+      "identifier_type": "routine_id",
+      "identifier": "$D003",
+      "label": "Actuator Calibration Error Occurred Flag",
+      "rx_tx": "RX",
+      "byte_index": 4,
+      "bit_index": 2,
+      "size_bytes": 0,
+      "size_bits": 1,
+      "data_type": "Table",
+      "conversion": {
+        "id": 2105,
+        "name": "True / False (1Bit)",
+        "kind": "table",
+        "units": "",
+        "factor_m": null,
+        "offset_b": null,
+        "formula": "",
+        "mask": "$1",
+        "min_hex": "$0",
+        "max_hex": "$1",
+        "raw_min": "",
+        "raw_max": "",
+        "scaled_min": null,
+        "scaled_max": null,
+        "table": [
+          {
+            "raw": "$0",
+            "text": "False"
+          },
+          {
+            "raw": "$1",
+            "text": "True"
+          }
+        ],
+        "length_type": "",
+        "min_length": null,
+        "max_length": null,
+        "encoding_type": ""
+      },
+      "source_trace": {
+        "primary_sheet": "Routines",
+        "identifier_block": "$D003 - Actuator Calibration ($D003)",
+        "rows_hint": "Byte 4 Bit 2 mapped from Word Logical Definitions for LID 30113"
+      }
+    },
+    {
+      "ecu": "HVAC",
+      "xmit": "3103D003",
+      "identifier_type": "routine_id",
+      "identifier": "$D003",
+      "label": "Actuator 1 (Defrost Panel Door) Calibration Passed Flag",
+      "rx_tx": "RX",
+      "byte_index": 5,
+      "bit_index": 1,
+      "size_bytes": 0,
+      "size_bits": 1,
+      "data_type": "Table",
+      "conversion": {
+        "id": 2105,
+        "name": "True / False (1Bit)",
+        "kind": "table",
+        "units": "",
+        "factor_m": null,
+        "offset_b": null,
+        "formula": "",
+        "mask": "$1",
+        "min_hex": "$0",
+        "max_hex": "$1",
+        "raw_min": "",
+        "raw_max": "",
+        "scaled_min": null,
+        "scaled_max": null,
+        "table": [
+          {
+            "raw": "$0",
+            "text": "False"
+          },
+          {
+            "raw": "$1",
+            "text": "True"
+          }
+        ],
+        "length_type": "",
+        "min_length": null,
+        "max_length": null,
+        "encoding_type": ""
+      },
+      "source_trace": {
+        "primary_sheet": "Routines",
+        "identifier_block": "$D003 - Actuator Calibration ($D003)",
+        "rows_hint": "Byte 5 Bit 1 mapped from Word Logical Definitions for LID 33880"
+      }
+    },
+    {
+      "ecu": "HVAC",
+      "xmit": "3103D003",
+      "identifier_type": "routine_id",
+      "identifier": "$D003",
+      "label": "Actuator 2 (Right Temp) Calibration Passed Flag",
+      "rx_tx": "RX",
+      "byte_index": 5,
+      "bit_index": 2,
+      "size_bytes": 0,
+      "size_bits": 1,
+      "data_type": "Table",
+      "conversion": {
+        "id": 2105,
+        "name": "True / False (1Bit)",
+        "kind": "table",
+        "units": "",
+        "factor_m": null,
+        "offset_b": null,
+        "formula": "",
+        "mask": "$1",
+        "min_hex": "$0",
+        "max_hex": "$1",
+        "raw_min": "",
+        "raw_max": "",
+        "scaled_min": null,
+        "scaled_max": null,
+        "table": [
+          {
+            "raw": "$0",
+            "text": "False"
+          },
+          {
+            "raw": "$1",
+            "text": "True"
+          }
+        ],
+        "length_type": "",
+        "min_length": null,
+        "max_length": null,
+        "encoding_type": ""
+      },
+      "source_trace": {
+        "primary_sheet": "Routines",
+        "identifier_block": "$D003 - Actuator Calibration ($D003)",
+        "rows_hint": "Byte 5 Bit 2 mapped from Word Logical Definitions for LID 30120"
+      }
+    },
+    {
+      "ecu": "HVAC",
+      "xmit": "3103D003",
+      "identifier_type": "routine_id",
+      "identifier": "$D003",
+      "label": "Actuator 0 (Floor Door) Calibration Passed Flag",
+      "rx_tx": "RX",
+      "byte_index": 5,
+      "bit_index": 0,
+      "size_bytes": 0,
+      "size_bits": 1,
+      "data_type": "Table",
+      "conversion": {
+        "id": 2105,
+        "name": "True / False (1Bit)",
+        "kind": "table",
+        "units": "",
+        "factor_m": null,
+        "offset_b": null,
+        "formula": "",
+        "mask": "$1",
+        "min_hex": "$0",
+        "max_hex": "$1",
+        "raw_min": "",
+        "raw_max": "",
+        "scaled_min": null,
+        "scaled_max": null,
+        "table": [
+          {
+            "raw": "$0",
+            "text": "False"
+          },
+          {
+            "raw": "$1",
+            "text": "True"
+          }
+        ],
+        "length_type": "",
+        "min_length": null,
+        "max_length": null,
+        "encoding_type": ""
+      },
+      "source_trace": {
+        "primary_sheet": "Routines",
+        "identifier_block": "$D003 - Actuator Calibration ($D003)",
+        "rows_hint": "Byte 5 Bit 0 mapped from Word Logical Definitions for LID 30115"
+      }
+    },
+    {
+      "ecu": "HVAC",
+      "xmit": "3103D003",
+      "identifier_type": "routine_id",
+      "identifier": "$D003",
+      "label": "Actuator 4 (Left Temp) Calibration Passed Flag",
+      "rx_tx": "RX",
+      "byte_index": 5,
+      "bit_index": 4,
+      "size_bytes": 0,
+      "size_bits": 1,
+      "data_type": "Table",
+      "conversion": {
+        "id": 2105,
+        "name": "True / False (1Bit)",
+        "kind": "table",
+        "units": "",
+        "factor_m": null,
+        "offset_b": null,
+        "formula": "",
+        "mask": "$1",
+        "min_hex": "$0",
+        "max_hex": "$1",
+        "raw_min": "",
+        "raw_max": "",
+        "scaled_min": null,
+        "scaled_max": null,
+        "table": [
+          {
+            "raw": "$0",
+            "text": "False"
+          },
+          {
+            "raw": "$1",
+            "text": "True"
+          }
+        ],
+        "length_type": "",
+        "min_length": null,
+        "max_length": null,
+        "encoding_type": ""
+      },
+      "source_trace": {
+        "primary_sheet": "Routines",
+        "identifier_block": "$D003 - Actuator Calibration ($D003)",
+        "rows_hint": "Byte 5 Bit 4 mapped from Word Logical Definitions for LID 30118"
+      }
+    },
+    {
+      "ecu": "HVAC",
+      "xmit": "3103D003",
+      "identifier_type": "routine_id",
+      "identifier": "$D003",
+      "label": "Actuator 3 (Recirc) Calibration Passed Flag",
+      "rx_tx": "RX",
+      "byte_index": 5,
+      "bit_index": 3,
+      "size_bytes": 0,
+      "size_bits": 1,
+      "data_type": "Table",
+      "conversion": {
+        "id": 2105,
+        "name": "True / False (1Bit)",
+        "kind": "table",
+        "units": "",
+        "factor_m": null,
+        "offset_b": null,
+        "formula": "",
+        "mask": "$1",
+        "min_hex": "$0",
+        "max_hex": "$1",
+        "raw_min": "",
+        "raw_max": "",
+        "scaled_min": null,
+        "scaled_max": null,
+        "table": [
+          {
+            "raw": "$0",
+            "text": "False"
+          },
+          {
+            "raw": "$1",
+            "text": "True"
+          }
+        ],
+        "length_type": "",
+        "min_length": null,
+        "max_length": null,
+        "encoding_type": ""
+      },
+      "source_trace": {
+        "primary_sheet": "Routines",
+        "identifier_block": "$D003 - Actuator Calibration ($D003)",
+        "rows_hint": "Byte 5 Bit 3 mapped from Word Logical Definitions for LID 30117"
+      }
+    }
+  ],
+  "xmit_definitions": [
+    {
+      "ecu": "HVAC",
+      "xmit": "3101D003",
+      "service": "$31",
+      "subfunction": "$01",
+      "identifier_type": "routine_id",
+      "identifier": "$D003",
+      "purpose": "Start Routine",
+      "positive_response_prefix": "7101D003",
+      "io_control": {
+        "control_type": null,
+        "parameters": ""
+      },
+      "source_trace": {
+        "sheet": "Routines",
+        "identifier_block": "$D003 - Actuator Calibration ($D003)",
+        "rows_hint": ""
+      }
+    },
+    {
+      "ecu": "HVAC",
+      "xmit": "22F158",
+      "service": "$22",
+      "subfunction": null,
+      "identifier_type": "did",
+      "identifier": "$F158",
+      "purpose": "Read DID",
+      "positive_response_prefix": "62F158",
+      "io_control": {
+        "control_type": null,
+        "parameters": ""
+      },
+      "source_trace": {
+        "sheet": "Read Write Data",
+        "identifier_block": "$F158 - Vehicle Information",
+        "rows_hint": ""
+      }
+    }
+  ]
+}

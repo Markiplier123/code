@@ -1,0 +1,412 @@
+{
+  "meta": {
+    "generated_at": "2025-08-29T01:57:41.135114",
+    "ecu": "PCM",
+    "source": {
+      "word": "/mnt/data/19eti_KWP_D2_DD_DF_DJ_DP_DX_PCM_Var24_Stationary_DeSoot.docx",
+      "excel": "/mnt/data/19eti_KWP_PCM-24-06-019.xlsx"
+    }
+  },
+  "logical_definitions": [
+    {
+      "ecu": "PCM",
+      "xmit": "22A096",
+      "identifier_type": "did",
+      "identifier": "$A096",
+      "label": "Clutch Interlock Park Neutral Switch",
+      "rx_tx": "RX",
+      "byte_index": 3,
+      "bit_index": 0,
+      "size_bytes": 1,
+      "size_bits": 0,
+      "data_type": "Table",
+      "conversion": {
+        "kind": "table",
+        "id": 10270,
+        "name": "OFF/ON",
+        "units": "",
+        "factor_m": null,
+        "offset_b": null,
+        "formula": "",
+        "mask": "$FF",
+        "min_hex": "$00",
+        "max_hex": "$01",
+        "raw_min": "$00",
+        "raw_max": "$01",
+        "scaled_min": null,
+        "scaled_max": null,
+        "table": [
+          {
+            "raw": "$00",
+            "text": "Off"
+          },
+          {
+            "raw": "$01",
+            "text": "On"
+          }
+        ],
+        "length_type": "",
+        "min_length": null,
+        "max_length": null,
+        "encoding_type": ""
+      },
+      "source_trace": {
+        "primary_sheet": "Read Write Data",
+        "identifier_block": "$A096 - Clutch Interlock Park Neutral Switch",
+        "rows_hint": "Byte 3 [bit 0]"
+      }
+    },
+    {
+      "ecu": "PCM",
+      "xmit": "22A043",
+      "identifier_type": "did",
+      "identifier": "$A043",
+      "label": "Average Fuel Level",
+      "rx_tx": "RX",
+      "byte_index": 3,
+      "bit_index": 0,
+      "size_bytes": 2,
+      "size_bits": 0,
+      "data_type": "Unsigned",
+      "conversion": {
+        "kind": "linear",
+        "id": 8983,
+        "name": "0 to 100%(0.00390625,0,0)",
+        "units": "%",
+        "factor_m": 0.00390625,
+        "offset_b": 0.0,
+        "formula": "",
+        "mask": "$FFFF",
+        "min_hex": "$0000",
+        "max_hex": "$6400",
+        "raw_min": "$0000",
+        "raw_max": "$6400",
+        "scaled_min": 0.0,
+        "scaled_max": 100.0,
+        "table": [],
+        "length_type": "",
+        "min_length": null,
+        "max_length": null,
+        "encoding_type": ""
+      },
+      "source_trace": {
+        "primary_sheet": "Read Write Data",
+        "identifier_block": "$A043 - Average Fuel Level",
+        "rows_hint": "Byte 3 [bit 0]"
+      }
+    },
+    {
+      "ecu": "PCM",
+      "xmit": "21EA",
+      "identifier_type": "did",
+      "identifier": "$EA",
+      "label": "Automatic Transmission Equipped",
+      "rx_tx": "RX",
+      "byte_index": 2,
+      "bit_index": 5,
+      "size_bytes": 0,
+      "size_bits": 1,
+      "data_type": "Table",
+      "conversion": {
+        "kind": "table",
+        "id": 130,
+        "name": "True / False",
+        "units": "",
+        "factor_m": null,
+        "offset_b": null,
+        "formula": "",
+        "mask": "$01",
+        "min_hex": "$00",
+        "max_hex": "$01",
+        "raw_min": "$00",
+        "raw_max": "$01",
+        "scaled_min": null,
+        "scaled_max": null,
+        "table": [
+          {
+            "raw": "$00",
+            "text": "False"
+          },
+          {
+            "raw": "$01",
+            "text": "True"
+          }
+        ],
+        "length_type": "",
+        "min_length": null,
+        "max_length": null,
+        "encoding_type": ""
+      },
+      "source_trace": {
+        "primary_sheet": "Read Write Data",
+        "identifier_block": "$EA - ECU Qualification",
+        "rows_hint": "Byte 2 [bit 5]"
+      }
+    },
+    {
+      "ecu": "PCM",
+      "xmit": "33B2",
+      "identifier_type": "routine_id",
+      "identifier": "$B2",
+      "label": "Soot Fill Monitor Status",
+      "rx_tx": "RX",
+      "byte_index": 3,
+      "bit_index": 0,
+      "size_bytes": 1,
+      "size_bits": 0,
+      "data_type": "Table",
+      "conversion": {
+        "kind": "table",
+        "id": 13677,
+        "name": "Soot fill Monitor Status",
+        "units": "",
+        "factor_m": null,
+        "offset_b": null,
+        "formula": "",
+        "mask": "$FF",
+        "min_hex": "$00",
+        "max_hex": "$04",
+        "raw_min": "$00",
+        "raw_max": "$04",
+        "scaled_min": null,
+        "scaled_max": null,
+        "table": [
+          {
+            "raw": "$00",
+            "text": "Normal"
+          },
+          {
+            "raw": "$01",
+            "text": "Low"
+          },
+          {
+            "raw": "$02",
+            "text": "Medium"
+          },
+          {
+            "raw": "$03",
+            "text": "High"
+          },
+          {
+            "raw": "$04",
+            "text": "Severe"
+          }
+        ],
+        "length_type": "",
+        "min_length": null,
+        "max_length": null,
+        "encoding_type": ""
+      },
+      "source_trace": {
+        "primary_sheet": "Routines",
+        "identifier_block": "$B2 - Stationary De-Soot",
+        "rows_hint": "Byte 3 [bit 0]"
+      }
+    },
+    {
+      "ecu": "PCM",
+      "xmit": "33B2",
+      "identifier_type": "routine_id",
+      "identifier": "$B2",
+      "label": "Stationary Desoot Status",
+      "rx_tx": "RX",
+      "byte_index": 2,
+      "bit_index": 0,
+      "size_bytes": 1,
+      "size_bits": 0,
+      "data_type": "Table",
+      "conversion": {
+        "kind": "table",
+        "id": 12969,
+        "name": "De-soot status",
+        "units": "",
+        "factor_m": null,
+        "offset_b": null,
+        "formula": "",
+        "mask": "$FF",
+        "min_hex": "$00",
+        "max_hex": "$16",
+        "raw_min": "$00",
+        "raw_max": "$16",
+        "scaled_min": null,
+        "scaled_max": null,
+        "table": [
+          {
+            "raw": "$00",
+            "text": "Inactive"
+          },
+          {
+            "raw": "$01",
+            "text": "Active"
+          },
+          {
+            "raw": "$02",
+            "text": "Complete"
+          },
+          {
+            "raw": "$03",
+            "text": "ECM Faults"
+          },
+          {
+            "raw": "$04",
+            "text": "ECM Prohibited"
+          },
+          {
+            "raw": "$05",
+            "text": "Clutch or Brake Pressed"
+          },
+          {
+            "raw": "$06",
+            "text": "Parking Brake Not Pressed"
+          },
+          {
+            "raw": "$07",
+            "text": "Throttle Above Threshold"
+          },
+          {
+            "raw": "$08",
+            "text": "Transmission in gear"
+          },
+          {
+            "raw": "$09",
+            "text": "PTO Active"
+          },
+          {
+            "raw": "$10",
+            "text": "Sensors Above or Below Threshold"
+          },
+          {
+            "raw": "$11",
+            "text": "Vehicle Speed"
+          },
+          {
+            "raw": "$12",
+            "text": "Retarder Request"
+          },
+          {
+            "raw": "$13",
+            "text": "EGR or VGT Sys Fail"
+          },
+          {
+            "raw": "$14",
+            "text": "Eng Control State"
+          },
+          {
+            "raw": "$15",
+            "text": "Eng Prot or Idle SD"
+          },
+          {
+            "raw": "$16",
+            "text": "Engine Warmup"
+          }
+        ],
+        "length_type": "",
+        "min_length": null,
+        "max_length": null,
+        "encoding_type": ""
+      },
+      "source_trace": {
+        "primary_sheet": "Routines",
+        "identifier_block": "$B2 - Stationary De-Soot",
+        "rows_hint": "Byte 2 [bit 0]"
+      }
+    }
+  ],
+  "xmit_definitions": [
+    {
+      "ecu": "PCM",
+      "xmit": "22A096",
+      "service": "$22",
+      "subfunction": null,
+      "identifier_type": "did",
+      "identifier": "$A096",
+      "purpose": "Read DID",
+      "positive_response_prefix": "62A096",
+      "io_control": {
+        "control_type": null,
+        "parameters": ""
+      },
+      "source_trace": {
+        "sheet": "Read Write Data",
+        "identifier_block": "$A096 - Clutch Interlock Park Neutral Switch",
+        "rows_hint": ""
+      }
+    },
+    {
+      "ecu": "PCM",
+      "xmit": "22A043",
+      "service": "$22",
+      "subfunction": null,
+      "identifier_type": "did",
+      "identifier": "$A043",
+      "purpose": "Read DID",
+      "positive_response_prefix": "62A043",
+      "io_control": {
+        "control_type": null,
+        "parameters": ""
+      },
+      "source_trace": {
+        "sheet": "Read Write Data",
+        "identifier_block": "$A043 - Average Fuel Level",
+        "rows_hint": ""
+      }
+    },
+    {
+      "ecu": "PCM",
+      "xmit": "21EA",
+      "service": "$21",
+      "subfunction": null,
+      "identifier_type": "did",
+      "identifier": "$EA",
+      "purpose": "Read DID",
+      "positive_response_prefix": "61EA",
+      "io_control": {
+        "control_type": null,
+        "parameters": ""
+      },
+      "source_trace": {
+        "sheet": "Read Write Data",
+        "identifier_block": "$EA - ECU Qualification",
+        "rows_hint": ""
+      }
+    },
+    {
+      "ecu": "PCM",
+      "xmit": "33B2",
+      "service": "$33",
+      "subfunction": null,
+      "identifier_type": "routine_id",
+      "identifier": "$B2",
+      "purpose": "Request Routine Results",
+      "positive_response_prefix": "73B2",
+      "io_control": {
+        "control_type": null,
+        "parameters": ""
+      },
+      "source_trace": {
+        "sheet": "Routines",
+        "identifier_block": "$B2 - Stationary De-Soot",
+        "rows_hint": ""
+      }
+    },
+    {
+      "ecu": "PCM",
+      "xmit": "31B2",
+      "service": "$31",
+      "subfunction": null,
+      "identifier_type": "routine_id",
+      "identifier": "$B2",
+      "purpose": "Start Routine",
+      "positive_response_prefix": "71B2",
+      "io_control": {
+        "control_type": null,
+        "parameters": ""
+      },
+      "source_trace": {
+        "sheet": "Routines",
+        "identifier_block": "$B2 - Stationary De-Soot",
+        "rows_hint": ""
+      }
+    }
+  ]
+}

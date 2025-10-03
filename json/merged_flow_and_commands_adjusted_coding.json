@@ -1,0 +1,1395 @@
+{
+  "metadata": {
+    "main_title": "JK Program Variant Coding",
+    "source_doc": "16eti_UDS_JK_ECM_JKProgram_Variant_Coding.docx",
+    "date": "",
+    "confidential": false,
+    "applies": {
+      "document_type": "",
+      "protocols_standards": [],
+      "systems": [],
+      "topics": []
+    }
+  },
+  "flow": [
+    {
+      "id": "1",
+      "title": "standard mechanical fan",
+      "action": "javascript",
+      "Javascript Expression": [
+        "0000000040000000000091A0000000000000000000000000"
+      ],
+      "store_as": "Result,$VarString1",
+      "name": "javascript_standardMechanicalFan"
+    },
+    {
+      "id": "2",
+      "title": "Electric Fan",
+      "action": "javascript",
+      "Javascript Expression": [
+        "00000000400000000000D1A0000000000000000000000000"
+      ],
+      "store_as": "Result,$VarString2",
+      "name": "javascript_electricFan"
+    },
+    {
+      "id": "3",
+      "title": "Intro",
+      "action": "display",
+      "message": "This feature will program the variant coding. This feature must be done before programming injectors or writing the VIN.",
+      "wait_for_user": true,
+      "name": "display_intro"
+    },
+    {
+      "id": "4",
+      "title": "Engine must NOT be running",
+      "action": "display",
+      "message": "In Order To Perform This Test, The Engine Must NOT Be Running.",
+      "wait_for_user": true,
+      "name": "display_engineMustNotBeRunning"
+    },
+    {
+      "id": "5",
+      "title": "Read RPM",
+      "action": "read",
+      "ecu": "PCM",
+      "logical_id": "96",
+      "store_as": "$RPM",
+      "xmit": "22016F",
+      "byte": 14,
+      "bit": 0,
+      "full_command_can": {
+        "name": "22016F_14_0_readRpm",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "03 22 01 6F 00 00 00 00",
+        "can_request": "22016F",
+        "direction": "RX"
+      },
+      "items": [
+        {
+          "name": "22016F_14_2_0_engineSpeed",
+          "byte": 14,
+          "bit": 0,
+          "store_as": "$RPM",
+          "logical_id": "96"
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "EEPROM Variant Coding Write Status Failed"
+      }
+    },
+    {
+      "id": "6.1",
+      "title": "Is Engine Running?",
+      "action": "branch",
+      "condition": "$RPM>=0x0226",
+      "if_true_goto": "6.1.1",
+      "if_false_goto": "6.2.1",
+      "name": "branch_isEngineRunning"
+    },
+    {
+      "id": "6.1.1",
+      "title": "1 sec",
+      "action": "delay_ms",
+      "delay_ms": 1000,
+      "name": "delayMs_1Sec"
+    },
+    {
+      "id": "6.1.2",
+      "title": "Goto Section 4: Engine must NOT be running",
+      "action": "goto",
+      "target": "4",
+      "name": "goto_engineMustNotBeRunning"
+    },
+    {
+      "id": "6.2.1",
+      "title": "Elect Fan?",
+      "action": "choice",
+      "message": "Is the vehicle equipped with an electric engine fan? Note that the wrong configuration will disable the engine fan and possibly cause engine damage!",
+      "options": [
+        {
+          "label": "Electric fan",
+          "value": "true",
+          "default": 1
+        },
+        {
+          "label": "Mechanical engine fan",
+          "value": "false",
+          "default": 0
+        }
+      ],
+      "store_as": "Selection,$fan",
+      "wait_for_user": true,
+      "name": "choice_electFan"
+    },
+    {
+      "id": "6.2.2",
+      "title": "Goto Section 7:",
+      "action": "goto",
+      "target": "7",
+      "name": "goto_section7"
+    },
+    {
+      "id": "7.1",
+      "title": "",
+      "action": "branch",
+      "condition": "$fan == true",
+      "if_true_goto": "7.1.1",
+      "if_false_goto": "7.2.1",
+      "name": "branch_electricFanCheck"
+    },
+    {
+      "id": "7.1.1",
+      "title": "Electric Fan",
+      "action": "write",
+      "ecu": "PCM",
+      "logical_id": "15183",
+      "store_as": "",
+      "xmit": "2E0161",
+      "data": "$VarString2",
+      "byte": 3,
+      "bit": 0,
+      "full_command_can": {
+        "name": "2E0161_electricFan",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "",
+        "frame_bytes": "",
+        "can_request": "2E0161",
+        "direction": "TX"
+      },
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Programming of Variant Coding Failed"
+      }
+    },
+    {
+      "id": "7.1.2",
+      "title": "Speed Control?",
+      "action": "choice",
+      "message": "Is this vehicle equipped with speed control?",
+      "options": [
+        {
+          "label": "Yes",
+          "value": "true",
+          "default": 1
+        },
+        {
+          "label": "No",
+          "value": "false",
+          "default": 0
+        }
+      ],
+      "store_as": "Selection,$SpeedControlResp",
+      "wait_for_user": true,
+      "name": "choice_speedControl"
+    },
+    {
+      "id": "7.1.3",
+      "title": "Goto Section 8:",
+      "action": "goto",
+      "target": "8",
+      "name": "goto_section8"
+    },
+    {
+      "id": "7.2.1",
+      "title": "Standard Michanical",
+      "action": "write",
+      "ecu": "PCM",
+      "logical_id": "15183",
+      "store_as": "",
+      "xmit": "2E0161",
+      "data": "$VarString1",
+      "byte": 3,
+      "bit": 0,
+      "full_command_can": {
+        "name": "2E0161_standardMichanical",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "",
+        "frame_bytes": "",
+        "can_request": "2E0161",
+        "direction": "TX"
+      },
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Programming of Variant Coding Failed"
+      }
+    },
+    {
+      "id": "7.2.2",
+      "title": "Goto Section 7.1.2: Speed Control?",
+      "action": "goto",
+      "target": "7.1.2",
+      "name": "goto_speedControl"
+    },
+    {
+      "id": "8.1",
+      "title": "",
+      "action": "branch",
+      "condition": "$SpeedControlResp == true",
+      "if_true_goto": "8.1.1",
+      "if_false_goto": "8.2.1",
+      "name": "branch_speedControlCheck"
+    },
+    {
+      "id": "8.1.1",
+      "title": "Verify Speed Control",
+      "action": "write",
+      "ecu": "PCM",
+      "logical_id": "28223",
+      "store_as": "",
+      "xmit": "2E02D1",
+      "data": "01",
+      "byte": 3,
+      "bit": 0,
+      "full_command_can": {
+        "name": "2E02D1_verifySpeedControl",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "04 2E 02 D1 01 00 00 00",
+        "can_request": "2E02D1",
+        "direction": "TX"
+      },
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to verify speed control."
+      }
+    },
+    {
+      "id": "8.1.2",
+      "title": "AIr Conditioning?",
+      "action": "choice",
+      "message": "Is this vehicle Equipped with AC?",
+      "options": [
+        {
+          "label": "Yes",
+          "value": "true",
+          "default": 1
+        },
+        {
+          "label": "No",
+          "value": "false",
+          "default": 0
+        }
+      ],
+      "store_as": "Selection,$AirCondResp",
+      "wait_for_user": true,
+      "name": "choice_airConditioning"
+    },
+    {
+      "id": "8.1.3",
+      "title": "Goto Section 9:",
+      "action": "goto",
+      "target": "9",
+      "name": "goto_section9"
+    },
+    {
+      "id": "8.2.1",
+      "title": "Verify Speed Control",
+      "action": "write",
+      "ecu": "PCM",
+      "logical_id": "28223",
+      "store_as": "",
+      "xmit": "2E02D1",
+      "data": "00",
+      "byte": 3,
+      "bit": 0,
+      "full_command_can": {
+        "name": "2E02D1_verifySpeedControl",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "04 2E 02 D1 00 00 00 00",
+        "can_request": "2E02D1",
+        "direction": "TX"
+      },
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to verify speed control."
+      }
+    },
+    {
+      "id": "8.2.2",
+      "title": "Goto Section 8.1.2: AIr Conditioning?",
+      "action": "goto",
+      "target": "8.1.2",
+      "name": "goto_airConditioning"
+    },
+    {
+      "id": "9.1",
+      "title": "",
+      "action": "branch",
+      "condition": "$AirCondResp == true",
+      "if_true_goto": "9.1.1",
+      "if_false_goto": "9.2.1",
+      "name": "branch_airConditioningCheck"
+    },
+    {
+      "id": "9.1.1",
+      "title": "Verify A/C",
+      "action": "write",
+      "ecu": "PCM",
+      "logical_id": "30861",
+      "store_as": "",
+      "xmit": "2E02D2",
+      "data": "01",
+      "byte": 3,
+      "bit": 0,
+      "full_command_can": {
+        "name": "2E02D2_verifyAC",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "04 2E 02 D2 01 00 00 00",
+        "can_request": "2E02D2",
+        "direction": "TX"
+      },
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to verify AC control."
+      }
+    },
+    {
+      "id": "9.1.2",
+      "title": "4 x 4 control",
+      "action": "write",
+      "ecu": "PCM",
+      "logical_id": "29493",
+      "store_as": "",
+      "xmit": "2E02D3",
+      "data": "01",
+      "byte": 3,
+      "bit": 0,
+      "full_command_can": {
+        "name": "2E02D3_4X4Control",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "04 2E 02 D3 01 00 00 00",
+        "can_request": "2E02D3",
+        "direction": "TX"
+      },
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to verify 4X4 Control"
+      }
+    },
+    {
+      "id": "9.1.3",
+      "title": "ABS/EPS?",
+      "action": "choice",
+      "message": "Is this vehicle Equipped with ABS/ESP?",
+      "options": [
+        {
+          "label": "Yes",
+          "value": "true",
+          "default": 1
+        },
+        {
+          "label": "No",
+          "value": "false",
+          "default": 0
+        }
+      ],
+      "store_as": "Selection,$EspResp",
+      "wait_for_user": true,
+      "name": "choice_absEps"
+    },
+    {
+      "id": "9.1.4",
+      "title": "Goto Section 10:",
+      "action": "goto",
+      "target": "10",
+      "name": "goto_section10"
+    },
+    {
+      "id": "9.2.1",
+      "title": "Verify A/C",
+      "action": "write",
+      "ecu": "PCM",
+      "logical_id": "30861",
+      "store_as": "",
+      "xmit": "2E02D2",
+      "data": "00",
+      "byte": 3,
+      "bit": 0,
+      "full_command_can": {
+        "name": "2E02D2_verifyAC",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "04 2E 02 D2 00 00 00 00",
+        "can_request": "2E02D2",
+        "direction": "TX"
+      },
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to verify AC control."
+      }
+    },
+    {
+      "id": "9.2.2",
+      "title": "Goto Section 9.1.2: 4 x 4 control",
+      "action": "goto",
+      "target": "9.1.2",
+      "name": "goto_4X4Control"
+    },
+    {
+      "id": "10.1",
+      "title": "",
+      "action": "branch",
+      "condition": "$EspResp == true",
+      "if_true_goto": "10.1.1",
+      "if_false_goto": "10.2.1",
+      "name": "branch_absEpsCheck"
+    },
+    {
+      "id": "10.1.1",
+      "title": "Verify ABS/ESP",
+      "action": "write",
+      "ecu": "PCM",
+      "logical_id": "29495",
+      "store_as": "",
+      "xmit": "2E02D4",
+      "data": "01",
+      "byte": 3,
+      "bit": 0,
+      "full_command_can": {
+        "name": "2E02D4_verifyAbsEsp",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "04 2E 02 D4 01 00 00 00",
+        "can_request": "2E02D4",
+        "direction": "TX"
+      },
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to verify ABS/ESP control"
+      }
+    },
+    {
+      "id": "10.1.2",
+      "title": "Activate Fuel Pump",
+      "action": "write",
+      "ecu": "PCM",
+      "logical_id": "29355",
+      "store_as": "",
+      "xmit": "2E034D",
+      "data": "01",
+      "byte": 3,
+      "bit": 0,
+      "full_command_can": {
+        "name": "2E034D_activateFuelPump",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "04 2E 03 4D 01 00 00 00",
+        "can_request": "2E034D",
+        "direction": "TX"
+      },
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to Activate the Fuel Pump, that may result in No Crank situation"
+      }
+    },
+    {
+      "id": "10.1.3",
+      "title": "EPROM Variant Coding",
+      "action": "write",
+      "ecu": "PCM",
+      "logical_id": "29399",
+      "store_as": "",
+      "xmit": "2E02C0",
+      "data": "0000",
+      "byte": 3,
+      "bit": 2,
+      "full_command_can": {
+        "name": "2E02C0_epromVariantCoding",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "05 2E 02 C0 00 00 00 00",
+        "can_request": "2E02C0",
+        "direction": "TX"
+      },
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "EEPROM Variant Coding Write Status Failed"
+      }
+    },
+    {
+      "id": "10.1.4",
+      "title": "ECU Reset",
+      "action": "switch",
+      "mode": "Reset",
+      "ecu": "PCM",
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to perform ECU Reset."
+      },
+      "name": "switch_ecuReset"
+    },
+    {
+      "id": "10.1.5",
+      "title": "Goto Section 11: ECU Reset Success?",
+      "action": "goto",
+      "target": "11",
+      "name": "goto_ecuResetSuccess"
+    },
+    {
+      "id": "10.2.1",
+      "title": "Verify ESP",
+      "action": "write",
+      "ecu": "PCM",
+      "logical_id": "29495",
+      "store_as": "",
+      "xmit": "2E02D4",
+      "data": "00",
+      "byte": 3,
+      "bit": 0,
+      "full_command_can": {
+        "name": "2E02D4_verifyEsp",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "04 2E 02 D4 00 00 00 00",
+        "can_request": "2E02D4",
+        "direction": "TX"
+      },
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to verify ABS/ESP control"
+      }
+    },
+    {
+      "id": "10.2.2",
+      "title": "Goto Section 10.1.2: Activate Fuel Pump",
+      "action": "goto",
+      "target": "10.1.2",
+      "name": "goto_activateFuelPump"
+    },
+    {
+      "id": "11.1",
+      "title": "ECU Reset Success?",
+      "action": "branch",
+      "condition": "$bHardReset",
+      "if_true_goto": "11.1.1",
+      "if_false_goto": "11.2.1",
+      "name": "branch_ecuResetSuccess"
+    },
+    {
+      "id": "11.1.1",
+      "title": "Success",
+      "action": "display",
+      "message": "Programming of Variant Coding Passed",
+      "wait_for_user": true,
+      "name": "display_success"
+    },
+    {
+      "id": "11.1.2",
+      "title": "End Procedure",
+      "action": "end",
+      "name": "end_procedure"
+    },
+    {
+      "id": "11.2.1",
+      "title": "Hard Reset Failed",
+      "action": "display",
+      "message": "Unable to perform ECU Reset.",
+      "wait_for_user": true,
+      "name": "display_hardResetFailed"
+    },
+    {
+      "id": "11.2.2",
+      "title": "End Procedure",
+      "action": "end",
+      "name": "end_procedure"
+    }
+  ],
+  "commands": {
+    "logical_definitions": [
+      {
+        "ecu": "PCM",
+        "xmit": "22016F",
+        "identifier_type": "did",
+        "identifier": "$016F",
+        "label": "Engine Speed",
+        "rx_tx": "RX",
+        "byte_index": 14,
+        "bit_index": 0,
+        "size_bytes": 2,
+        "size_bits": null,
+        "data_type": "Signed",
+        "conversion": {
+          "kind": "linear",
+          "id": 5856,
+          "name": "-16384 to 16383.5 rpm(0.5, 0, 2)",
+          "units": "RPM",
+          "factor_m": 0.5,
+          "offset_b": 0.0,
+          "formula": "",
+          "mask": "$FFFF",
+          "min_hex": "$8000",
+          "max_hex": "$7FFF",
+          "raw_min": "$8000",
+          "raw_max": "$7FFF",
+          "scaled_min": -16384.0,
+          "scaled_max": 16383.5,
+          "table": [],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$016F - GSP / SDS",
+          "rows_hint": "Selected Byte[14] Bit[0] for label 'Engine Speed'"
+        }
+      }
+    ],
+    "xmit_definitions": [
+      {
+        "ecu": "PCM",
+        "xmit": "2E02D3",
+        "service": "$2E",
+        "subfunction": null,
+        "identifier_type": "did",
+        "identifier": "$02D3",
+        "purpose": "Write DID",
+        "positive_response_prefix": "6E02D3",
+        "io_control": {
+          "control_type": null,
+          "parameters": ""
+        },
+        "source_trace": {
+          "sheet": "Read Write Data",
+          "identifier_block": "$02D3 - A580 Variant",
+          "rows_hint": "Carry-through from Word TX Byte[3] Bit[0]"
+        },
+        "label": "A580 Variant Equipped",
+        "rx_tx": "TX",
+        "byte_index": 3,
+        "bit_index": 0,
+        "size_bytes": 1,
+        "size_bits": null,
+        "data_type": "Table",
+        "conversion": {
+          "kind": "table",
+          "id": 14895,
+          "name": "A580 Variant Equipped",
+          "units": "",
+          "factor_m": null,
+          "offset_b": null,
+          "formula": "",
+          "mask": "$FF",
+          "min_hex": "$00",
+          "max_hex": "$03",
+          "raw_min": "$00",
+          "raw_max": "$03",
+          "scaled_min": null,
+          "scaled_max": null,
+          "table": [
+            {
+              "raw": "$00",
+              "text": "2WD Version"
+            },
+            {
+              "raw": "$01",
+              "text": "4WD Vesion"
+            },
+            {
+              "raw": "$02",
+              "text": "A580 Variant 3"
+            },
+            {
+              "raw": "$03",
+              "text": "A580 Variant 4"
+            }
+          ],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "value_to_write_variable": "",
+        "payload_hex": "01",
+        "xmit_full": "2E02D301",
+        "decoded": [
+          {
+            "label": "A580 Variant Equipped",
+            "raw_hex": "$01",
+            "scaled": "4WD Vesion",
+            "units": ""
+          }
+        ]
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "2E02D2",
+        "service": "$2E",
+        "subfunction": null,
+        "identifier_type": "did",
+        "identifier": "$02D2",
+        "purpose": "Write DID",
+        "positive_response_prefix": "6E02D2",
+        "io_control": {
+          "control_type": null,
+          "parameters": ""
+        },
+        "source_trace": {
+          "sheet": "Read Write Data",
+          "identifier_block": "$02D2 - Air Conditioning Configuration",
+          "rows_hint": "Carry-through from Word TX Byte[3] Bit[0]"
+        },
+        "label": "Air Conditioning Equipped ",
+        "rx_tx": "TX",
+        "byte_index": 3,
+        "bit_index": 0,
+        "size_bytes": 1,
+        "size_bits": null,
+        "data_type": "Table",
+        "conversion": {
+          "kind": "table",
+          "id": 14894,
+          "name": "Air Conditioning Equipped",
+          "units": "",
+          "factor_m": null,
+          "offset_b": null,
+          "formula": "",
+          "mask": "$FF",
+          "min_hex": "$00",
+          "max_hex": "$03",
+          "raw_min": "$00",
+          "raw_max": "$03",
+          "scaled_min": null,
+          "scaled_max": null,
+          "table": [
+            {
+              "raw": "$00",
+              "text": "No Air Conditioning"
+            },
+            {
+              "raw": "$01",
+              "text": "Fixed Displacement"
+            },
+            {
+              "raw": "$02",
+              "text": "Variable Displacement"
+            },
+            {
+              "raw": "$03",
+              "text": "PT VOV A/C"
+            }
+          ],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "value_to_write_variable": "",
+        "payload_hex": "01",
+        "xmit_full": "2E02D201",
+        "decoded": [
+          {
+            "label": "Air Conditioning Equipped ",
+            "raw_hex": "$01",
+            "scaled": "Fixed Displacement",
+            "units": ""
+          }
+        ]
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "2E02D2",
+        "service": "$2E",
+        "subfunction": null,
+        "identifier_type": "did",
+        "identifier": "$02D2",
+        "purpose": "Write DID",
+        "positive_response_prefix": "6E02D2",
+        "io_control": {
+          "control_type": null,
+          "parameters": ""
+        },
+        "source_trace": {
+          "sheet": "Read Write Data",
+          "identifier_block": "$02D2 - Air Conditioning Configuration",
+          "rows_hint": "Carry-through from Word TX Byte[3] Bit[0]"
+        },
+        "label": "Air Conditioning Equipped ",
+        "rx_tx": "TX",
+        "byte_index": 3,
+        "bit_index": 0,
+        "size_bytes": 1,
+        "size_bits": null,
+        "data_type": "Table",
+        "conversion": {
+          "kind": "table",
+          "id": 14894,
+          "name": "Air Conditioning Equipped",
+          "units": "",
+          "factor_m": null,
+          "offset_b": null,
+          "formula": "",
+          "mask": "$FF",
+          "min_hex": "$00",
+          "max_hex": "$03",
+          "raw_min": "$00",
+          "raw_max": "$03",
+          "scaled_min": null,
+          "scaled_max": null,
+          "table": [
+            {
+              "raw": "$00",
+              "text": "No Air Conditioning"
+            },
+            {
+              "raw": "$01",
+              "text": "Fixed Displacement"
+            },
+            {
+              "raw": "$02",
+              "text": "Variable Displacement"
+            },
+            {
+              "raw": "$03",
+              "text": "PT VOV A/C"
+            }
+          ],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "value_to_write_variable": "",
+        "payload_hex": "00",
+        "xmit_full": "2E02D200",
+        "decoded": [
+          {
+            "label": "Air Conditioning Equipped ",
+            "raw_hex": "$00",
+            "scaled": "No Air Conditioning",
+            "units": ""
+          }
+        ]
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "2E02C0",
+        "service": "$2E",
+        "subfunction": null,
+        "identifier_type": "did",
+        "identifier": "$02C0",
+        "purpose": "Write DID",
+        "positive_response_prefix": "6E02C0",
+        "io_control": {
+          "control_type": null,
+          "parameters": ""
+        },
+        "source_trace": {
+          "sheet": "Read Write Data",
+          "identifier_block": "$02C0 - Diesel PCM EOL Status Register",
+          "rows_hint": "Carry-through from Word TX Byte[3] Bit[2]"
+        },
+        "label": "Variant Coding Write Status",
+        "rx_tx": "TX",
+        "byte_index": 3,
+        "bit_index": 2,
+        "size_bytes": 0,
+        "size_bits": 1,
+        "data_type": "Table",
+        "conversion": {
+          "kind": "table",
+          "id": 5272,
+          "name": "Passed / Not Passed",
+          "units": "",
+          "factor_m": null,
+          "offset_b": null,
+          "formula": "",
+          "mask": "$1",
+          "min_hex": "$00",
+          "max_hex": "$01",
+          "raw_min": "$00",
+          "raw_max": "$01",
+          "scaled_min": null,
+          "scaled_max": null,
+          "table": [
+            {
+              "raw": "$00",
+              "text": "Not Passed"
+            },
+            {
+              "raw": "$01",
+              "text": "Passed"
+            }
+          ],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "value_to_write_variable": "",
+        "payload_hex": "0000",
+        "xmit_full": "2E02C00000",
+        "decoded": [
+          {
+            "label": "Variant Coding Write Status",
+            "raw_hex": "$0000",
+            "scaled": null,
+            "units": ""
+          }
+        ]
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "2E0161",
+        "service": "$2E",
+        "subfunction": null,
+        "identifier_type": "did",
+        "identifier": "$0161",
+        "purpose": "Write DID",
+        "positive_response_prefix": "6E0161",
+        "io_control": {
+          "control_type": null,
+          "parameters": ""
+        },
+        "source_trace": {
+          "sheet": "Read Write Data",
+          "identifier_block": "$0161 - Variant Coding via Open Access",
+          "rows_hint": "Carry-through from Word TX Byte[3] Bit[0]"
+        },
+        "label": "Var Code String",
+        "rx_tx": "TX",
+        "byte_index": 3,
+        "bit_index": 0,
+        "size_bytes": 24,
+        "size_bits": null,
+        "data_type": "HEX",
+        "conversion": {
+          "kind": "identical",
+          "id": 214,
+          "name": "HexDump (24Byte)",
+          "units": "",
+          "factor_m": null,
+          "offset_b": null,
+          "formula": "",
+          "mask": "$FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF",
+          "min_hex": "",
+          "max_hex": "",
+          "raw_min": "",
+          "raw_max": "",
+          "scaled_min": null,
+          "scaled_max": null,
+          "table": [],
+          "length_type": "Fixed",
+          "min_length": 24,
+          "max_length": 24,
+          "encoding_type": "HEX"
+        },
+        "value_to_write_variable": "$VarString2",
+        "payload_hex": "00000000400000000000D1A0000000000000000000000000",
+        "xmit_full": "2E016100000000400000000000D1A0000000000000000000000000"
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "2E0161",
+        "service": "$2E",
+        "subfunction": null,
+        "identifier_type": "did",
+        "identifier": "$0161",
+        "purpose": "Write DID",
+        "positive_response_prefix": "6E0161",
+        "io_control": {
+          "control_type": null,
+          "parameters": ""
+        },
+        "source_trace": {
+          "sheet": "Read Write Data",
+          "identifier_block": "$0161 - Variant Coding via Open Access",
+          "rows_hint": "Carry-through from Word TX Byte[3] Bit[0]"
+        },
+        "label": "Var Code String",
+        "rx_tx": "TX",
+        "byte_index": 3,
+        "bit_index": 0,
+        "size_bytes": 24,
+        "size_bits": null,
+        "data_type": "HEX",
+        "conversion": {
+          "kind": "identical",
+          "id": 214,
+          "name": "HexDump (24Byte)",
+          "units": "",
+          "factor_m": null,
+          "offset_b": null,
+          "formula": "",
+          "mask": "$FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF",
+          "min_hex": "",
+          "max_hex": "",
+          "raw_min": "",
+          "raw_max": "",
+          "scaled_min": null,
+          "scaled_max": null,
+          "table": [],
+          "length_type": "Fixed",
+          "min_length": 24,
+          "max_length": 24,
+          "encoding_type": "HEX"
+        },
+        "value_to_write_variable": "$VarString1",
+        "payload_hex": "0000000040000000000091A0000000000000000000000000",
+        "xmit_full": "2E01610000000040000000000091A0000000000000000000000000"
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "2E02D1",
+        "service": "$2E",
+        "subfunction": null,
+        "identifier_type": "did",
+        "identifier": "$02D1",
+        "purpose": "Write DID",
+        "positive_response_prefix": "6E02D1",
+        "io_control": {
+          "control_type": null,
+          "parameters": ""
+        },
+        "source_trace": {
+          "sheet": "Read Write Data",
+          "identifier_block": "$02D1 - Cruise Control Configuration",
+          "rows_hint": "Carry-through from Word TX Byte[3] Bit[0]"
+        },
+        "label": "Cruise Control Equipped",
+        "rx_tx": "TX",
+        "byte_index": 3,
+        "bit_index": 0,
+        "size_bytes": 1,
+        "size_bits": null,
+        "data_type": "Table",
+        "conversion": {
+          "kind": "table",
+          "id": 14893,
+          "name": "Cruise Control Equipped",
+          "units": "",
+          "factor_m": null,
+          "offset_b": null,
+          "formula": "",
+          "mask": "$FF",
+          "min_hex": "$00",
+          "max_hex": "$02",
+          "raw_min": "$00",
+          "raw_max": "$02",
+          "scaled_min": null,
+          "scaled_max": null,
+          "table": [
+            {
+              "raw": "$00",
+              "text": "No Cruise Control"
+            },
+            {
+              "raw": "$01",
+              "text": "Standard Cruise Control"
+            },
+            {
+              "raw": "$02",
+              "text": "Adaptive Cruise Control"
+            }
+          ],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "value_to_write_variable": "",
+        "payload_hex": "01",
+        "xmit_full": "2E02D101",
+        "decoded": [
+          {
+            "label": "Cruise Control Equipped",
+            "raw_hex": "$01",
+            "scaled": "Standard Cruise Control",
+            "units": ""
+          }
+        ]
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "2E02D1",
+        "service": "$2E",
+        "subfunction": null,
+        "identifier_type": "did",
+        "identifier": "$02D1",
+        "purpose": "Write DID",
+        "positive_response_prefix": "6E02D1",
+        "io_control": {
+          "control_type": null,
+          "parameters": ""
+        },
+        "source_trace": {
+          "sheet": "Read Write Data",
+          "identifier_block": "$02D1 - Cruise Control Configuration",
+          "rows_hint": "Carry-through from Word TX Byte[3] Bit[0]"
+        },
+        "label": "Cruise Control Equipped",
+        "rx_tx": "TX",
+        "byte_index": 3,
+        "bit_index": 0,
+        "size_bytes": 1,
+        "size_bits": null,
+        "data_type": "Table",
+        "conversion": {
+          "kind": "table",
+          "id": 14893,
+          "name": "Cruise Control Equipped",
+          "units": "",
+          "factor_m": null,
+          "offset_b": null,
+          "formula": "",
+          "mask": "$FF",
+          "min_hex": "$00",
+          "max_hex": "$02",
+          "raw_min": "$00",
+          "raw_max": "$02",
+          "scaled_min": null,
+          "scaled_max": null,
+          "table": [
+            {
+              "raw": "$00",
+              "text": "No Cruise Control"
+            },
+            {
+              "raw": "$01",
+              "text": "Standard Cruise Control"
+            },
+            {
+              "raw": "$02",
+              "text": "Adaptive Cruise Control"
+            }
+          ],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "value_to_write_variable": "",
+        "payload_hex": "00",
+        "xmit_full": "2E02D100",
+        "decoded": [
+          {
+            "label": "Cruise Control Equipped",
+            "raw_hex": "$00",
+            "scaled": "No Cruise Control",
+            "units": ""
+          }
+        ]
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "2E034D",
+        "service": "$2E",
+        "subfunction": null,
+        "identifier_type": "did",
+        "identifier": "$034D",
+        "purpose": "Write DID",
+        "positive_response_prefix": "6E034D",
+        "io_control": {
+          "control_type": null,
+          "parameters": ""
+        },
+        "source_trace": {
+          "sheet": "Read Write Data",
+          "identifier_block": "$034D - Electric Fuel Pump Enable/Disable",
+          "rows_hint": "Carry-through from Word TX Byte[3] Bit[0]"
+        },
+        "label": "Shutoff Electric Fuel Pump Vehicle Production",
+        "rx_tx": "TX",
+        "byte_index": 3,
+        "bit_index": 0,
+        "size_bytes": 1,
+        "size_bits": null,
+        "data_type": "Table",
+        "conversion": {
+          "kind": "table",
+          "id": 19384,
+          "name": "On/Off (1Byte)",
+          "units": "",
+          "factor_m": null,
+          "offset_b": null,
+          "formula": "",
+          "mask": "$FF",
+          "min_hex": "$00",
+          "max_hex": "$01",
+          "raw_min": "$00",
+          "raw_max": "$01",
+          "scaled_min": null,
+          "scaled_max": null,
+          "table": [
+            {
+              "raw": "$00",
+              "text": "OFF"
+            },
+            {
+              "raw": "$01",
+              "text": "ON"
+            }
+          ],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "value_to_write_variable": "",
+        "payload_hex": "01",
+        "xmit_full": "2E034D01",
+        "decoded": [
+          {
+            "label": "Shutoff Electric Fuel Pump Vehicle Production",
+            "raw_hex": "$01",
+            "scaled": "ON",
+            "units": ""
+          }
+        ]
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "2E02D4",
+        "service": "$2E",
+        "subfunction": null,
+        "identifier_type": "did",
+        "identifier": "$02D4",
+        "purpose": "Write DID",
+        "positive_response_prefix": "6E02D4",
+        "io_control": {
+          "control_type": null,
+          "parameters": ""
+        },
+        "source_trace": {
+          "sheet": "Read Write Data",
+          "identifier_block": "$02D4 - ABS Configuration",
+          "rows_hint": "Carry-through from Word TX Byte[3] Bit[0]"
+        },
+        "label": "ABS Equipped",
+        "rx_tx": "TX",
+        "byte_index": 3,
+        "bit_index": 0,
+        "size_bytes": 1,
+        "size_bits": null,
+        "data_type": "Table",
+        "conversion": {
+          "kind": "table",
+          "id": 14896,
+          "name": "ESP Equipped",
+          "units": "",
+          "factor_m": null,
+          "offset_b": null,
+          "formula": "",
+          "mask": "$FF",
+          "min_hex": "$00",
+          "max_hex": "$01",
+          "raw_min": "$00",
+          "raw_max": "$01",
+          "scaled_min": null,
+          "scaled_max": null,
+          "table": [
+            {
+              "raw": "$00",
+              "text": "ABS without ESP"
+            },
+            {
+              "raw": "$01",
+              "text": "ABS with ESP"
+            }
+          ],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "value_to_write_variable": "",
+        "payload_hex": "01",
+        "xmit_full": "2E02D401",
+        "decoded": [
+          {
+            "label": "ABS Equipped",
+            "raw_hex": "$01",
+            "scaled": "ABS with ESP",
+            "units": ""
+          }
+        ]
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "2E02D4",
+        "service": "$2E",
+        "subfunction": null,
+        "identifier_type": "did",
+        "identifier": "$02D4",
+        "purpose": "Write DID",
+        "positive_response_prefix": "6E02D4",
+        "io_control": {
+          "control_type": null,
+          "parameters": ""
+        },
+        "source_trace": {
+          "sheet": "Read Write Data",
+          "identifier_block": "$02D4 - ABS Configuration",
+          "rows_hint": "Carry-through from Word TX Byte[3] Bit[0]"
+        },
+        "label": "ABS Equipped",
+        "rx_tx": "TX",
+        "byte_index": 3,
+        "bit_index": 0,
+        "size_bytes": 1,
+        "size_bits": null,
+        "data_type": "Table",
+        "conversion": {
+          "kind": "table",
+          "id": 14896,
+          "name": "ESP Equipped",
+          "units": "",
+          "factor_m": null,
+          "offset_b": null,
+          "formula": "",
+          "mask": "$FF",
+          "min_hex": "$00",
+          "max_hex": "$01",
+          "raw_min": "$00",
+          "raw_max": "$01",
+          "scaled_min": null,
+          "scaled_max": null,
+          "table": [
+            {
+              "raw": "$00",
+              "text": "ABS without ESP"
+            },
+            {
+              "raw": "$01",
+              "text": "ABS with ESP"
+            }
+          ],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "value_to_write_variable": "",
+        "payload_hex": "00",
+        "xmit_full": "2E02D400",
+        "decoded": [
+          {
+            "label": "ABS Equipped",
+            "raw_hex": "$00",
+            "scaled": "ABS without ESP",
+            "units": ""
+          }
+        ]
+      }
+    ]
+  }
+}

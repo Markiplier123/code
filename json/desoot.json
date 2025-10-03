@@ -1,0 +1,1522 @@
+{
+  "metadata": {
+    "main_title": "Stationary DeSoot",
+    "source_doc": "19eti_KWP_D2_DD_DF_DJ_DP_DX_PCM_Var24_Stationary_DeSoot.docx",
+    "date": "",
+    "confidential": false,
+    "applies": {
+      "document_type": "",
+      "protocols_standards": [],
+      "systems": [],
+      "topics": []
+    }
+  },
+  "flow": [
+    {
+      "id": "1",
+      "title": "intro 1",
+      "action": "display",
+      "message": "This procedure will initiate a Stationary DeSoot. The Stationary DeSoot process requires up to 80 minutes to complete, plus the needed warm-up time before DeSoot begins.",
+      "wait_for_user": true
+    },
+    {
+      "id": "2",
+      "title": "intro 2",
+      "action": "display",
+      "message": "Please refer to the service information for details about the Stationary DeSoot process.",
+      "wait_for_user": true
+    },
+    {
+      "id": "3",
+      "title": "intro 3",
+      "action": "display",
+      "message": "The following conditions must be met for the Stationary DeSoot procedure to begin: vehicle in park, parking brake set, vehicle at operating temperature, and vehicle speed zero, and fuel level greater than four gallons.",
+      "wait_for_user": true
+    },
+    {
+      "id": "4",
+      "title": "intro 4",
+      "action": "display",
+      "message": "Correct any active DTCs that are not related to DeSoot. Stationary DeSoot will be aborted if any of these enable conditions are no longer met, including fuel level, or if any DTC's set which can disable DeSoot.",
+      "wait_for_user": true
+    },
+    {
+      "id": "5",
+      "title": "intro 5",
+      "action": "display",
+      "message": "The vehicle must be parked on a non flammable surface, spare tire must be lowered, and a 12 ft perimeter must be established around the rear of the vehicle per the service information.",
+      "wait_for_user": true
+    },
+    {
+      "id": "6",
+      "title": "intro 6",
+      "action": "display",
+      "message": "Once the Stationary DeSoot procedure is initiated then the scantool can be disconnected from the vehicle. To check the status of the Stationary DeSoot reconnect the scantool and select Stationary DeSoot.",
+      "wait_for_user": true
+    },
+    {
+      "id": "7",
+      "title": "",
+      "action": "resolve_text_string",
+      "message": "ble condition (no large accelerations/deceleration). This is to allow enough air flow, so the ATS sensors can reset themselves, and get a clear reading of the DPF after the regeneration.",
+      "store_as": "$completed2"
+    },
+    {
+      "id": "8",
+      "title": "$strDesootInit",
+      "action": "resolve_text_string",
+      "message": "DeSoot - Inactive",
+      "store_as": "$strdesootinactive"
+    },
+    {
+      "id": "9",
+      "title": "",
+      "action": "resolve_text_string",
+      "message": "DeSoot Disabled by DTC",
+      "store_as": "$strDesootDisableByDtc"
+    },
+    {
+      "id": "10",
+      "title": "",
+      "action": "resolve_text_string",
+      "message": "DeSoot Suspended - Park Brake Not Set",
+      "store_as": "$strDesootSuspendedParkBrakeNotSet"
+    },
+    {
+      "id": "11",
+      "title": "Inactive 09",
+      "action": "resolve_text_string",
+      "message": "DeSoot Suspended - PTO Active",
+      "store_as": "$strDesootSuspendedPtoActive"
+    },
+    {
+      "id": "12",
+      "title": "$strDesootSuspendedEngNotAtIdle",
+      "action": "resolve_text_string",
+      "message": "DeSoot Suspended - Engine Not at Idle",
+      "store_as": "$strDesootSuspendedEngNotAtIdle"
+    },
+    {
+      "id": "13",
+      "title": "$strDesootWarmUp",
+      "action": "resolve_text_string",
+      "message": "DeSoot - Warm up",
+      "store_as": "$strDesootWarmUp"
+    },
+    {
+      "id": "14",
+      "title": "$strDesootInProg 01",
+      "action": "resolve_text_string",
+      "message": "DeSoot in Progress",
+      "store_as": "$strDesootInProg"
+    },
+    {
+      "id": "15",
+      "title": "$strDesootSuspendedBrakePedalPressed 09",
+      "action": "resolve_text_string",
+      "message": "DeSoot Suspended - Clutch/Brake Pedal Pressed",
+      "store_as": "$strDesootSuspendedBrakePedalPressed"
+    },
+    {
+      "id": "16",
+      "title": "",
+      "action": "resolve_text_string",
+      "message": "DeSoot Suspended - Park Condition not met",
+      "store_as": "$strDesootSuspendedParkConditionNotMet"
+    },
+    {
+      "id": "17",
+      "title": "$strDesootSuspendedVehMoving",
+      "action": "resolve_text_string",
+      "message": "DeSoot Suspended - Vehicle Moving",
+      "store_as": "$strDesootSuspendedVehMoving"
+    },
+    {
+      "id": "18",
+      "title": "$strStationaryDesootComplete",
+      "action": "resolve_text_string",
+      "message": "Stationary DeSoot Complete",
+      "store_as": "$strStationaryDesootComplete"
+    },
+    {
+      "id": "19",
+      "title": "",
+      "action": "resolve_text_string",
+      "message": "DeSoot Suspended - EGR or VGT Failure",
+      "store_as": "$strDesootSuspendedEgrVgtFail"
+    },
+    {
+      "id": "20",
+      "title": "$strDesootSuspendedSensorDtcPresent",
+      "action": "resolve_text_string",
+      "message": "DeSoot Suspended - Engine Protection Mode",
+      "store_as": "$strDesootSuspendedProtectionMode"
+    },
+    {
+      "id": "21",
+      "title": "$sensorsAboveOrBelowThreshold",
+      "action": "resolve_text_string",
+      "message": "DeSoot Suspended - Sensors Above or Below Threshold",
+      "store_as": "$strSensorsAboveOrBelowThreshold"
+    },
+    {
+      "id": "22",
+      "title": "Load strings to javaScript",
+      "action": "javascript",
+      "Javascript Expression": [
+        "setDeSootStatusString(0,$strdesootinactive);setDeSootStatusString(1,$strDesootInProg);setDeSootStatusString(2,$strStationaryDesootComplete);setDeSootStatusString(3,$strDesootDisableByDtc);setDeSootStatusString(5,$strDesootSuspendedBrakePedalPressed);setDeSootStatusString(6,$strDesootSuspendedParkBrakeNotSet);setDeSootStatusString(7,$strDesootSuspendedEngNotAtIdle);setDeSootStatusString(8,$strDesootSuspendedParkConditionNotMet);setDeSootStatusString(9,$strDesootSuspendedPtoActive);setDeSootStatusString(16,$strSensorsAboveOrBelowThreshold);setDeSootStatusString(17,$strDesootSuspendedVehMoving);setDeSootStatusString(19,$strDesootSuspendedEgrVgtFail);setDeSootStatusString(21,$strDesootSuspendedProtectionMode);setDeSootStatusString(22,$strDesootWarmUp)"
+      ],
+      "store_as": ""
+    },
+    {
+      "id": "23",
+      "title": "Status",
+      "sub_step": [
+        {
+          "sub_id": "23_A",
+          "action": "read",
+          "pre_action": "init_ecu",
+          "pre_action_ecu": "PCM",
+          "ecu": "PCM",
+          "logical_id": "29821",
+          "store_as": "$statusResult",
+          "xmit": "33B2",
+          "byte": 2,
+          "bit": 0,
+          "full_command_can": {
+            "name": "33B2_2_0_status",
+            "tx_id": "0x7E0",
+            "rx_id": "0x7E8",
+            "pci_type": "SF",
+            "frame_bytes": "03 33 B2 00 00 00 00 00",
+            "can_request": "33 B2",
+            "direction": "RX"
+          },
+          "items": [
+            {
+              "name": "33B2_2_1_0_0_stationaryDesootStatus",
+              "byte": 2,
+              "bit": 0,
+              "store_as": "$statusResult",
+              "logical_id": "29821"
+            }
+          ]
+        },
+        {
+          "sub_id": "23_B",
+          "action": "read",
+          "ecu": "PCM",
+          "logical_id": "29822",
+          "store_as": "$sootFillStatus",
+          "xmit": "33B2",
+          "byte": 3,
+          "bit": 0,
+          "full_command_can": {
+            "name": "33B2_3_0_status",
+            "tx_id": "0x7E0",
+            "rx_id": "0x7E8",
+            "pci_type": "SF",
+            "frame_bytes": "03 33 B2 00 00 00 00 00",
+            "can_request": "33 B2",
+            "direction": "RX"
+          },
+          "items": [
+            {
+              "name": "33B2_3_1_0_0_sootFillMonitorStatus",
+              "byte": 3,
+              "bit": 0,
+              "store_as": "$sootFillStatus",
+              "logical_id": "29822"
+            }
+          ]
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to read Stationary DeSoot status."
+      }
+    },
+    {
+      "id": "24",
+      "title": "Check condition 1 (0x01,0x16)",
+      "action": "javascript",
+      "Javascript Expression": [
+        "getCondition($statusResult,1);"
+      ],
+      "store_as": "$statusStrIndex"
+    },
+    {
+      "id": "25",
+      "title": "01 or 16",
+      "action": "branch",
+      "condition": "$statusStrIndex != -1",
+      "if_true_goto": "25.1.1",
+      "if_false_goto": "25.2.1"
+    },
+    {
+      "id": "25.1.1",
+      "title": "Status String",
+      "action": "javascript",
+      "Javascript Expression": [
+        "getDeSootStatusString($statusStrIndex);"
+      ],
+      "store_as": "$dispString"
+    },
+    {
+      "id": "25.1.2",
+      "title": "Stationary DeSoot Status",
+      "action": "display",
+      "message": "Stationary Desoot Status: $dispString Soot Fill Monitor Status: $sootFillStatus",
+      "wait_for_user": false
+    },
+    {
+      "id": "25.1.3",
+      "title": "20 Second Delay",
+      "action": "delay_ms",
+      "delay_ms": 20000
+    },
+    {
+      "id": "25.1.4",
+      "title": "",
+      "action": "goto",
+      "target": "23"
+    },
+    {
+      "id": "25.2.1",
+      "title": "Check condition 2 (0x02)",
+      "action": "javascript",
+      "Javascript Expression": [
+        "getCondition($statusResult,2);"
+      ],
+      "store_as": "$statusStrIndex"
+    },
+    {
+      "id": "25.2.2",
+      "title": "",
+      "action": "goto",
+      "target": "26"
+    },
+    {
+      "id": "26",
+      "title": "02",
+      "action": "branch",
+      "condition": "$statusStrIndex != -1",
+      "if_true_goto": "26.1.1",
+      "if_false_goto": "26.2.1"
+    },
+    {
+      "id": "26.1.1",
+      "title": "Status String",
+      "action": "javascript",
+      "Javascript Expression": [
+        "getDeSootStatusString($statusStrIndex);"
+      ],
+      "store_as": "$dispString"
+    },
+    {
+      "id": "26.1.2",
+      "title": "Stationary DeSoot Status",
+      "action": "display",
+      "message": "Stationary Desoot Status: $dispString Soot Fill Monitor Status: $sootFillStatus",
+      "wait_for_user": true
+    },
+    {
+      "id": "26.1.3",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "26.2.1",
+      "title": "condition three zero",
+      "action": "javascript",
+      "Javascript Expression": [
+        "getCondition($statusResult,3);"
+      ],
+      "store_as": "$statusStrIndex"
+    },
+    {
+      "id": "26.2.2",
+      "title": "",
+      "action": "goto",
+      "target": "27"
+    },
+    {
+      "id": "27",
+      "title": "$statusStrIndex != -1",
+      "action": "branch",
+      "condition": "$statusStrIndex != -1",
+      "if_true_goto": "27.1.1",
+      "if_false_goto": "27.2.1"
+    },
+    {
+      "id": "27.1.1",
+      "title": "Tank Capacity",
+      "action": "read",
+      "pre_action": "init_ecu",
+      "pre_action_ecu": "BCM",
+      "ecu": "BCM",
+      "logical_id": "33746",
+      "store_as": "$tankCapacity",
+      "xmit": "",
+      "byte": null,
+      "bit": null,
+      "full_command_can": {
+        "name": "_tankCapacity",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "",
+        "frame_bytes": "",
+        "can_request": "",
+        "direction": ""
+      },
+      "items": [
+        {
+          "name": "_tankCapacity",
+          "byte": null,
+          "bit": null,
+          "store_as": "$tankCapacity",
+          "logical_id": "33746"
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to verify fuel tank capacity."
+      }
+    },
+    {
+      "id": "27.1.2",
+      "title": "Tank Level",
+      "action": "read",
+      "ecu": "PCM",
+      "logical_id": "10352",
+      "store_as": "$TankLevel",
+      "xmit": "22A043",
+      "byte": 3,
+      "bit": 0,
+      "full_command_can": {
+        "name": "22A043_3_0_tankLevel",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "03 22 A0 43 00 00 00 00",
+        "can_request": "22 A0 43",
+        "direction": "RX"
+      },
+      "items": [
+        {
+          "name": "22A043_3_2_0_0_averageFuelLevel",
+          "byte": 3,
+          "bit": 0,
+          "store_as": "$TankLevel",
+          "logical_id": "10352"
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to read fuel level."
+      }
+    },
+    {
+      "id": "27.1.3",
+      "title": "",
+      "action": "goto",
+      "target": "28"
+    },
+    {
+      "id": "27.2.1",
+      "title": "Check condition 4 Everything Else",
+      "action": "javascript",
+      "Javascript Expression": [
+        "getCondition($statusResult,4);"
+      ],
+      "store_as": "$statusStrIndex"
+    },
+    {
+      "id": "27.2.2",
+      "title": "Suspended",
+      "action": "javascript",
+      "Javascript Expression": [
+        "getDeSootStatusString($statusStrIndex);"
+      ],
+      "store_as": "$dispString"
+    },
+    {
+      "id": "27.2.3",
+      "title": "",
+      "action": "goto",
+      "target": "29"
+    },
+    {
+      "id": "28",
+      "title": "Chassis Cab Large",
+      "action": "branch",
+      "condition": "(($tankCapacity >= 0x9E) && ($tankCapacity <= 0xA3)) || (($tankCapacity >= 0xF2) && ($tankCapacity <= 0xF7))",
+      "if_true_goto": "28.1.1",
+      "if_false_goto": "28.2.1"
+    },
+    {
+      "id": "28.1.1",
+      "title": "",
+      "action": "goto",
+      "target": "30"
+    },
+    {
+      "id": "28.2.1",
+      "title": "",
+      "action": "goto",
+      "target": "31"
+    },
+    {
+      "id": "29",
+      "title": "Everything else",
+      "action": "branch",
+      "condition": "$statusStrIndex != -1",
+      "if_true_goto": "29.1.1",
+      "if_false_goto": "29.2.1"
+    },
+    {
+      "id": "29.1.1",
+      "title": "Restart Eng and DeSoot",
+      "action": "display",
+      "message": "Regeneration Desoot Status: $dispString Soot Fill Monitor Status: $sootFillStatus Turn the key switch off. After waiting one minute, restart the engine and then restart Stationary DeSoot.",
+      "wait_for_user": true
+    },
+    {
+      "id": "29.1.2",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "29.2.1",
+      "title": "Invalid",
+      "action": "display",
+      "message": "Invalid or no response",
+      "wait_for_user": true
+    },
+    {
+      "id": "29.2.2",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "30",
+      "title": "$TankLevel < 0x0A00",
+      "action": "branch",
+      "condition": "$TankLevel < 0x0A00",
+      "if_true_goto": "30.1.1",
+      "if_false_goto": "30.2.1"
+    },
+    {
+      "id": "30.1.1",
+      "title": "10%",
+      "action": "resolve_text_string",
+      "message": "10%",
+      "store_as": "$percentFuelLevel"
+    },
+    {
+      "id": "30.1.2",
+      "title": "Low in Fuel",
+      "action": "display",
+      "message": "Unable to initiate Stationary DeSoot. Fuel level is below $percentFuelLevel.",
+      "wait_for_user": true
+    },
+    {
+      "id": "30.1.3",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "30.2.1",
+      "title": "Check Trans Type",
+      "action": "read",
+      "ecu": "PCM",
+      "logical_id": "29823",
+      "store_as": "$transType",
+      "xmit": "21EA",
+      "byte": 2,
+      "bit": 5,
+      "full_command_can": {
+        "name": "21EA_2_5_checkTransType",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "02 21 EA 00 00 00 00 00",
+        "can_request": "21 EA",
+        "direction": "RX"
+      },
+      "items": [
+        {
+          "name": "21EA_2_0_5_1_automaticTransmissionEquipped",
+          "byte": 2,
+          "bit": 5,
+          "store_as": "$transType",
+          "logical_id": "29823",
+          "qualifier_type": 1,
+          "qualifier_description": "$transType == 0x01"
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to verify type of trans."
+      }
+    },
+    {
+      "id": "30.2.2",
+      "title": "",
+      "action": "goto",
+      "target": "32"
+    },
+    {
+      "id": "31",
+      "title": "Chassis Cab Small",
+      "action": "branch",
+      "condition": "($tankCapacity >= 0x2C) && ($tankCapacity <= 0x33)",
+      "if_true_goto": "31.1.1",
+      "if_false_goto": "31.2.1"
+    },
+    {
+      "id": "31.1.1",
+      "title": "",
+      "action": "goto",
+      "target": "33"
+    },
+    {
+      "id": "31.2.1",
+      "title": "",
+      "action": "goto",
+      "target": "34"
+    },
+    {
+      "id": "32",
+      "title": "$transType == 0x01",
+      "action": "branch",
+      "condition": "$transType == 0x01",
+      "if_true_goto": "32.1.1",
+      "if_false_goto": "32.2.1"
+    },
+    {
+      "id": "32.1.1",
+      "title": "Clutch Interlock Park Neutral Switch",
+      "action": "read",
+      "ecu": "PCM",
+      "logical_id": "34467",
+      "store_as": "$autoTransType",
+      "xmit": "22A096",
+      "byte": 3,
+      "bit": 0,
+      "full_command_can": {
+        "name": "22A096_3_0_clutchInterlockParkNeutralSwitch",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "03 22 A0 96 00 00 00 00",
+        "can_request": "22 A0 96",
+        "direction": "RX"
+      },
+      "items": [
+        {
+          "name": "22A096_3_1_0_0_clutchInterlockParkNeutralSwitch",
+          "byte": 3,
+          "bit": 0,
+          "store_as": "$autoTransType",
+          "logical_id": "34467"
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to verify auto trans type."
+      }
+    },
+    {
+      "id": "32.1.2",
+      "title": "",
+      "action": "goto",
+      "target": "35"
+    },
+    {
+      "id": "32.2.1",
+      "title": "Check Parking Brake",
+      "action": "read",
+      "pre_action": "init_ecu",
+      "pre_action_ecu": "BCM",
+      "ecu": "BCM",
+      "logical_id": "31561",
+      "store_as": "$parkingBrakeStatus",
+      "xmit": "",
+      "byte": null,
+      "bit": null,
+      "full_command_can": {
+        "name": "_checkParkingBrake",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "",
+        "frame_bytes": "",
+        "can_request": "",
+        "direction": ""
+      },
+      "items": [
+        {
+          "name": "_parkingBrakeStatus",
+          "byte": null,
+          "bit": null,
+          "store_as": "$parkingBrakeStatus",
+          "logical_id": "31561"
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to verify Parking Brake status."
+      }
+    },
+    {
+      "id": "32.2.2",
+      "title": "",
+      "action": "goto",
+      "target": "36"
+    },
+    {
+      "id": "33",
+      "title": "$TankLevel < 0x0F00",
+      "action": "branch",
+      "condition": "$TankLevel < 0x0F00",
+      "if_true_goto": "33.1.1",
+      "if_false_goto": "33.2.1"
+    },
+    {
+      "id": "33.1.1",
+      "title": "15%",
+      "action": "resolve_text_string",
+      "message": "15%",
+      "store_as": "$percentFuelLevel"
+    },
+    {
+      "id": "33.1.2",
+      "title": "",
+      "action": "goto",
+      "target": "30.1.2"
+    },
+    {
+      "id": "33.2.1",
+      "title": "",
+      "action": "goto",
+      "target": "30.2.1"
+    },
+    {
+      "id": "34",
+      "title": "Pickup",
+      "action": "branch",
+      "condition": "($tankCapacity >= 0x46) && ($tankCapacity <= 0x55)",
+      "if_true_goto": "34.1.1",
+      "if_false_goto": "34.2.1"
+    },
+    {
+      "id": "34.1.1",
+      "title": "",
+      "action": "goto",
+      "target": "37"
+    },
+    {
+      "id": "34.2.1",
+      "title": "Invalid size",
+      "action": "display",
+      "message": "Invalid fuel tank capacity response.",
+      "wait_for_user": true
+    },
+    {
+      "id": "34.2.2",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "35",
+      "title": "$autoTransType == 0x01",
+      "action": "branch",
+      "condition": "$autoTransType == 0x01",
+      "if_true_goto": "35.1.1",
+      "if_false_goto": "35.2.1"
+    },
+    {
+      "id": "35.1.1",
+      "title": "Initiate Stationary DeSoot",
+      "action": "read",
+      "ecu": "PCM",
+      "logical_id": "",
+      "store_as": "",
+      "xmit": "31B2",
+      "byte": null,
+      "bit": null,
+      "full_command_can": {
+        "name": "31B2_initiateStationaryDesoot",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "02 31 B2 00 00 00 00 00",
+        "can_request": "31 B2",
+        "direction": ""
+      },
+      "items": [],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to initiate Stationary DeSoot."
+      }
+    },
+    {
+      "id": "35.1.2",
+      "title": "Status and Percent Full",
+      "sub_step": [
+        {
+          "sub_id": "35.1.2_A",
+          "action": "read",
+          "ecu": "PCM",
+          "logical_id": "29821",
+          "store_as": "$statusResult",
+          "xmit": "33B2",
+          "byte": 2,
+          "bit": 0,
+          "full_command_can": {
+            "name": "33B2_2_0_statusAndPercentFull",
+            "tx_id": "0x7E0",
+            "rx_id": "0x7E8",
+            "pci_type": "SF",
+            "frame_bytes": "03 33 B2 00 00 00 00 00",
+            "can_request": "33 B2",
+            "direction": "RX"
+          },
+          "items": [
+            {
+              "name": "33B2_2_1_0_0_stationaryDesootStatus",
+              "byte": 2,
+              "bit": 0,
+              "store_as": "$statusResult",
+              "logical_id": "29821"
+            }
+          ]
+        },
+        {
+          "sub_id": "35.1.2_B",
+          "action": "read",
+          "ecu": "PCM",
+          "logical_id": "29822",
+          "store_as": "$sootFillStatus",
+          "xmit": "33B2",
+          "byte": 3,
+          "bit": 0,
+          "full_command_can": {
+            "name": "33B2_3_0_statusAndPercentFull",
+            "tx_id": "0x7E0",
+            "rx_id": "0x7E8",
+            "pci_type": "SF",
+            "frame_bytes": "03 33 B2 00 00 00 00 00",
+            "can_request": "33 B2",
+            "direction": "RX"
+          },
+          "items": [
+            {
+              "name": "33B2_3_1_0_0_sootFillMonitorStatus",
+              "byte": 3,
+              "bit": 0,
+              "store_as": "$sootFillStatus",
+              "logical_id": "29822"
+            }
+          ]
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to read Stationary DeSoot status."
+      }
+    },
+    {
+      "id": "35.1.3",
+      "title": "Check condition 1 (0x04,0x05,0x06,0x0B)",
+      "action": "javascript",
+      "Javascript Expression": [
+        "getCondition($statusResult,1);"
+      ],
+      "store_as": "$statusStrIndex"
+    },
+    {
+      "id": "35.1.4",
+      "title": "",
+      "action": "goto",
+      "target": "38"
+    },
+    {
+      "id": "35.2.1",
+      "title": "Not in Park",
+      "action": "display",
+      "message": "Unable to initiate Stationary DeSoot. Vehicle not in park.",
+      "wait_for_user": false
+    },
+    {
+      "id": "35.2.2",
+      "title": "",
+      "action": "delay_ms",
+      "delay_ms": 5000
+    },
+    {
+      "id": "35.2.3",
+      "title": "",
+      "action": "goto",
+      "target": "32.1.1"
+    },
+    {
+      "id": "36",
+      "title": "$parkingBrakeStatus == 0x00",
+      "action": "branch",
+      "condition": "$parkingBrakeStatus == 0x00",
+      "if_true_goto": "36.1.1",
+      "if_false_goto": "36.2.1"
+    },
+    {
+      "id": "36.1.1",
+      "title": "Parking Brake Not Engaged",
+      "action": "display",
+      "message": "Unable to initiate Stationary DeSoot. Parking Brake not engaged.",
+      "wait_for_user": false
+    },
+    {
+      "id": "36.1.2",
+      "title": "",
+      "action": "delay_ms",
+      "delay_ms": 5000
+    },
+    {
+      "id": "36.1.3",
+      "title": "",
+      "action": "goto",
+      "target": "32.2.1"
+    },
+    {
+      "id": "36.2.1",
+      "title": "",
+      "action": "goto",
+      "target": "35.1.1"
+    },
+    {
+      "id": "37",
+      "title": "$TankLevel < 0x0C00",
+      "action": "branch",
+      "condition": "$TankLevel < 0x0C00",
+      "if_true_goto": "37.1.1",
+      "if_false_goto": "37.2.1"
+    },
+    {
+      "id": "37.1.1",
+      "title": "12%",
+      "action": "resolve_text_string",
+      "message": "12%",
+      "store_as": "$percentFuelLevel"
+    },
+    {
+      "id": "37.1.2",
+      "title": "",
+      "action": "goto",
+      "target": "30.1.2"
+    },
+    {
+      "id": "37.2.1",
+      "title": "",
+      "action": "goto",
+      "target": "30.2.1"
+    },
+    {
+      "id": "38",
+      "title": "if not $04, $05, $06, $0B",
+      "action": "branch",
+      "condition": "$statusStrIndex != -1",
+      "if_true_goto": "38.1.1",
+      "if_false_goto": "38.2.1"
+    },
+    {
+      "id": "38.1.1",
+      "title": "Status String",
+      "action": "javascript",
+      "Javascript Expression": [
+        "getDeSootStatusString($statusStrIndex);"
+      ],
+      "store_as": "$dispString"
+    },
+    {
+      "id": "38.1.2",
+      "title": "Stationary DeSoot Status",
+      "action": "display",
+      "message": "Stationary Desoot Status: $dispString Soot Fill Monitor Status: $sootFillStatus",
+      "wait_for_user": false
+    },
+    {
+      "id": "38.1.3",
+      "title": "20 Second Delay",
+      "action": "delay_ms",
+      "delay_ms": 20000
+    },
+    {
+      "id": "38.1.4",
+      "title": "",
+      "action": "goto",
+      "target": "35.1.2"
+    },
+    {
+      "id": "38.2.1",
+      "title": "Check condition 2 ($02)",
+      "action": "javascript",
+      "Javascript Expression": [
+        "getCondition($statusResult,2);"
+      ],
+      "store_as": "$statusStrIndex"
+    },
+    {
+      "id": "38.2.2",
+      "title": "",
+      "action": "goto",
+      "target": "39"
+    },
+    {
+      "id": "39",
+      "title": "if not ($02)",
+      "action": "branch",
+      "condition": "$statusStrIndex != -1",
+      "if_true_goto": "39.1.1",
+      "if_false_goto": "39.2.1"
+    },
+    {
+      "id": "39.1.1",
+      "title": "Status String",
+      "action": "javascript",
+      "Javascript Expression": [
+        "getDeSootStatusString($statusStrIndex);"
+      ],
+      "store_as": "$dispString"
+    },
+    {
+      "id": "39.1.2",
+      "title": "Reg Desoot Status",
+      "action": "display",
+      "message": "Stationary Desoot Status: $dispString Soot Fill Monitor Status: $sootFillStatus",
+      "wait_for_user": true
+    },
+    {
+      "id": "39.1.3",
+      "title": "Now Drive Vehicle",
+      "action": "display",
+      "message": "Stationary Desoot Complete. Drive the vehicle above 55mph, for 15 minutes in a sta$completed2",
+      "wait_for_user": true
+    },
+    {
+      "id": "39.1.4",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "39.2.1",
+      "title": "",
+      "action": "javascript",
+      "Javascript Expression": [
+        "getCondition($statusResult,3);"
+      ],
+      "store_as": "$statusStrIndex"
+    },
+    {
+      "id": "39.2.2",
+      "title": "",
+      "action": "goto",
+      "target": "40"
+    },
+    {
+      "id": "40",
+      "title": "",
+      "action": "branch",
+      "condition": "$statusStrIndex != -1",
+      "if_true_goto": "40.1.1",
+      "if_false_goto": "40.2.1"
+    },
+    {
+      "id": "40.1.1",
+      "title": "",
+      "action": "goto",
+      "target": "39.1.1"
+    },
+    {
+      "id": "40.2.1",
+      "title": "Check condition 4 ($01, $03, $09, $0D, $0E, $10, $11, $13, $16, or $18)",
+      "action": "javascript",
+      "Javascript Expression": [
+        "getCondition($statusResult,4);"
+      ],
+      "store_as": "$statusStrIndex"
+    },
+    {
+      "id": "40.2.2",
+      "title": "",
+      "action": "goto",
+      "target": "41"
+    },
+    {
+      "id": "41",
+      "title": "if not $01, $03, $09, $0D, $0E, $10, $11, $13, $16, or $18",
+      "action": "branch",
+      "condition": "$statusStrIndex != -1",
+      "if_true_goto": "41.1.1",
+      "if_false_goto": "41.2.1"
+    },
+    {
+      "id": "41.1.1",
+      "title": "Status String",
+      "action": "javascript",
+      "Javascript Expression": [
+        "getDeSootStatusString($statusStrIndex);"
+      ],
+      "store_as": "$dispString"
+    },
+    {
+      "id": "41.1.2",
+      "title": "Restart Eng and DeSoot",
+      "action": "display",
+      "message": "Regeneration Desoot Status: $dispString Soot Fill Monitor Status: $sootFillStatus Turn the key switch off. After waiting one minute, restart the engine and then restart Stationary DeSoot.",
+      "wait_for_user": true
+    },
+    {
+      "id": "41.1.3",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "41.2.1",
+      "title": "Invalid Two",
+      "action": "display",
+      "message": "Invalid or no response",
+      "wait_for_user": true
+    },
+    {
+      "id": "41.2.2",
+      "title": "End Procedure",
+      "action": "end"
+    }
+  ],
+  "commands": {
+    "logical_definitions": [
+      {
+        "ecu": "PCM",
+        "xmit": "22A096",
+        "identifier_type": "did",
+        "identifier": "$A096",
+        "label": "Clutch Interlock Park Neutral Switch",
+        "rx_tx": "RX",
+        "byte_index": 3,
+        "bit_index": 0,
+        "size_bytes": 1,
+        "size_bits": 0,
+        "data_type": "Table",
+        "bit_field": false,
+        "conversion": {
+          "kind": "table",
+          "id": 10270,
+          "name": "OFF/ON",
+          "units": "",
+          "mask": "$FF",
+          "min_hex": "$00",
+          "max_hex": "$00",
+          "raw_min": "",
+          "raw_max": "",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "",
+          "table": [
+            {
+              "raw": "$00",
+              "text": "Off"
+            },
+            {
+              "raw": "$01",
+              "text": "On"
+            }
+          ]
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "",
+          "rows_hint": "3 [0], Clutch Interlock Park Neutral Switch",
+          "logical_id": "34467"
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "22A043",
+        "identifier_type": "did",
+        "identifier": "$A043",
+        "label": "Average Fuel Level",
+        "rx_tx": "RX",
+        "byte_index": 3,
+        "bit_index": 0,
+        "size_bytes": 2,
+        "size_bits": 0,
+        "data_type": "Linear",
+        "bit_field": false,
+        "conversion": {
+          "kind": "linear",
+          "id": 8983,
+          "name": "0 to 100%(0.00390625,0,0)",
+          "units": "%",
+          "mask": "$FFFF",
+          "min_hex": "$0000",
+          "max_hex": "$6400",
+          "raw_min": "$0000",
+          "raw_max": "$6400",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "Unsigned",
+          "decimal_places": 0,
+          "factor_m": 0.00390625,
+          "offset_b": 0.0,
+          "scaled_min": 0.0,
+          "scaled_max": 100.0
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "",
+          "rows_hint": "3 [0], Average Fuel Level",
+          "logical_id": "10352"
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "21EA",
+        "identifier_type": "lid",
+        "identifier": "$EA",
+        "label": "Automatic Transmission Equipped",
+        "rx_tx": "RX",
+        "byte_index": 2,
+        "bit_index": 5,
+        "size_bytes": 0,
+        "size_bits": 1,
+        "data_type": "Table",
+        "bit_field": true,
+        "qualifier": {
+          "kind": "qualifier",
+          "id": 2657,
+          "pattern": "(21EA.2.5.Automatic Transmission Equipped [0.1] = True)"
+        },
+        "conversion": {
+          "kind": "identical",
+          "id": 130,
+          "name": "Undefined",
+          "units": "",
+          "mask": "$FFFF",
+          "raw_min": "",
+          "raw_max": "",
+          "length_type": "Fixed",
+          "encoding_type": "HEX",
+          "sign": ""
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "",
+          "rows_hint": "2 [5], Automatic Transmission Equipped",
+          "logical_id": "29823"
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "33B2",
+        "identifier_type": "routine_id",
+        "identifier": "$B2",
+        "label": "Soot Fill Monitor Status",
+        "rx_tx": "RX",
+        "byte_index": 3,
+        "bit_index": 0,
+        "size_bytes": 1,
+        "size_bits": 0,
+        "data_type": "Table",
+        "bit_field": false,
+        "conversion": {
+          "kind": "table",
+          "id": 13677,
+          "name": "Soot fill Monitor Status",
+          "units": "",
+          "mask": "$FF",
+          "min_hex": "$00",
+          "max_hex": "$00",
+          "raw_min": "",
+          "raw_max": "",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "",
+          "table": [
+            {
+              "raw": "$00",
+              "text": "Normal"
+            },
+            {
+              "raw": "$01",
+              "text": "Low"
+            },
+            {
+              "raw": "$02",
+              "text": "Medium"
+            },
+            {
+              "raw": "$03",
+              "text": "High"
+            },
+            {
+              "raw": "$04",
+              "text": "Severe"
+            }
+          ]
+        },
+        "source_trace": {
+          "primary_sheet": "Routines",
+          "identifier_block": "",
+          "rows_hint": "3 [0], Soot Fill Monitor Status",
+          "logical_id": "29822"
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "33B2",
+        "identifier_type": "routine_id",
+        "identifier": "$B2",
+        "label": "Stationary Desoot Status",
+        "rx_tx": "RX",
+        "byte_index": 2,
+        "bit_index": 0,
+        "size_bytes": 1,
+        "size_bits": 0,
+        "data_type": "Table",
+        "bit_field": false,
+        "conversion": {
+          "kind": "table",
+          "id": 12969,
+          "name": "De-soot status",
+          "units": "",
+          "mask": "$FF",
+          "min_hex": "$00",
+          "max_hex": "$00",
+          "raw_min": "",
+          "raw_max": "",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "",
+          "table": [
+            {
+              "raw": "$00",
+              "text": "Inactive"
+            },
+            {
+              "raw": "$01",
+              "text": "Active"
+            },
+            {
+              "raw": "$02",
+              "text": "Complete"
+            },
+            {
+              "raw": "$03",
+              "text": "ECM Faults"
+            },
+            {
+              "raw": "$04",
+              "text": "ECM Prohibited"
+            },
+            {
+              "raw": "$05",
+              "text": "Clutch or Brake Pressed"
+            },
+            {
+              "raw": "$06",
+              "text": "Parking Brake Not Pressed"
+            },
+            {
+              "raw": "$07",
+              "text": "Throttle Above Threshold"
+            },
+            {
+              "raw": "$08",
+              "text": "Transmission in gear"
+            },
+            {
+              "raw": "$09",
+              "text": "PTO Active"
+            },
+            {
+              "raw": "$10",
+              "text": "Sensors Above or Below Threshold"
+            },
+            {
+              "raw": "$11",
+              "text": "Vehicle Speed"
+            },
+            {
+              "raw": "$12",
+              "text": "Retarder Request"
+            },
+            {
+              "raw": "$13",
+              "text": "EGR or VGT Sys Fail"
+            },
+            {
+              "raw": "$14",
+              "text": "Eng Control State"
+            },
+            {
+              "raw": "$15",
+              "text": "Eng Prot or Idle SD"
+            },
+            {
+              "raw": "$16",
+              "text": "Engine Warmup"
+            }
+          ]
+        },
+        "source_trace": {
+          "primary_sheet": "Routines",
+          "identifier_block": "",
+          "rows_hint": "2 [0], Stationary Desoot Status",
+          "logical_id": "29821"
+        }
+      }
+    ],
+    "xmit_definitions": [
+      {
+        "ecu": "PCM",
+        "xmit": "31B2",
+        "service": "$31",
+        "subfunction": "$B2",
+        "identifier_type": "routine_id",
+        "identifier": "$B2",
+        "purpose": "Stationary De",
+        "positive_response_prefix": "71B2",
+        "source_trace": {
+          "sheet": "Routines",
+          "identifier_block": "$B2 - Stationary De-Soot",
+          "rows_hint": " - IO Control ..."
+        },
+        "value_to_write_variable": ""
+      }
+    ]
+  },
+  "variables": [
+    {
+      "name_var": "$completed2",
+      "type": "String"
+    },
+    {
+      "name_var": "$strdesootinactive",
+      "type": "String"
+    },
+    {
+      "name_var": "$strDesootDisableByDtc",
+      "type": "String"
+    },
+    {
+      "name_var": "$strDesootSuspendedParkBrakeNotSet",
+      "type": "String"
+    },
+    {
+      "name_var": "$strDesootSuspendedPtoActive",
+      "type": "String"
+    },
+    {
+      "name_var": "$strDesootSuspendedEngNotAtIdle",
+      "type": "String"
+    },
+    {
+      "name_var": "$strDesootWarmUp",
+      "type": "String"
+    },
+    {
+      "name_var": "$strDesootInProg",
+      "type": "String"
+    },
+    {
+      "name_var": "$strDesootSuspendedBrakePedalPressed",
+      "type": "String"
+    },
+    {
+      "name_var": "$strDesootSuspendedParkConditionNotMet",
+      "type": "String"
+    },
+    {
+      "name_var": "$strDesootSuspendedVehMoving",
+      "type": "String"
+    },
+    {
+      "name_var": "$strStationaryDesootComplete",
+      "type": "String"
+    },
+    {
+      "name_var": "$strDesootSuspendedEgrVgtFail",
+      "type": "String"
+    },
+    {
+      "name_var": "$strDesootSuspendedProtectionMode",
+      "type": "String"
+    },
+    {
+      "name_var": "$strSensorsAboveOrBelowThreshold",
+      "type": "String"
+    },
+    {
+      "name_var": "$statusResult",
+      "type": "HexNumber"
+    },
+    {
+      "name_var": "$sootFillStatus",
+      "type": "String"
+    },
+    {
+      "name_var": "$statusStrIndex",
+      "type": "Number"
+    },
+    {
+      "name_var": "$dispString",
+      "type": "String"
+    },
+    {
+      "name_var": "$tankCapacity",
+      "type": "HexNumber"
+    },
+    {
+      "name_var": "$TankLevel",
+      "type": "HexNumber"
+    },
+    {
+      "name_var": "$percentFuelLevel",
+      "type": "String"
+    },
+    {
+      "name_var": "$transType",
+      "type": "HexNumber"
+    },
+    {
+      "name_var": "$autoTransType",
+      "type": "HexNumber"
+    },
+    {
+      "name_var": "$parkingBrakeStatus",
+      "type": "Number"
+    }
+  ],
+  "Javascript": [
+    {
+      "function": "getCondition",
+      "code": "function getCondition(desootStatus,condition) {\nif (condition==1){\nreturn(getIndexOf([1,0x16],desootStatus));\n}else if (condition==2){\nreturn(getIndexOf([2],desootStatus));\n}else if (condition==3){\nreturn(getIndexOf([0],desootStatus));\n}else if (condition==4){\nreturn(getIndexOf([3,5,6,7,8,9,0x10, 0x11, 0x13, 0x15],desootStatus));\n}else{\nreturn(-1);\n}\n}",
+      "explanation": "Evaluates DeSoot status conditions based on input parameters"
+    },
+    {
+      "function": "getIndexOf",
+      "code": "function getIndexOf(array,keyToFind) {\nfor (var index in array) {\nif (array[index] == keyToFind) {\nreturn keyToFind;\n}\n}\nreturn -1;\n}",
+      "explanation": "Searches for a key in an array and returns the key if found, -1 otherwise"
+    },
+    {
+      "function": "setDeSootStatusString",
+      "code": "var deSootStatusStrings = {}; //Don't Change\n\nfunction setDeSootStatusString(key, value) {\ndeSootStatusStrings[key] = value;\n}",
+      "explanation": "Sets status string values in the deSootStatusStrings object"
+    },
+    {
+      "function": "getDeSootStatusString",
+      "code": "function getDeSootStatusString(key) {\nreturn(deSootStatusStrings[key]);\n}",
+      "explanation": "Retrieves status string values from the deSootStatusStrings object"
+    }
+  ]
+}

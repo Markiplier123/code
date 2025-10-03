@@ -1,0 +1,68 @@
+1	standard mechanical fan`Javascript Expression:	"0000000040000000000091A0000000000000000000000000"`Result to store:	Result`String Variable:	$VarString1
+2	Electric Fan`Javascript Expression:	"00000000400000000000D1A0000000000000000000000000"`Result to store:	Result`String Variable:	$VarString2
+3	Intro`Display Message	"This feature will program the variant coding.  This feature must be done before programming injectors or writing the VIN."	//Wait for user interaction
+4	Engine must NOT be running`Display Message	"In Order To Perform This Test, The Engine Must NOT Be Running."	//Wait for user interaction
+5	Read RPM`Read from logical ID`ECU:	PCM`Logical ID(s):	96`Exit procedure when negative or no response:	true`Negative or No Response failure message:	"EEPROM Variant Coding Write Status Failed"`Result to store:	//LogicalData/RawValue`HexNumber Variable:	$RPM
+6	Is Engine Running?
+6.1	if ($RPM>=0x0226) {	Goto Section 6.1.1	} else {	Goto Section 6.2.1	}
+6.1.1	1 sec`Wait (in ms):	1000
+6.1.2	Goto Section 4: Engine must NOT be running
+6.2	} else {
+6.2.1	Elect Fan?`Radio Button Screen`Display Message	"Is the vehicle equipped with an electric engine fan?  Note that the wrong configuration will disable the engine fan and possibly cause engine damage!"	//Wait for user interaction`Item:	"Electric fan"	//Default Selection`Selection Return Value:	true`Item:	"Mechanical engine fan"`Selection Return Value:	false`Result to store:	Selection`Boolean Variable:	$fan
+6.2.2	Goto Section 7:
+7
+7.1	if ($fan == true) {	Goto Section 7.1.1	} else {	Goto Section 7.2.1	}
+7.1.1	Electric Fan`Write to logical ID`ECU:	PCM`Logical ID(s):	15183`Value(s) to write:	$VarString2`Value to write type(s):	Raw`Exit procedure when negative or no response:	true`Negative or No Response failure message:	"Programming of Variant Coding Failed"
+7.1.2	Speed Control?`Radio Button Screen`Display Message	"Is this vehicle equipped with speed control?"	//Wait for user interaction`Item:	"Yes"	//Default Selection`Selection Return Value:	true`Item:	"No"`Selection Return Value:	false`Result to store:	Selection`Boolean Variable:	$SpeedControlResp
+7.1.3	Goto Section 8:
+7.2	} else {
+7.2.1	Standard Michanical`Write to logical ID`ECU:	PCM`Logical ID(s):	15183`Value(s) to write:	$VarString1`Value to write type(s):	Raw`Exit procedure when negative or no response:	true`Negative or No Response failure message:	"Programming of Variant Coding Failed"
+7.2.2	Goto Section 7.1.2: Speed Control?
+8
+8.1	if ($SpeedControlResp == true) {	Goto Section 8.1.1	} else {	Goto Section 8.2.1	}
+8.1.1	Verify Speed Control`Write to logical ID`ECU:	PCM`Logical ID(s):	28223`Value(s) to write:	01`Value to write type(s):	Raw`Exit procedure when negative or no response:	true`Negative or No Response failure message:	"Unable to verify speed control."
+8.1.2	AIr Conditioning?`Radio Button Screen`Display Message	"Is this vehicle Equipped with AC?"	//Wait for user interaction`Item:	"Yes"	//Default Selection`Selection Return Value:	true`Item:	"No"`Selection Return Value:	false`Result to store:	Selection`Boolean Variable:	$AirCondResp
+8.1.3	Goto Section 9:
+8.2	} else {
+8.2.1	Verify Speed Control`Write to logical ID`ECU:	PCM`Logical ID(s):	28223`Value(s) to write:	00`Value to write type(s):	Raw`Exit procedure when negative or no response:	true`Negative or No Response failure message:	"Unable to verify speed control."
+8.2.2	Goto Section 8.1.2: AIr Conditioning?
+9
+9.1	if ($AirCondResp == true) {	Goto Section 9.1.1	} else {	Goto Section 9.2.1	}
+9.1.1	Verify A/C`Write to logical ID`ECU:	PCM`Logical ID(s):	30861`Value(s) to write:	01`Value to write type(s):	Raw`Exit procedure when negative or no response:	true`Negative or No Response failure message:	"Unable to verify AC control."
+9.1.2	4 x 4 control`Write to logical ID`ECU:	PCM`Logical ID(s):	29493`Value(s) to write:	01`Value to write type(s):	Raw`Exit procedure when negative or no response:	true`Negative or No Response failure message:	"Unable to verify 4X4 Control"
+9.1.3	ABS/EPS?`Radio Button Screen`Display Message	"Is this vehicle Equipped with ABS/ESP?"	//Wait for user interaction`Item:	"Yes"	//Default Selection`Selection Return Value:	true`Item:	"No"`Selection Return Value:	false`Result to store:	Selection`Boolean Variable:	$EspResp
+9.1.4	Goto Section 10:
+9.2	} else {
+9.2.1	Verify A/C`Write to logical ID`ECU:	PCM`Logical ID(s):	30861`Value(s) to write:	00`Value to write type(s):	Raw`Exit procedure when negative or no response:	true`Negative or No Response failure message:	"Unable to verify AC control."
+9.2.2	Goto Section 9.1.2: 4 x 4 control
+10
+10.1	if ($EspResp == true) {	Goto Section 10.1.1	} else {	Goto Section 10.2.1	}
+10.1.1	Verify ABS/ESP`Write to logical ID`ECU:	PCM`Logical ID(s):	29495`Value(s) to write:	01`Value to write type(s):	Raw`Exit procedure when negative or no response:	true`Negative or No Response failure message:	"Unable to verify ABS/ESP control"
+10.1.2	Activate Fuel Pump`Write to logical ID`ECU:	PCM`Logical ID(s):	29355`Value(s) to write:	01`Exit procedure when negative or no response:	true`Negative or No Response failure message:	"Unable to Activate the Fuel Pump, that may result in No Crank situation"
+10.1.3	EPROM Variant Coding`Write to logical ID`ECU:	PCM`Logical ID(s):	29399`Value(s) to write:	0000`Value to write type(s):	Raw`Exit procedure when negative or no response:	true`Negative or No Response failure message:	"EEPROM Variant Coding Write Status Failed"
+10.1.4	ECU Reset`Reset ECU:	PCM`Exit procedure when negative or no response:	true`Negative or No Response failure message:	"Unable to perform ECU Reset."`Result to store:	Reset successful (true/false)`Boolean Variable:	$bHardReset
+10.1.5	Goto Section 11: ECU Reset Success?
+10.2	} else {
+10.2.1	Verify ESP`Write to logical ID`ECU:	PCM`Logical ID(s):	29495`Value(s) to write:	00`Value to write type(s):	Raw`Exit procedure when negative or no response:	true`Negative or No Response failure message:	"Unable to verify ABS/ESP control"
+10.2.2	Goto Section 10.1.2: Activate Fuel Pump
+11	ECU Reset Success?
+11.1	if ($bHardReset) {	Goto Section 11.1.1	} else {	Goto Section 11.2.1	}
+11.1.1	Success`Display Message	"Programming of Variant Coding Passed"	//Wait for user interaction
+11.1.2	End Procedure
+11.2	} else {
+11.2.1	Hard Reset Failed`Display Message	"Unable to perform ECU Reset."	//Wait for user interaction
+11.2.2	End Procedure
+
+
+
+-----
+Logical Definitions
+ECU | Logical Id | XMIT | TX/RX | Byte | Bit
+PCM | 96 | 22016F | RX | 14 | 0
+PCM | 29493 | 2E02D3 | TX | 3 | 0
+PCM | 30861 | 2E02D2 | TX | 3 | 0
+PCM | 29399 | 2E02C0 | TX | 3 | 2
+PCM | 15183 | 2E0161 | TX | 3 | 0
+PCM | 28223 | 2E02D1 | TX | 3 | 0
+PCM | 29355 | 2E034D | TX | 3 | 0
+PCM | 29495 | 2E02D4 | TX | 3 | 0

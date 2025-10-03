@@ -1,0 +1,591 @@
+{
+  "metadata": {
+    "main_title": "Locate Learned Keys",
+    "source_doc": "17eti_UDS_JC_LA_LD_LX_RU_WD_WK_ZD_RFH_Locate_Learned_Keys_Dpr.docx",
+    "date": "06/15/2016",
+    "confidential": true,
+    "applies": {
+      "document_type": "",
+      "protocols_standards": [],
+      "systems": [],
+      "topics": []
+    }
+  },
+  "flow": [
+    {
+      "id": "1",
+      "title": "Intro Message",
+      "action": "display",
+      "message": "This function should be run to locate any ignition FOBIKs that have been learned by the RF-HUB. It will check for the number of keys located in the different areas of the vehicle. Ignition Switch should be in the Run Position while running the routine.",
+      "wait_for_user": true
+    },
+    {
+      "id": "2",
+      "title": "In Progress",
+      "action": "display",
+      "message": "Test in Progress",
+      "wait_for_user": false
+    },
+    {
+      "id": "3",
+      "title": "Start Extended Mode",
+      "action": "switch",
+      "mode": "Extended",
+      "ecu": "RFH",
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to start Extended Diagnostic Session in RFH, please restart wiTECH and try again."
+      }
+    },
+    {
+      "id": "4",
+      "title": "500ms Delay",
+      "action": "delay_ms",
+      "delay_ms": 500
+    },
+    {
+      "id": "5",
+      "title": "Read Variant",
+      "action": "read",
+      "ecu": "RFH",
+      "logical_id": "33863",
+      "store_as": "$variant",
+      "xmit": "22F100",
+      "byte": 4,
+      "bit": 0,
+      "full_command_can": {
+        "name": "22F100_4_0_readVariant",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "03 22 F1 00 00 00 00 00",
+        "can_request": "22 F1 00",
+        "direction": "RX",
+        "byte": 4,
+        "bit": 0
+      },
+      "items": [
+        {
+          "name": "22F100_4_1_0_activeDiagnosticVariant",
+          "byte": 4,
+          "bit": 0,
+          "store_as": "",
+          "logical_id": "33863"
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to read the RF-Hub's diagnostic variant."
+      }
+    },
+    {
+      "id": "6",
+      "title": "Start Locate Learned Keys",
+      "action": "read",
+      "ecu": "RFH",
+      "logical_id": "",
+      "store_as": "",
+      "xmit": "3101F107",
+      "byte": null,
+      "bit": null,
+      "full_command_can": {
+        "name": "3101F107_startLocateLearnedKeys",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "04 31 01 F1 07 00 00 00",
+        "can_request": "31 01 F1 07",
+        "direction": "RX",
+        "byte": null,
+        "bit": null
+      },
+      "items": [],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to start Locate Learned Keys Function."
+      }
+    },
+    {
+      "id": "7",
+      "title": "3000ms Delay",
+      "action": "delay_ms",
+      "delay_ms": 3000
+    },
+    {
+      "id": "8.1",
+      "title": "Variant $41?",
+      "action": "branch",
+      "condition": "($variant == 0x41)",
+      "if_true_goto": "8.1.1",
+      "if_false_goto": "8.2.1"
+    },
+    {
+      "id": "8.1.1",
+      "title": "Results without Trunk",
+      "action": "read",
+      "ecu": "RFH",
+      "logical_id": "30161,30163,30164,30165",
+      "store_as": "$tableData",
+      "xmit": "3103F107",
+      "byte": null,
+      "bit": null,
+      "full_command_can": {
+        "name": "3103F107_resultsWithoutTrunk",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "04 31 03 F1 07 00 00 00",
+        "can_request": "31 03 F1 07",
+        "direction": "RX",
+        "byte": null,
+        "bit": null
+      },
+      "items": [
+        {
+          "name": "3103F107_4_1_0_numberOfKeysInsideCabin",
+          "byte": 4,
+          "bit": 0,
+          "store_as": "",
+          "logical_id": "30161"
+        },
+        {
+          "name": "3103F107_6_1_0_numberOfKeysOutsideRight",
+          "byte": 6,
+          "bit": 0,
+          "store_as": "",
+          "logical_id": "30163"
+        },
+        {
+          "name": "3103F107_7_1_0_numberOfKeysOutsideRear",
+          "byte": 7,
+          "bit": 0,
+          "store_as": "",
+          "logical_id": "30164"
+        },
+        {
+          "name": "3103F107_8_1_0_numberOfKeysOutsideLeft",
+          "byte": 8,
+          "bit": 0,
+          "store_as": "",
+          "logical_id": "30165"
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "RF-HUB received negative response while retrieving the Locate Learned Keys results."
+      }
+    },
+    {
+      "id": "8.1.1_livedata.1",
+      "title": "Show Results (Scenario_8.1.1_Results_without_Trunk)",
+      "action": "livedata",
+      "message": "The results of the Locate Learned Keys are in the table below.",
+      "livedata_show": [
+        {
+          "name": "3103F107_4_1_0_numberOfKeysInsideCabin",
+          "byte": 4,
+          "bit": 0,
+          "store_as": "",
+          "logical_id": "30161"
+        },
+        {
+          "name": "3103F107_6_1_0_numberOfKeysOutsideRight",
+          "byte": 6,
+          "bit": 0,
+          "store_as": "",
+          "logical_id": "30163"
+        },
+        {
+          "name": "3103F107_7_1_0_numberOfKeysOutsideRear",
+          "byte": 7,
+          "bit": 0,
+          "store_as": "",
+          "logical_id": "30164"
+        },
+        {
+          "name": "3103F107_8_1_0_numberOfKeysOutsideLeft",
+          "byte": 8,
+          "bit": 0,
+          "store_as": "",
+          "logical_id": "30165"
+        }
+      ]
+    },
+    {
+      "id": "8.1.3",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "8.2.1",
+      "title": "Results with Trunk",
+      "action": "read",
+      "ecu": "RFH",
+      "logical_id": "30161,30162,30163,30164,30165",
+      "store_as": "$tableData",
+      "xmit": "3103F107",
+      "byte": null,
+      "bit": null,
+      "full_command_can": {
+        "name": "3103F107_resultsWithTrunk",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "04 31 03 F1 07 00 00 00",
+        "can_request": "31 03 F1 07",
+        "direction": "RX",
+        "byte": null,
+        "bit": null
+      },
+      "items": [
+        {
+          "name": "3103F107_4_1_0_numberOfKeysInsideCabin",
+          "byte": 4,
+          "bit": 0,
+          "store_as": "",
+          "logical_id": "30161"
+        },
+        {
+          "name": "3103F107_5_1_0_numberOfKeysInsideTrunk",
+          "byte": 5,
+          "bit": 0,
+          "store_as": "",
+          "logical_id": "30162"
+        },
+        {
+          "name": "3103F107_6_1_0_numberOfKeysOutsideRight",
+          "byte": 6,
+          "bit": 0,
+          "store_as": "",
+          "logical_id": "30163"
+        },
+        {
+          "name": "3103F107_7_1_0_numberOfKeysOutsideRear",
+          "byte": 7,
+          "bit": 0,
+          "store_as": "",
+          "logical_id": "30164"
+        },
+        {
+          "name": "3103F107_8_1_0_numberOfKeysOutsideLeft",
+          "byte": 8,
+          "bit": 0,
+          "store_as": "",
+          "logical_id": "30165"
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "RF-HUB received negative response while retrieving the Locate Learned Keys results."
+      }
+    },
+    {
+      "id": "8.2.1_livedata.1",
+      "title": "Show Results (Scenario_8.2.1_Results_with_Trunk)",
+      "action": "livedata",
+      "message": "The results of the Locate Learned Keys are in the table below.",
+      "livedata_show": [
+        {
+          "name": "3103F107_4_1_0_numberOfKeysInsideCabin",
+          "byte": 4,
+          "bit": 0,
+          "store_as": "",
+          "logical_id": "30161"
+        },
+        {
+          "name": "3103F107_5_1_0_numberOfKeysInsideTrunk",
+          "byte": 5,
+          "bit": 0,
+          "store_as": "",
+          "logical_id": "30162"
+        },
+        {
+          "name": "3103F107_6_1_0_numberOfKeysOutsideRight",
+          "byte": 6,
+          "bit": 0,
+          "store_as": "",
+          "logical_id": "30163"
+        },
+        {
+          "name": "3103F107_7_1_0_numberOfKeysOutsideRear",
+          "byte": 7,
+          "bit": 0,
+          "store_as": "",
+          "logical_id": "30164"
+        },
+        {
+          "name": "3103F107_8_1_0_numberOfKeysOutsideLeft",
+          "byte": 8,
+          "bit": 0,
+          "store_as": "",
+          "logical_id": "30165"
+        }
+      ]
+    },
+    {
+      "id": "8.2.2",
+      "title": "Goto Section 8.1.2: Show Results",
+      "action": "goto",
+      "target": "8.2.1_livedata.1"
+    }
+  ],
+  "commands": {
+    "logical_definitions": [
+      {
+        "ecu": "RFH",
+        "xmit": "3103F107",
+        "identifier_type": "routine_id",
+        "identifier": "$F107",
+        "label": "Number of Keys: Inside Cabin",
+        "rx_tx": "RX",
+        "byte_index": 4,
+        "bit_index": 0,
+        "size_bytes": 1,
+        "size_bits": null,
+        "data_type": "Unsigned",
+        "conversion": {
+          "kind": "linear",
+          "id": 618,
+          "name": "0 to 10 counts (1,0,0)",
+          "units": "Counts",
+          "factor_m": 1.0,
+          "offset_b": 0.0,
+          "formula": "",
+          "mask": "$FF",
+          "min_hex": "$00",
+          "max_hex": "$0A",
+          "raw_min": "$00",
+          "raw_max": "$0A",
+          "scaled_min": 0.0,
+          "scaled_max": 10.0,
+          "table": [],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "source_trace": {
+          "primary_sheet": "Routines",
+          "identifier_block": "$F107 - Locate learned keys",
+          "rows_hint": "Row 99 in Routines: 4 [0] → Number of Keys: Inside Cabin"
+        }
+      },
+      {
+        "ecu": "RFH",
+        "xmit": "3103F107",
+        "identifier_type": "routine_id",
+        "identifier": "$F107",
+        "label": "Number of Keys: Inside Trunk",
+        "rx_tx": "RX",
+        "byte_index": 5,
+        "bit_index": 0,
+        "size_bytes": 1,
+        "size_bits": null,
+        "data_type": "Unsigned",
+        "conversion": {
+          "kind": "linear",
+          "id": 618,
+          "name": "0 to 10 counts (1,0,0)",
+          "units": "Counts",
+          "factor_m": 1.0,
+          "offset_b": 0.0,
+          "formula": "",
+          "mask": "$FF",
+          "min_hex": "$00",
+          "max_hex": "$0A",
+          "raw_min": "$00",
+          "raw_max": "$0A",
+          "scaled_min": 0.0,
+          "scaled_max": 10.0,
+          "table": [],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "source_trace": {
+          "primary_sheet": "Routines",
+          "identifier_block": "$F107 - Locate learned keys",
+          "rows_hint": "Row 100 in Routines: 5 [0] → Number of Keys: Inside Trunk"
+        }
+      },
+      {
+        "ecu": "RFH",
+        "xmit": "3103F107",
+        "identifier_type": "routine_id",
+        "identifier": "$F107",
+        "label": "Number of Keys: Outside Right",
+        "rx_tx": "RX",
+        "byte_index": 6,
+        "bit_index": 0,
+        "size_bytes": 1,
+        "size_bits": null,
+        "data_type": "Unsigned",
+        "conversion": {
+          "kind": "linear",
+          "id": 618,
+          "name": "0 to 10 counts (1,0,0)",
+          "units": "Counts",
+          "factor_m": 1.0,
+          "offset_b": 0.0,
+          "formula": "",
+          "mask": "$FF",
+          "min_hex": "$00",
+          "max_hex": "$0A",
+          "raw_min": "$00",
+          "raw_max": "$0A",
+          "scaled_min": 0.0,
+          "scaled_max": 10.0,
+          "table": [],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "source_trace": {
+          "primary_sheet": "Routines",
+          "identifier_block": "$F107 - Locate learned keys",
+          "rows_hint": "Row 101 in Routines: 6 [0] → Number of Keys: Outside Right"
+        }
+      },
+      {
+        "ecu": "RFH",
+        "xmit": "3103F107",
+        "identifier_type": "routine_id",
+        "identifier": "$F107",
+        "label": "Number of Keys: Outside Rear",
+        "rx_tx": "RX",
+        "byte_index": 7,
+        "bit_index": 0,
+        "size_bytes": 1,
+        "size_bits": null,
+        "data_type": "Unsigned",
+        "conversion": {
+          "kind": "linear",
+          "id": 618,
+          "name": "0 to 10 counts (1,0,0)",
+          "units": "Counts",
+          "factor_m": 1.0,
+          "offset_b": 0.0,
+          "formula": "",
+          "mask": "$FF",
+          "min_hex": "$00",
+          "max_hex": "$0A",
+          "raw_min": "$00",
+          "raw_max": "$0A",
+          "scaled_min": 0.0,
+          "scaled_max": 10.0,
+          "table": [],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "source_trace": {
+          "primary_sheet": "Routines",
+          "identifier_block": "$F107 - Locate learned keys",
+          "rows_hint": "Row 102 in Routines: 7 [0] → Number of Keys: Outside Rear"
+        }
+      },
+      {
+        "ecu": "RFH",
+        "xmit": "3103F107",
+        "identifier_type": "routine_id",
+        "identifier": "$F107",
+        "label": "Number of Keys: Outside Left",
+        "rx_tx": "RX",
+        "byte_index": 8,
+        "bit_index": 0,
+        "size_bytes": 1,
+        "size_bits": null,
+        "data_type": "Unsigned",
+        "conversion": {
+          "kind": "linear",
+          "id": 618,
+          "name": "0 to 10 counts (1,0,0)",
+          "units": "Counts",
+          "factor_m": 1.0,
+          "offset_b": 0.0,
+          "formula": "",
+          "mask": "$FF",
+          "min_hex": "$00",
+          "max_hex": "$0A",
+          "raw_min": "$00",
+          "raw_max": "$0A",
+          "scaled_min": 0.0,
+          "scaled_max": 10.0,
+          "table": [],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "source_trace": {
+          "primary_sheet": "Routines",
+          "identifier_block": "$F107 - Locate learned keys",
+          "rows_hint": "Row 103 in Routines: 8 [0] → Number of Keys: Outside Left"
+        }
+      },
+      {
+        "ecu": "RFH",
+        "xmit": "22F100",
+        "identifier_type": "did",
+        "identifier": "$F100",
+        "label": "Active Diagnostic Variant",
+        "rx_tx": "RX",
+        "byte_index": 4,
+        "bit_index": 0,
+        "size_bytes": 1,
+        "size_bits": null,
+        "data_type": "HEX",
+        "conversion": {
+          "kind": "identical",
+          "id": 165,
+          "name": "HexDump (1Byte)",
+          "units": "",
+          "factor_m": null,
+          "offset_b": null,
+          "formula": "",
+          "mask": "$FF",
+          "min_hex": "",
+          "max_hex": "",
+          "raw_min": "",
+          "raw_max": "",
+          "scaled_min": null,
+          "scaled_max": null,
+          "table": [],
+          "length_type": "Fixed",
+          "min_length": 1,
+          "max_length": 1,
+          "encoding_type": "HEX"
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$F100 - Active Diagnostic Information",
+          "rows_hint": "Row 620: 4 [0] → Active Diagnostic Variant"
+        }
+      }
+    ],
+    "xmit_definitions": [
+      {
+        "ecu": "RFH",
+        "xmit": "3101F107",
+        "service": "$31",
+        "subfunction": "$01",
+        "identifier_type": "routine_id",
+        "identifier": "$F107",
+        "purpose": "Start Routine",
+        "positive_response_prefix": "7101F107",
+        "io_control": {
+          "control_type": null,
+          "parameters": ""
+        },
+        "source_trace": {
+          "sheet": "Routines",
+          "identifier_block": "$F107 - Locate learned keys",
+          "rows_hint": "Start Routine"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+python merge.py 
+  --flow "D:\Test\Chrysler\Cabin Overheat Lock Reset\hcp_cabin_overheat.json"
+  --commands "D:\Test\Chrysler\code\extract_data\results_with_aggregated.json"
+  --out "merged_flow_and_commands_adjusted_cabin.json"
+
+
+  python merge.py 
+  --flow "D:\Test\Chrysler\suspension\ascm_suspension_height_json.json"
+  --commands "D:\Test\Chrysler\suspension\command.json"
+  --out "merged_flow_and_commands_adjusted_suspension.json"
+
+    python merge.py 
+  --flow "D:\Test\Chrysler\Force_Monitor_Test\esim_test_json.json"
+  --commands "D:\Test\Chrysler\code\extract_data\results_force.json"
+  --out "force_monitor_json.json"
+
+  
+    python merge.py 
+  --flow D:\Test\Chrysler\Force_Monitor_Test\esim_test_json.json
+  --commands D:\Test\Chrysler\Force_Monitor_Test\forced_monitor_test_commands_20250821_020803.json
+  --out "merged_flow_and_commands_adjusted_force.json"
+
+
+      python merge.py 
+  --flow D:\Test\Chrysler\code\example\Pump_override_test.txt
+  --commands "D:\Test\Chrysler\overide_test\extracted_data_with_qualifier.json"
+  --out "merged_flow_and_commands_adjusted_pump_override.json"
+
+
+      python merge.py 
+  --flow D:\Test\Chrysler\code\vvt.json
+  --commands "D:\Test\Chrysler\VVT\extracted_data_qualifier.json"
+  --out "merged_flow_and_commands_adjusted_pump_override.json"    
+
+
+  python merge.py 
+  --flow "D:\Test\Chrysler\Desoot\des.txt"
+  --commands "D:\Test\Chrysler\Desoot\extracted_data.json"
+  --out "desoot.json"
+
+
+    python merge.py 
+  --flow "D:\Test\Chrysler\Actuator Calib\calib_ui.txt"
+  --commands "D:\Test\Chrysler\Actuator Calib\extracted_data.json"
+  --out "actual_calib.json"

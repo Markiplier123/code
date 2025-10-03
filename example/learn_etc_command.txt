@@ -1,0 +1,147 @@
+{
+  "meta": {
+    "generated_at": "2025-09-12T00:00:00Z",
+    "ecu": "PCM",
+    "source": {
+      "word": "16eti_UDS_PCM_FGA_06_4C_Learn_ETC_1.docx",
+      "excel": "16eti_UDS_PCM_FGA-06-7C86F40BD6-0191.xlsx"
+    }
+  },
+  "logical_definitions": [
+    {
+      "ecu": "PCM",
+      "xmit": "221003",
+      "identifier_type": "did",
+      "identifier": "$1003",
+      "label": "Engine Coolant Temperature",
+      "rx_tx": "RX",
+      "byte_index": 3,
+      "bit_index": 0,
+      "size_bytes": 1,
+      "size_bits": 0,
+      "data_type": "Signed",
+      "conversion": {
+        "kind": "linear",
+        "id": 8978,
+        "name": "Temperature (1Byte)",
+        "units": "degC",
+        "factor_m": 1,
+        "offset_b": -40,
+        "mask": "$FF",
+        "min_hex": "$00",
+        "max_hex": "$FF",
+        "raw_min": "$00",
+        "raw_max": "$FF",
+        "scaled_min": -40,
+        "scaled_max": 215,
+        "table": null,
+        "length_type": "",
+        "min_length": null,
+        "max_length": null,
+        "encoding_type": ""
+      },
+      "source_trace": {
+        "primary_sheet": "Read Write Data",
+        "identifier_block": "$1003 - (ECT) Sensor",
+        "rows_hint": "3 [0], Engine Coolant Temperature"
+      }
+    },
+    {
+      "ecu": "PCM",
+      "xmit": "22383A",
+      "identifier_type": "did",
+      "identifier": "$383A",
+      "label": "ETC Learn Status",
+      "rx_tx": "RX",
+      "byte_index": 4,
+      "bit_index": 3,
+      "size_bytes": 0,
+      "size_bits": 1,
+      "data_type": "Table",
+      "conversion": {
+        "kind": "table",
+        "id": 11983,
+        "name": "True/False",
+        "mask": "$1",
+        "min_hex": "$0",
+        "max_hex": "$1",
+        "raw_min": "",
+        "raw_max": "",
+        "table": [
+          {
+            "raw": "$0",
+            "text": "False"
+          },
+          {
+            "raw": "$1",
+            "text": "True"
+          }
+        ],
+        "length_type": "",
+        "min_length": null,
+        "max_length": null,
+        "encoding_type": ""
+      },
+      "source_trace": {
+        "primary_sheet": "Read Write Data",
+        "identifier_block": "$383A - ETC Learn Status",
+        "rows_hint": "4 [3], ETC Learn Status"
+      }
+    }
+  ],
+  "xmit_definitions": [
+    {
+      "ecu": "PCM",
+      "xmit": "2F500903",
+      "service": "$2F",
+      "subfunction": null,
+      "identifier_type": "io_control",
+      "identifier": "$5009",
+      "purpose": "IO Control - Short Term Adjustment",
+      "positive_response_prefix": "6F500903",
+      "io_control": {
+        "control_type": "$03",
+        "parameters": "$FF"
+      },
+      "source_trace": {
+        "sheet": "IO Control",
+        "identifier_block": "$5009 - ETC min max learn command",
+        "rows_hint": "$03 - IO Control - Short Term Adjustment"
+      },
+      "label": "Self learning throttle body activation",
+      "rx_tx": "TX",
+      "byte_index": 4,
+      "bit_index": 0,
+      "size_bytes": 1,
+      "size_bits": 0,
+      "data_type": "Table",
+      "conversion": {
+        "kind": "table",
+        "id": 21097,
+        "name": "OFF/ON (1Byte)",
+        "mask": "$FF",
+        "min_hex": "$00",
+        "max_hex": "$FF",
+        "raw_min": "",
+        "raw_max": "",
+        "table": [
+          {
+            "raw": "$00",
+            "text": "OFF"
+          },
+          {
+            "raw": "$FF",
+            "text": "ON"
+          }
+        ],
+        "length_type": "",
+        "min_length": null,
+        "max_length": null,
+        "encoding_type": ""
+      },
+      "value_to_write_variable": "",
+      "payload_hex": "FF",
+      "xmit_full": "2F500903FF"
+    }
+  ]
+}

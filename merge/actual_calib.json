@@ -1,0 +1,1482 @@
+{
+  "metadata": {
+    "main_title": "Actuator Calibration",
+    "source_doc": "21eti_UDS_RU_HVAC_PN_42_Actuator_Calibration.docx",
+    "date": "",
+    "confidential": false,
+    "applies": {
+      "document_type": "",
+      "protocols_standards": [],
+      "systems": [],
+      "topics": []
+    }
+  },
+  "flow": [
+    {
+      "id": "1",
+      "title": "Introduction",
+      "action": "display",
+      "message": "This Test will move all of the HVAC doors to their full travel limits to determine the travel span of each individual door.<br>(Info) Test takes approximately 1 minute to complete ⏰",
+      "wait_for_user": true
+    },
+    {
+      "id": "2",
+      "title": "Start Actuator Calibration",
+      "action": "write",
+      "ecu": "HVAC",
+      "logical_id": "",
+      "store_as": "",
+      "xmit": "3101D003",
+      "data": "",
+      "byte": null,
+      "bit": null,
+      "full_command_can": {
+        "name": "3101D003_startActuatorCalibration",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "03 31 01 D0 03 00 00 00",
+        "can_request": "3101D003",
+        "direction": ""
+      },
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to start actuator calibration test. Please restart routine."
+      }
+    },
+    {
+      "id": "3",
+      "title": "2 sec",
+      "action": "delay_ms",
+      "delay_ms": 2000
+    },
+    {
+      "id": "4",
+      "title": "counter start",
+      "action": "javascript",
+      "Javascript Expression": [
+        "0"
+      ],
+      "store_as": "$counter"
+    },
+    {
+      "id": "5",
+      "title": "2 Seconds",
+      "action": "delay_ms",
+      "delay_ms": 250
+    },
+    {
+      "id": "6",
+      "title": "Get Test Results",
+      "action": "read",
+      "ecu": "HVAC",
+      "logical_id": "30111,30112,30113,30114",
+      "store_as": "$TestResults, $InvalidResponse",
+      "xmit": "3103D003",
+      "byte": null,
+      "bit": null,
+      "full_command_can": {
+        "name": "3103D003_getTestResults",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "03 31 03 D0 03 00 00 00",
+        "can_request": "3103D003",
+        "direction": "RX"
+      },
+      "items": [
+        {
+          "name": "3103D003_4_0_0_4_groupOfBitsBits034Bits",
+          "byte": 4,
+          "bit": 0,
+          "store_as": "",
+          "logical_id": "30111",
+          "ComServiceData": ""
+        },
+        {
+          "name": "3103D003_4_0_1_1_actuatorCalibrationCompleteFlag",
+          "byte": 4,
+          "bit": 1,
+          "store_as": "",
+          "logical_id": "30112",
+          "ComServiceData": ""
+        },
+        {
+          "name": "3103D003_4_0_2_1_actuatorCalibrationErrorOccurredFlag",
+          "byte": 4,
+          "bit": 2,
+          "store_as": "",
+          "logical_id": "30113",
+          "ComServiceData": ""
+        },
+        {
+          "name": "3103D003_4_0_3_1_actuatorCalibrationTimedOutFlag",
+          "byte": 4,
+          "bit": 3,
+          "store_as": "",
+          "logical_id": "30114",
+          "ComServiceData": ""
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to request results for the HVAC Actuator Test. Please restart routine."
+      }
+    },
+    {
+      "id": "7",
+      "title": "Still Active?",
+      "action": "branch",
+      "condition": "$TestResults == 0x01",
+      "if_true_goto": "7.1.1",
+      "if_false_goto": "7.2.1"
+    },
+    {
+      "id": "7.1.1",
+      "title": "In progress",
+      "action": "display_progress_bar",
+      "message": "Actuator Calibration Test in progress. Please wait ...",
+      "progress_bar_percentage": "$counter",
+      "progress_percent": ""
+    },
+    {
+      "id": "7.1.2",
+      "title": "increment counter",
+      "action": "javascript",
+      "Javascript Expression": [
+        "$counter + 1"
+      ],
+      "store_as": "$counter"
+    },
+    {
+      "id": "7.1.3",
+      "title": "",
+      "action": "goto",
+      "target": "5"
+    },
+    {
+      "id": "7.2.1",
+      "title": "",
+      "action": "goto",
+      "target": "8"
+    },
+    {
+      "id": "8",
+      "title": "Complete?",
+      "action": "branch",
+      "condition": "($TestResults == 02) || ($TestResults == 04) || ($TestResults == 06) || ($TestResults == 08)",
+      "if_true_goto": "8.1.1",
+      "if_false_goto": "8.2.1"
+    },
+    {
+      "id": "8.1.1",
+      "title": "complete_failed_timedout",
+      "action": "javascript",
+      "Javascript Expression": [
+        "getactuatorSadPath ($TestResults)"
+      ],
+      "store_as": "$ResultMessage"
+    },
+    {
+      "id": "8.1.2",
+      "title": "single or dual zone",
+      "action": "choice",
+      "message": "Is vehicle equipped with dual zone or single zone?",
+      "options": [
+        {
+          "label": "Dual zone",
+          "value": "00",
+          "default": 0
+        },
+        {
+          "label": "Single zone",
+          "value": "01",
+          "default": 0
+        }
+      ],
+      "store_as": "$choice",
+      "wait_for_user": true
+    },
+    {
+      "id": "8.1.3",
+      "title": "vehicle line check",
+      "action": "read",
+      "ecu": "HVAC",
+      "logical_id": "",
+      "store_as": "$vehicleline",
+      "xmit": "22f158",
+      "byte": null,
+      "bit": null,
+      "full_command_can": {
+        "name": "22f158_vehicleLineCheck",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "02 22 F1 58 00 00 00 00",
+        "can_request": "22f158",
+        "direction": ""
+      },
+      "items": [],
+      "on_no_response": {
+        "exit": false,
+        "failure_message": ""
+      }
+    },
+    {
+      "id": "8.1.4",
+      "title": "",
+      "action": "goto",
+      "target": "9"
+    },
+    {
+      "id": "8.2.1",
+      "title": "Invalid Response",
+      "action": "display",
+      "message": "Invalid Response: 0x$InvalidResponse",
+      "wait_for_user": true
+    },
+    {
+      "id": "8.2.2",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "9",
+      "title": "is this a RU",
+      "action": "branch",
+      "condition": "$vehicleline.substring(8,12) ==\"002D\"",
+      "if_true_goto": "9.1.1",
+      "if_false_goto": "9.2.1"
+    },
+    {
+      "id": "9.1.1",
+      "title": "",
+      "action": "goto",
+      "target": "10"
+    },
+    {
+      "id": "9.2.1",
+      "title": "",
+      "action": "goto",
+      "target": "11"
+    },
+    {
+      "id": "10",
+      "title": "Dual Zone?",
+      "action": "branch",
+      "condition": "$choice == 00",
+      "if_true_goto": "10.1.1",
+      "if_false_goto": "10.2.1"
+    },
+    {
+      "id": "10.1.1",
+      "title": "Dual Zone Results",
+      "action": "read",
+      "ecu": "HVAC",
+      "logical_id": "30115,30120,30117,30118",
+      "store_as": "$tableData",
+      "xmit": "3103D003",
+      "byte": null,
+      "bit": null,
+      "full_command_can": {
+        "name": "3103D003_dualZoneResults",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "03 31 03 D0 03 00 00 00",
+        "can_request": "3103D003",
+        "direction": "RX"
+      },
+      "items": [
+        {
+          "name": "3103D003_5_0_0_5_groupOfBitsBits045Bits",
+          "byte": 5,
+          "bit": 0,
+          "store_as": "",
+          "logical_id": "30115",
+          "ComServiceData": ""
+        },
+        {
+          "name": "3103D003_5_0_2_1_actuator2RightTempCalibrationPassedFlag",
+          "byte": 5,
+          "bit": 2,
+          "store_as": "",
+          "logical_id": "30120",
+          "ComServiceData": ""
+        },
+        {
+          "name": "3103D003_5_0_3_1_actuator3RecircCalibrationPassedFlag",
+          "byte": 5,
+          "bit": 3,
+          "store_as": "",
+          "logical_id": "30117",
+          "ComServiceData": ""
+        },
+        {
+          "name": "3103D003_5_0_4_1_actuator4LeftTempCalibrationPassedFlag",
+          "byte": 5,
+          "bit": 4,
+          "store_as": "",
+          "logical_id": "30118",
+          "ComServiceData": ""
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to request results for the HVAC Actuator Test. Please restart routine."
+      }
+    },
+    {
+      "id": "10.1.2",
+      "title": "Actuator Results Table",
+      "action": "livedata",
+      "message": "$ResultMessage",
+      "livedata_show": [
+        {
+          "from": "10.1.1",
+          "items": [
+            {
+              "name": "3103D003_5_0_0_5_groupOfBitsBits045Bits",
+              "byte": 5,
+              "bit": 0,
+              "store_as": "",
+              "logical_id": "30115",
+              "ComServiceData": ""
+            },
+            {
+              "name": "3103D003_5_0_2_1_actuator2RightTempCalibrationPassedFlag",
+              "byte": 5,
+              "bit": 2,
+              "store_as": "",
+              "logical_id": "30120",
+              "ComServiceData": ""
+            },
+            {
+              "name": "3103D003_5_0_3_1_actuator3RecircCalibrationPassedFlag",
+              "byte": 5,
+              "bit": 3,
+              "store_as": "",
+              "logical_id": "30117",
+              "ComServiceData": ""
+            },
+            {
+              "name": "3103D003_5_0_4_1_actuator4LeftTempCalibrationPassedFlag",
+              "byte": 5,
+              "bit": 4,
+              "store_as": "",
+              "logical_id": "30118",
+              "ComServiceData": ""
+            }
+          ]
+        },
+        {
+          "from": "10.2.1",
+          "items": [
+            {
+              "name": "3103D003_5_0_0_5_groupOfBitsBits045Bits",
+              "byte": 5,
+              "bit": 0,
+              "store_as": "",
+              "logical_id": "30115",
+              "ComServiceData": ""
+            },
+            {
+              "name": "3103D003_5_0_3_1_actuator3RecircCalibrationPassedFlag",
+              "byte": 5,
+              "bit": 3,
+              "store_as": "",
+              "logical_id": "30117",
+              "ComServiceData": ""
+            },
+            {
+              "name": "3103D003_5_0_4_1_actuator4LeftTempCalibrationPassedFlag",
+              "byte": 5,
+              "bit": 4,
+              "store_as": "",
+              "logical_id": "30118",
+              "ComServiceData": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "10.1.3",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "10.2.1",
+      "title": "Single Zone and Heater Only Results",
+      "action": "read",
+      "ecu": "HVAC",
+      "logical_id": "30115,30117,30118",
+      "store_as": "$tableData",
+      "xmit": "3103D003",
+      "byte": null,
+      "bit": null,
+      "full_command_can": {
+        "name": "3103D003_singleZoneAndHeaterOnlyResults",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "03 31 03 D0 03 00 00 00",
+        "can_request": "3103D003",
+        "direction": "RX"
+      },
+      "items": [
+        {
+          "name": "3103D003_5_0_0_5_groupOfBitsBits045Bits",
+          "byte": 5,
+          "bit": 0,
+          "store_as": "",
+          "logical_id": "30115",
+          "ComServiceData": ""
+        },
+        {
+          "name": "3103D003_5_0_3_1_actuator3RecircCalibrationPassedFlag",
+          "byte": 5,
+          "bit": 3,
+          "store_as": "",
+          "logical_id": "30117",
+          "ComServiceData": ""
+        },
+        {
+          "name": "3103D003_5_0_4_1_actuator4LeftTempCalibrationPassedFlag",
+          "byte": 5,
+          "bit": 4,
+          "store_as": "",
+          "logical_id": "30118",
+          "ComServiceData": ""
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to request results for the HVAC Actuator Test. Please restart routine."
+      }
+    },
+    {
+      "id": "10.2.2",
+      "title": "",
+      "action": "goto",
+      "target": "10.1.2"
+    },
+    {
+      "id": "11",
+      "title": "Dual Zone?",
+      "action": "branch",
+      "condition": "$choice == 00",
+      "if_true_goto": "11.1.1",
+      "if_false_goto": "11.2.1"
+    },
+    {
+      "id": "11.1.1",
+      "title": "Dual Zone Results",
+      "action": "read",
+      "ecu": "HVAC",
+      "logical_id": "30115,33880,30120,30117,30118",
+      "store_as": "$tableData",
+      "xmit": "3103D003",
+      "byte": null,
+      "bit": null,
+      "full_command_can": {
+        "name": "3103D003_dualZoneResults",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "03 31 03 D0 03 00 00 00",
+        "can_request": "3103D003",
+        "direction": "RX"
+      },
+      "items": [
+        {
+          "name": "3103D003_5_0_0_5_groupOfBitsBits045Bits",
+          "byte": 5,
+          "bit": 0,
+          "store_as": "",
+          "logical_id": "30115",
+          "ComServiceData": ""
+        },
+        {
+          "name": "3103D003_5_0_1_1_actuator1DefrostPanelDoorCalibrationPassedFlag",
+          "byte": 5,
+          "bit": 1,
+          "store_as": "",
+          "logical_id": "33880",
+          "ComServiceData": ""
+        },
+        {
+          "name": "3103D003_5_0_2_1_actuator2RightTempCalibrationPassedFlag",
+          "byte": 5,
+          "bit": 2,
+          "store_as": "",
+          "logical_id": "30120",
+          "ComServiceData": ""
+        },
+        {
+          "name": "3103D003_5_0_3_1_actuator3RecircCalibrationPassedFlag",
+          "byte": 5,
+          "bit": 3,
+          "store_as": "",
+          "logical_id": "30117",
+          "ComServiceData": ""
+        },
+        {
+          "name": "3103D003_5_0_4_1_actuator4LeftTempCalibrationPassedFlag",
+          "byte": 5,
+          "bit": 4,
+          "store_as": "",
+          "logical_id": "30118",
+          "ComServiceData": ""
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to request results for the HVAC Actuator Test. Please restart routine."
+      }
+    },
+    {
+      "id": "11.1.2",
+      "title": "Actuator Results Table",
+      "action": "livedata",
+      "message": "$ResultMessage",
+      "livedata_show": [
+        {
+          "from": "11.1.1",
+          "items": [
+            {
+              "name": "3103D003_5_0_0_5_groupOfBitsBits045Bits",
+              "byte": 5,
+              "bit": 0,
+              "store_as": "",
+              "logical_id": "30115",
+              "ComServiceData": ""
+            },
+            {
+              "name": "3103D003_5_0_1_1_actuator1DefrostPanelDoorCalibrationPassedFlag",
+              "byte": 5,
+              "bit": 1,
+              "store_as": "",
+              "logical_id": "33880",
+              "ComServiceData": ""
+            },
+            {
+              "name": "3103D003_5_0_2_1_actuator2RightTempCalibrationPassedFlag",
+              "byte": 5,
+              "bit": 2,
+              "store_as": "",
+              "logical_id": "30120",
+              "ComServiceData": ""
+            },
+            {
+              "name": "3103D003_5_0_3_1_actuator3RecircCalibrationPassedFlag",
+              "byte": 5,
+              "bit": 3,
+              "store_as": "",
+              "logical_id": "30117",
+              "ComServiceData": ""
+            },
+            {
+              "name": "3103D003_5_0_4_1_actuator4LeftTempCalibrationPassedFlag",
+              "byte": 5,
+              "bit": 4,
+              "store_as": "",
+              "logical_id": "30118",
+              "ComServiceData": ""
+            }
+          ]
+        },
+        {
+          "from": "11.2.1",
+          "items": [
+            {
+              "name": "3103D003_5_0_0_5_groupOfBitsBits045Bits",
+              "byte": 5,
+              "bit": 0,
+              "store_as": "",
+              "logical_id": "30115",
+              "ComServiceData": ""
+            },
+            {
+              "name": "3103D003_5_0_1_1_actuator1DefrostPanelDoorCalibrationPassedFlag",
+              "byte": 5,
+              "bit": 1,
+              "store_as": "",
+              "logical_id": "33880",
+              "ComServiceData": ""
+            },
+            {
+              "name": "3103D003_5_0_3_1_actuator3RecircCalibrationPassedFlag",
+              "byte": 5,
+              "bit": 3,
+              "store_as": "",
+              "logical_id": "30117",
+              "ComServiceData": ""
+            },
+            {
+              "name": "3103D003_5_0_4_1_actuator4LeftTempCalibrationPassedFlag",
+              "byte": 5,
+              "bit": 4,
+              "store_as": "",
+              "logical_id": "30118",
+              "ComServiceData": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "11.1.3",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "11.2.1",
+      "title": "Single Zone and Heater Only Results",
+      "action": "read",
+      "ecu": "HVAC",
+      "logical_id": "30115,33880,30117,30118",
+      "store_as": "$tableData",
+      "xmit": "3103D003",
+      "byte": null,
+      "bit": null,
+      "full_command_can": {
+        "name": "3103D003_singleZoneAndHeaterOnlyResults",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "03 31 03 D0 03 00 00 00",
+        "can_request": "3103D003",
+        "direction": "RX"
+      },
+      "items": [
+        {
+          "name": "3103D003_5_0_0_5_groupOfBitsBits045Bits",
+          "byte": 5,
+          "bit": 0,
+          "store_as": "",
+          "logical_id": "30115",
+          "ComServiceData": ""
+        },
+        {
+          "name": "3103D003_5_0_1_1_actuator1DefrostPanelDoorCalibrationPassedFlag",
+          "byte": 5,
+          "bit": 1,
+          "store_as": "",
+          "logical_id": "33880",
+          "ComServiceData": ""
+        },
+        {
+          "name": "3103D003_5_0_3_1_actuator3RecircCalibrationPassedFlag",
+          "byte": 5,
+          "bit": 3,
+          "store_as": "",
+          "logical_id": "30117",
+          "ComServiceData": ""
+        },
+        {
+          "name": "3103D003_5_0_4_1_actuator4LeftTempCalibrationPassedFlag",
+          "byte": 5,
+          "bit": 4,
+          "store_as": "",
+          "logical_id": "30118",
+          "ComServiceData": ""
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to request results for the HVAC Actuator Test. Please restart routine."
+      }
+    },
+    {
+      "id": "11.2.2",
+      "title": "",
+      "action": "goto",
+      "target": "11.1.2"
+    }
+  ],
+  "commands": {
+    "logical_definitions": [
+      {
+        "ecu": "HVAC",
+        "xmit": "22F158",
+        "identifier_type": "did",
+        "identifier": "$F158",
+        "label": "$vehicleline",
+        "rx_tx": "RX",
+        "byte_index": 3,
+        "bit_index": 0,
+        "size_bytes": 1,
+        "size_bits": 0,
+        "data_type": "Linear",
+        "bit_field": false,
+        "conversion": {
+          "kind": "linear",
+          "id": 4780,
+          "name": "2000 to 2062 (1,2000)",
+          "units": "No Unit",
+          "mask": "$FF",
+          "min_hex": "$00",
+          "max_hex": "$3E",
+          "raw_min": "$00",
+          "raw_max": "$3E",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "Unsigned",
+          "decimal_places": 0,
+          "factor_m": 1.0,
+          "offset_b": 2000.0,
+          "scaled_min": 2000.0,
+          "scaled_max": 2062.0
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$F158 - Vehicle Information",
+          "rows_hint": "Word Logical Definitions table: XMIT 22F158 → RX Byte 3 Bit 0"
+        }
+      },
+      {
+        "ecu": "HVAC",
+        "xmit": "22F158",
+        "identifier_type": "did",
+        "identifier": "$F158",
+        "label": "Vehicle Line (substring 8:12)",
+        "rx_tx": "RX",
+        "byte_index": 4,
+        "bit_index": 0,
+        "size_bytes": 2,
+        "size_bits": 0,
+        "data_type": "Table",
+        "bit_field": false,
+        "conversion": {
+          "kind": "table",
+          "id": 23923,
+          "name": "Vehicle Line Identification",
+          "units": "",
+          "mask": "$FFFF",
+          "min_hex": "$0000",
+          "max_hex": "$0000",
+          "raw_min": "",
+          "raw_max": "",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "",
+          "table": [
+            {
+              "raw": "$0000",
+              "text": "Not Initialized"
+            },
+            {
+              "raw": "$0001",
+              "text": "WK"
+            },
+            {
+              "raw": "$0002",
+              "text": "LX"
+            },
+            {
+              "raw": "$0003",
+              "text": "HB"
+            },
+            {
+              "raw": "$0004",
+              "text": "ND"
+            },
+            {
+              "raw": "$0005",
+              "text": "PM"
+            },
+            {
+              "raw": "$0006",
+              "text": "JS"
+            },
+            {
+              "raw": "$0007",
+              "text": "MK"
+            },
+            {
+              "raw": "$0008",
+              "text": "3H"
+            },
+            {
+              "raw": "$0009",
+              "text": "D"
+            },
+            {
+              "raw": "$000A",
+              "text": "NM"
+            },
+            {
+              "raw": "$000B",
+              "text": "PT"
+            },
+            {
+              "raw": "$000C",
+              "text": "RV"
+            },
+            {
+              "raw": "$000D",
+              "text": "XK"
+            },
+            {
+              "raw": "$000E",
+              "text": "DR"
+            },
+            {
+              "raw": "$000F",
+              "text": "KJ"
+            },
+            {
+              "raw": "$0010",
+              "text": "CS"
+            },
+            {
+              "raw": "$0011",
+              "text": "JK"
+            },
+            {
+              "raw": "$0012",
+              "text": "KA"
+            },
+            {
+              "raw": "$0013",
+              "text": "KK"
+            },
+            {
+              "raw": "$0014",
+              "text": "RT"
+            },
+            {
+              "raw": "$0015",
+              "text": "CT"
+            },
+            {
+              "raw": "$0016",
+              "text": "JC"
+            },
+            {
+              "raw": "$0017",
+              "text": "PV"
+            },
+            {
+              "raw": "$0018",
+              "text": "ZB"
+            },
+            {
+              "raw": "$0019",
+              "text": "HG"
+            },
+            {
+              "raw": "$001A",
+              "text": "Sprinter"
+            },
+            {
+              "raw": "$001B",
+              "text": "RM"
+            },
+            {
+              "raw": "$001C",
+              "text": "J8"
+            },
+            {
+              "raw": "$001D",
+              "text": "DS"
+            },
+            {
+              "raw": "$001E",
+              "text": "LC"
+            },
+            {
+              "raw": "$001F",
+              "text": "D2"
+            },
+            {
+              "raw": "$0020",
+              "text": "DD"
+            },
+            {
+              "raw": "$0021",
+              "text": "DP"
+            },
+            {
+              "raw": "$0022",
+              "text": "DJ"
+            },
+            {
+              "raw": "$0023",
+              "text": "WD"
+            },
+            {
+              "raw": "$0024",
+              "text": "JZ"
+            },
+            {
+              "raw": "$00FF",
+              "text": "Not Programmed"
+            },
+            {
+              "raw": "$0027",
+              "text": "DX"
+            },
+            {
+              "raw": "$0030",
+              "text": "DF"
+            },
+            {
+              "raw": "$1",
+              "text": "True"
+            },
+            {
+              "raw": "$1",
+              "text": "True"
+            },
+            {
+              "raw": "$1",
+              "text": "True"
+            },
+            {
+              "raw": "$1",
+              "text": "True"
+            },
+            {
+              "raw": "$1",
+              "text": "True"
+            },
+            {
+              "raw": "$1",
+              "text": "True"
+            },
+            {
+              "raw": "$1",
+              "text": "True"
+            }
+          ]
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "",
+          "rows_hint": "Substring operation: $vehicleline.substring(8,12) ==\"002D\"",
+          "extraction_method": "substring_parsing"
+        }
+      },
+      {
+        "ecu": "HVAC",
+        "xmit": "3103D003",
+        "identifier_type": "routine_id",
+        "identifier": "$D003",
+        "label": "Actuator Calibration Complete Flag",
+        "rx_tx": "RX",
+        "byte_index": 4,
+        "bit_index": 1,
+        "size_bytes": 0,
+        "size_bits": 1,
+        "data_type": "Table",
+        "bit_field": true,
+        "conversion": {
+          "kind": "table",
+          "id": 2105,
+          "name": "True / False (1Bit)",
+          "units": "",
+          "mask": "$1",
+          "min_hex": "$0",
+          "max_hex": "$0",
+          "raw_min": "",
+          "raw_max": "",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "",
+          "table": [
+            {
+              "raw": "$0",
+              "text": "False"
+            },
+            {
+              "raw": "$1",
+              "text": "True"
+            }
+          ]
+        },
+        "source_trace": {
+          "primary_sheet": "Routines",
+          "identifier_block": "",
+          "rows_hint": "4 [1], Actuator Calibration Complete Flag",
+          "logical_id": "30112"
+        }
+      },
+      {
+        "ecu": "HVAC",
+        "xmit": "3103D003",
+        "identifier_type": "routine_id",
+        "identifier": "$D003",
+        "label": "Actuator Calibration Active Flag",
+        "rx_tx": "RX",
+        "byte_index": 4,
+        "bit_index": 0,
+        "size_bytes": 0,
+        "size_bits": 1,
+        "data_type": "Table",
+        "bit_field": true,
+        "conversion": {
+          "kind": "table",
+          "id": 2105,
+          "name": "True / False (1Bit)",
+          "units": "",
+          "mask": "$1",
+          "min_hex": "$0",
+          "max_hex": "$0",
+          "raw_min": "",
+          "raw_max": "",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "",
+          "table": [
+            {
+              "raw": "$0",
+              "text": "False"
+            },
+            {
+              "raw": "$1",
+              "text": "True"
+            }
+          ]
+        },
+        "source_trace": {
+          "primary_sheet": "Routines",
+          "identifier_block": "",
+          "rows_hint": "4 [0], Actuator Calibration Active Flag",
+          "logical_id": "30111"
+        }
+      },
+      {
+        "ecu": "HVAC",
+        "xmit": "3103D003",
+        "identifier_type": "routine_id",
+        "identifier": "$D003",
+        "label": "Actuator Calibration Timed Out Flag",
+        "rx_tx": "RX",
+        "byte_index": 4,
+        "bit_index": 3,
+        "size_bytes": 0,
+        "size_bits": 1,
+        "data_type": "Table",
+        "bit_field": true,
+        "conversion": {
+          "kind": "table",
+          "id": 2105,
+          "name": "True / False (1Bit)",
+          "units": "",
+          "mask": "$1",
+          "min_hex": "$0",
+          "max_hex": "$0",
+          "raw_min": "",
+          "raw_max": "",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "",
+          "table": [
+            {
+              "raw": "$0",
+              "text": "False"
+            },
+            {
+              "raw": "$1",
+              "text": "True"
+            }
+          ]
+        },
+        "source_trace": {
+          "primary_sheet": "Routines",
+          "identifier_block": "",
+          "rows_hint": "4 [3], Actuator Calibration Timed Out Flag",
+          "logical_id": "30114"
+        }
+      },
+      {
+        "ecu": "HVAC",
+        "xmit": "3103D003",
+        "identifier_type": "routine_id",
+        "identifier": "$D003",
+        "label": "Actuator Calibration Error Occurred Flag",
+        "rx_tx": "RX",
+        "byte_index": 4,
+        "bit_index": 2,
+        "size_bytes": 0,
+        "size_bits": 1,
+        "data_type": "Table",
+        "bit_field": true,
+        "conversion": {
+          "kind": "table",
+          "id": 2105,
+          "name": "True / False (1Bit)",
+          "units": "",
+          "mask": "$1",
+          "min_hex": "$0",
+          "max_hex": "$0",
+          "raw_min": "",
+          "raw_max": "",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "",
+          "table": [
+            {
+              "raw": "$0",
+              "text": "False"
+            },
+            {
+              "raw": "$1",
+              "text": "True"
+            }
+          ]
+        },
+        "source_trace": {
+          "primary_sheet": "Routines",
+          "identifier_block": "",
+          "rows_hint": "4 [2], Actuator Calibration Error Occurred Flag",
+          "logical_id": "30113"
+        }
+      },
+      {
+        "ecu": "HVAC",
+        "xmit": "3103D003",
+        "identifier_type": "routine_id",
+        "identifier": "$D003",
+        "label": "Actuator 1 (Defrost Panel Door) Calibration Passed Flag",
+        "rx_tx": "RX",
+        "byte_index": 5,
+        "bit_index": 1,
+        "size_bytes": 0,
+        "size_bits": 1,
+        "data_type": "Table",
+        "bit_field": true,
+        "conversion": {
+          "kind": "table",
+          "id": 2105,
+          "name": "True / False (1Bit)",
+          "units": "",
+          "mask": "$1",
+          "min_hex": "$0",
+          "max_hex": "$0",
+          "raw_min": "",
+          "raw_max": "",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "",
+          "table": [
+            {
+              "raw": "$0",
+              "text": "False"
+            },
+            {
+              "raw": "$1",
+              "text": "True"
+            }
+          ]
+        },
+        "source_trace": {
+          "primary_sheet": "Routines",
+          "identifier_block": "",
+          "rows_hint": "5 [1], Actuator 1 (Defrost Panel Door) Calibration Passed Flag",
+          "logical_id": "33880"
+        }
+      },
+      {
+        "ecu": "HVAC",
+        "xmit": "3103D003",
+        "identifier_type": "routine_id",
+        "identifier": "$D003",
+        "label": "Actuator 2 (Right Temp) Calibration Passed Flag",
+        "rx_tx": "RX",
+        "byte_index": 5,
+        "bit_index": 2,
+        "size_bytes": 0,
+        "size_bits": 1,
+        "data_type": "Table",
+        "bit_field": true,
+        "conversion": {
+          "kind": "table",
+          "id": 2105,
+          "name": "True / False (1Bit)",
+          "units": "",
+          "mask": "$1",
+          "min_hex": "$0",
+          "max_hex": "$0",
+          "raw_min": "",
+          "raw_max": "",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "",
+          "table": [
+            {
+              "raw": "$0",
+              "text": "False"
+            },
+            {
+              "raw": "$1",
+              "text": "True"
+            }
+          ]
+        },
+        "source_trace": {
+          "primary_sheet": "Routines",
+          "identifier_block": "",
+          "rows_hint": "5 [2], Actuator 2 (Right Temp) Calibration Passed Flag",
+          "logical_id": "30120"
+        }
+      },
+      {
+        "ecu": "HVAC",
+        "xmit": "3103D003",
+        "identifier_type": "routine_id",
+        "identifier": "$D003",
+        "label": "Actuator 0 (Floor Door) Calibration Passed Flag",
+        "rx_tx": "RX",
+        "byte_index": 5,
+        "bit_index": 0,
+        "size_bytes": 0,
+        "size_bits": 1,
+        "data_type": "Table",
+        "bit_field": true,
+        "conversion": {
+          "kind": "table",
+          "id": 2105,
+          "name": "True / False (1Bit)",
+          "units": "",
+          "mask": "$1",
+          "min_hex": "$0",
+          "max_hex": "$0",
+          "raw_min": "",
+          "raw_max": "",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "",
+          "table": [
+            {
+              "raw": "$0",
+              "text": "False"
+            },
+            {
+              "raw": "$1",
+              "text": "True"
+            }
+          ]
+        },
+        "source_trace": {
+          "primary_sheet": "Routines",
+          "identifier_block": "",
+          "rows_hint": "5 [0], Actuator 0 (Floor Door) Calibration Passed Flag",
+          "logical_id": "30115"
+        }
+      },
+      {
+        "ecu": "HVAC",
+        "xmit": "3103D003",
+        "identifier_type": "routine_id",
+        "identifier": "$D003",
+        "label": "Actuator 4 (Left Temp) Calibration Passed Flag",
+        "rx_tx": "RX",
+        "byte_index": 5,
+        "bit_index": 4,
+        "size_bytes": 0,
+        "size_bits": 1,
+        "data_type": "Table",
+        "bit_field": true,
+        "conversion": {
+          "kind": "table",
+          "id": 2105,
+          "name": "True / False (1Bit)",
+          "units": "",
+          "mask": "$1",
+          "min_hex": "$0",
+          "max_hex": "$0",
+          "raw_min": "",
+          "raw_max": "",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "",
+          "table": [
+            {
+              "raw": "$0",
+              "text": "False"
+            },
+            {
+              "raw": "$1",
+              "text": "True"
+            }
+          ]
+        },
+        "source_trace": {
+          "primary_sheet": "Routines",
+          "identifier_block": "",
+          "rows_hint": "5 [4], Actuator 4 (Left Temp) Calibration Passed Flag",
+          "logical_id": "30118"
+        }
+      },
+      {
+        "ecu": "HVAC",
+        "xmit": "3103D003",
+        "identifier_type": "routine_id",
+        "identifier": "$D003",
+        "label": "Actuator 3 (Recirc) Calibration Passed Flag",
+        "rx_tx": "RX",
+        "byte_index": 5,
+        "bit_index": 3,
+        "size_bytes": 0,
+        "size_bits": 1,
+        "data_type": "Table",
+        "bit_field": true,
+        "conversion": {
+          "kind": "table",
+          "id": 2105,
+          "name": "True / False (1Bit)",
+          "units": "",
+          "mask": "$1",
+          "min_hex": "$0",
+          "max_hex": "$0",
+          "raw_min": "",
+          "raw_max": "",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "",
+          "table": [
+            {
+              "raw": "$0",
+              "text": "False"
+            },
+            {
+              "raw": "$1",
+              "text": "True"
+            }
+          ]
+        },
+        "source_trace": {
+          "primary_sheet": "Routines",
+          "identifier_block": "",
+          "rows_hint": "5 [3], Actuator 3 (Recirc) Calibration Passed Flag",
+          "logical_id": "30117"
+        }
+      },
+      {
+        "ecu": "HVAC",
+        "xmit": "3103D003",
+        "identifier_type": "routine_id",
+        "identifier": "$D003",
+        "label": "group of bits (bits 0-3, 4 bits)",
+        "rx_tx": "RX",
+        "byte_index": 4,
+        "bit_index": 0,
+        "size_bytes": 0,
+        "size_bits": 4,
+        "data_type": "Table",
+        "bit_field": true,
+        "conversion": {
+          "kind": "identical",
+          "name": "Bit Group (4 bits)",
+          "units": "",
+          "mask": "$F",
+          "raw_min": "",
+          "raw_max": "",
+          "length_type": "Fixed",
+          "encoding_type": "HEX",
+          "sign": ""
+        },
+        "source_trace": {
+          "primary_sheet": "Routines",
+          "identifier_block": "",
+          "rows_hint": "Auto-extracted bit field from byte 4: bits 0-3, 4 bits",
+          "extraction_method": "bit_field_expansion"
+        }
+      },
+      {
+        "ecu": "HVAC",
+        "xmit": "3103D003",
+        "identifier_type": "routine_id",
+        "identifier": "$D003",
+        "label": "group of bits (bits 0-4, 5 bits)",
+        "rx_tx": "RX",
+        "byte_index": 5,
+        "bit_index": 0,
+        "size_bytes": 0,
+        "size_bits": 5,
+        "data_type": "Table",
+        "bit_field": true,
+        "conversion": {
+          "kind": "identical",
+          "name": "Bit Group (5 bits)",
+          "units": "",
+          "mask": "$1F",
+          "raw_min": "",
+          "raw_max": "",
+          "length_type": "Fixed",
+          "encoding_type": "HEX",
+          "sign": ""
+        },
+        "source_trace": {
+          "primary_sheet": "Routines",
+          "identifier_block": "",
+          "rows_hint": "Auto-extracted bit field from byte 5: bits 0-4, 5 bits",
+          "extraction_method": "bit_field_expansion"
+        }
+      }
+    ],
+    "xmit_definitions": [
+      {
+        "ecu": "HVAC",
+        "xmit": "3101D003",
+        "service": "$31",
+        "subfunction": "$01",
+        "identifier_type": "routine_id",
+        "identifier": "$D003",
+        "purpose": "Actuator Calibration ($D003)",
+        "positive_response_prefix": "7101D003",
+        "source_trace": {
+          "sheet": "Routines",
+          "identifier_block": "$D003 - Actuator Calibration ($D003)",
+          "rows_hint": " - IO Control ..."
+        },
+        "value_to_write_variable": ""
+      }
+    ]
+  },
+  "variables": [
+    {
+      "name_var": "$counter",
+      "type": "Number"
+    },
+    {
+      "name_var": "$TestResults",
+      "type": "String"
+    },
+    {
+      "name_var": "$InvalidResponse",
+      "type": "String"
+    },
+    {
+      "name_var": "$ResultMessage",
+      "type": "String"
+    },
+    {
+      "name_var": "$choice",
+      "type": "String"
+    },
+    {
+      "name_var": "$vehicleline",
+      "type": "String"
+    },
+    {
+      "name_var": "$tableData",
+      "type": "String"
+    }
+  ],
+  "Javascript": [
+    {
+      "function": "actuatorSadPaths",
+      "code": "function actuatorSadPaths() {\n  return {\n    hex02: \"actuator.calibration.test.complete\",\n    hex04: \"actuator.calibration.test.failed\",\n    hex06: \"actuator.calibration.complete.but.error\",\n    hex08: \"actuator.calibration.test.timed.out\",\n  };\n}",
+      "explanation": "Returns a mapping of hex values to actuator calibration test result messages"
+    },
+    {
+      "function": "getactuatorSadPath",
+      "code": "function getactuatorSadPath(cond) {\n  cond = 'hex' + cond;\n  var returnValue = actuatorSadPaths()[cond];\n  if(returnValue == undefined) {\n    return \"unknown\";\n  }\n  return returnValue;\n}",
+      "explanation": "Takes a condition value, converts it to hex format, and returns the corresponding actuator calibration test result message"
+    }
+  ]
+}

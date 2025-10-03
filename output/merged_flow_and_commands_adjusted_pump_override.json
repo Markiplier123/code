@@ -1,0 +1,721 @@
+{
+  "metadata": {
+    "main_title": "DEF Reductant Doser Pump Override Test",
+    "source_doc": "18eti_KWP_D2_DD_DF_DJ_DP_DX_PCM_DEF_Reductant_Doser_Pump_Override_Test.docx",
+    "date": "",
+    "confidential": false,
+    "applies": {
+      "document_type": "",
+      "protocols_standards": [],
+      "systems": [],
+      "topics": []
+    }
+  },
+  "flow": [
+    {
+      "id": "1",
+      "title": "Qualifier",
+      "action": "read",
+      "ecu": "PCM",
+      "logical_id": "28949",
+      "store_as": "$qualifierResp",
+      "xmit": "21EA",
+      "byte": 2,
+      "bit": 7,
+      "full_command_can": {
+        "name": "21EA_2_7_qualifier",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "03 21 EA 00 00 00 00 00",
+        "can_request": "21EA",
+        "direction": "RX"
+      },
+      "items": [
+        {
+          "name": "21EA_2_0_7_1_vehicleType0IsCcAnd1IsPu",
+          "byte": 2,
+          "bit": 7,
+          "store_as": "$qualifierResp",
+          "logical_id": "28949",
+          "ComServiceData": "",
+          "qualifier_type": 1,
+          "qualifier_description": "($qualifierResp & 0x80) == 0x00"
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "DEF Reductant Doser Pump Override Test INVALID"
+      }
+    },
+    {
+      "id": "2",
+      "title": "Routine Qualified",
+      "action": "branch",
+      "condition": "($qualifierResp & 0x80) == 0x00",
+      "if_true_goto": "2.1.1",
+      "if_false_goto": "2.2.1"
+    },
+    {
+      "id": "2.1.1",
+      "title": "Set String",
+      "action": "javascript",
+      "Javascript Expression": [
+        "\"This test should be performed to evaluate the overall health of the injection system.\""
+      ],
+      "store_as": "$restOfMessage"
+    },
+    {
+      "id": "2.1.2",
+      "title": "Intro",
+      "action": "display",
+      "message": "This test will confirm if the DEF (Reductant) system is capable of injecting an accurate, calibrated amount of DEF (Reductant) over a specified amount of time (6 minutes 30 seconds). <br/> $restOfMessage",
+      "wait_for_user": true
+    },
+    {
+      "id": "2.1.3",
+      "title": "Intro 2",
+      "action": "display",
+      "message": "The DEF (Reductant) injector should be removed and place into a graduated cylinder before starting this test. Refer to the service documentation for removal instructions and expected results. The vehicle engine MUST NOT be running during this test.",
+      "wait_for_user": true
+    },
+    {
+      "id": "2.1.4",
+      "title": "Read RPM",
+      "action": "read",
+      "ecu": "PCM",
+      "logical_id": "96",
+      "store_as": "$RPM",
+      "xmit": "21B2",
+      "byte": 8,
+      "bit": 0,
+      "full_command_can": {
+        "name": "21B2_8_0_readRpm",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "03 21 B2 00 00 00 00 00",
+        "can_request": "21B2",
+        "direction": "RX"
+      },
+      "items": [
+        {
+          "name": "21B2_8_2_0_0_ecmEngineRpm",
+          "byte": 8,
+          "bit": 0,
+          "store_as": "$RPM",
+          "logical_id": "96",
+          "ComServiceData": ""
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to read RPM. Error occurred reading from 21B2"
+      }
+    },
+    {
+      "id": "2.1.5",
+      "title": "",
+      "action": "goto",
+      "target": "3"
+    },
+    {
+      "id": "2.2.1",
+      "title": "Routine not applicable",
+      "action": "display",
+      "message": "Routine is not applicable to this vehicle.",
+      "wait_for_user": true
+    },
+    {
+      "id": "2.2.2",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "3",
+      "title": "Engine Running",
+      "action": "branch",
+      "condition": "$RPM > 0x226",
+      "if_true_goto": "3.1.1",
+      "if_false_goto": "3.2.1"
+    },
+    {
+      "id": "3.1.1",
+      "title": "Engine Must not be running",
+      "action": "display",
+      "message": "The vehicle engine MUST NOT be running during this test.",
+      "wait_for_user": true
+    },
+    {
+      "id": "3.1.2",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "3.2.1",
+      "title": "Pump Override Test",
+      "action": "read",
+      "ecu": "PCM",
+      "logical_id": "",
+      "store_as": "$NegResponse, $NoResponse, $NegResponseCode",
+      "xmit": "3160",
+      "byte": null,
+      "bit": null,
+      "full_command_can": {
+        "name": "3160_pumpOverrideTest",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "02 31 60 00 00 00 00 00",
+        "can_request": "3160",
+        "direction": ""
+      },
+      "items": [],
+      "on_no_response": {
+        "exit": false,
+        "failure_message": "DEF Reductant Doser Pump Override Test INVALID"
+      }
+    },
+    {
+      "id": "3.2.2",
+      "title": "",
+      "action": "goto",
+      "target": "4"
+    },
+    {
+      "id": "4",
+      "title": "",
+      "action": "branch",
+      "condition": "$NoResponse",
+      "if_true_goto": "4.1.1",
+      "if_false_goto": "4.2.1"
+    },
+    {
+      "id": "4.1.1",
+      "title": "no response",
+      "action": "display",
+      "message": "unable.to.start reductant.doser.pump.test.noresponse",
+      "wait_for_user": true
+    },
+    {
+      "id": "4.1.2",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "4.2.1",
+      "title": "",
+      "action": "goto",
+      "target": "5"
+    },
+    {
+      "id": "5",
+      "title": "",
+      "action": "branch",
+      "condition": "$NegResponse && !($NegResponseCode == 0x22)",
+      "if_true_goto": "5.1.1",
+      "if_false_goto": "5.2.1"
+    },
+    {
+      "id": "5.1.1",
+      "title": "Neg Response",
+      "action": "display",
+      "message": "unable.to.start reductant.doser.pump.test.negresponse",
+      "wait_for_user": true
+    },
+    {
+      "id": "5.1.2",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "5.2.1",
+      "title": "1 sec",
+      "action": "delay_ms",
+      "delay_ms": 1000
+    },
+    {
+      "id": "5.2.2",
+      "title": "Test Result",
+      "action": "read",
+      "ecu": "PCM",
+      "logical_id": "30883",
+      "store_as": "$testStatus",
+      "xmit": "3360",
+      "byte": 2,
+      "bit": 0,
+      "full_command_can": {
+        "name": "3360_2_0_testResult",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "02 33 60 00 00 00 00 00",
+        "can_request": "3360",
+        "direction": "RX"
+      },
+      "items": [
+        {
+          "name": "3360_2_2_0_0_testStatus",
+          "byte": 2,
+          "bit": 0,
+          "store_as": "$testStatus",
+          "logical_id": "30883",
+          "ComServiceData": ""
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to request DEF (Reductant) Doser Pump Override Test results."
+      }
+    },
+    {
+      "id": "5.2.3",
+      "title": "",
+      "action": "goto",
+      "target": "6"
+    },
+    {
+      "id": "6",
+      "title": "Test Stopped",
+      "action": "branch",
+      "condition": "$testStatus == 0x0000",
+      "if_true_goto": "6.1.1",
+      "if_false_goto": "6.2.1"
+    },
+    {
+      "id": "6.1.1",
+      "title": "Test Stopped",
+      "action": "display",
+      "message": "Test has stopped for unexpected reason, please restart.",
+      "wait_for_user": true
+    },
+    {
+      "id": "6.1.2",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "6.2.1",
+      "title": "",
+      "action": "goto",
+      "target": "7"
+    },
+    {
+      "id": "7",
+      "title": "In Progress",
+      "action": "branch",
+      "condition": "$testStatus == 0x0001",
+      "if_true_goto": "7.1.1",
+      "if_false_goto": "7.2.1"
+    },
+    {
+      "id": "7.1.1",
+      "title": "In Progress",
+      "action": "display",
+      "message": "In Progress",
+      "wait_for_user": false
+    },
+    {
+      "id": "7.1.2",
+      "title": "",
+      "action": "goto",
+      "target": "5.2.1"
+    },
+    {
+      "id": "7.2.1",
+      "title": "",
+      "action": "goto",
+      "target": "8"
+    },
+    {
+      "id": "8",
+      "title": "Engine Running",
+      "action": "branch",
+      "condition": "($testStatus == 0x0002) || ($testStatus == 0x0003)",
+      "if_true_goto": "8.1.1",
+      "if_false_goto": "8.2.1"
+    },
+    {
+      "id": "8.1.1",
+      "title": "Engine Running",
+      "action": "display",
+      "message": "The vehicle engine MUST NOT be running during this test.",
+      "wait_for_user": true
+    },
+    {
+      "id": "8.1.2",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "8.2.1",
+      "title": "",
+      "action": "goto",
+      "target": "9"
+    },
+    {
+      "id": "9",
+      "title": "Active Faults",
+      "action": "branch",
+      "condition": "$testStatus == 0x0004",
+      "if_true_goto": "9.1.1",
+      "if_false_goto": "9.2.1"
+    },
+    {
+      "id": "9.1.1",
+      "title": "Active Faults",
+      "action": "display",
+      "message": "There are one or more active faults in the ECM preventing the test from running properly. Please refer to the appropriate service information.",
+      "wait_for_user": true
+    },
+    {
+      "id": "9.1.2",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "9.2.1",
+      "title": "",
+      "action": "goto",
+      "target": "10"
+    },
+    {
+      "id": "10",
+      "title": "Time Expired",
+      "action": "branch",
+      "condition": "$testStatus == 0x0006",
+      "if_true_goto": "10.1.1",
+      "if_false_goto": "10.2.1"
+    },
+    {
+      "id": "10.1.1",
+      "title": "Time Expired",
+      "action": "display",
+      "message": "Test complete, the doser has begun purging. Please leave ignition in RUN position until purging is complete.",
+      "wait_for_user": true
+    },
+    {
+      "id": "10.1.2",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "10.2.1",
+      "title": "",
+      "action": "goto",
+      "target": "11"
+    },
+    {
+      "id": "11",
+      "title": "too cold",
+      "action": "branch",
+      "condition": "$testStatus == 0x0007",
+      "if_true_goto": "11.1.1",
+      "if_false_goto": "11.2.1"
+    },
+    {
+      "id": "11.1.1",
+      "title": "too cold",
+      "action": "display",
+      "message": "The test cannot run because the DEF (Reductant) in the tank may be frozen or is too cold to dose. Please allow the truck to run until tank has thawed and restart test.",
+      "wait_for_user": true
+    },
+    {
+      "id": "11.1.2",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "11.2.1",
+      "title": "",
+      "action": "goto",
+      "target": "12"
+    },
+    {
+      "id": "12",
+      "title": "frozen",
+      "action": "branch",
+      "condition": "$testStatus == 0x0008",
+      "if_true_goto": "12.1.1",
+      "if_false_goto": "12.2.1"
+    },
+    {
+      "id": "12.1.1",
+      "title": "frozen",
+      "action": "display",
+      "message": "The test cannot run because the doser is frozen. Please allow to thaw and restart test.",
+      "wait_for_user": true
+    },
+    {
+      "id": "12.1.2",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "12.2.1",
+      "title": "",
+      "action": "goto",
+      "target": "13"
+    },
+    {
+      "id": "13",
+      "title": "Low Tank Level",
+      "action": "branch",
+      "condition": "$testStatus == 0x0009",
+      "if_true_goto": "13.1.1",
+      "if_false_goto": "13.2.1"
+    },
+    {
+      "id": "13.1.1",
+      "title": "Low Tank Level",
+      "action": "display",
+      "message": "Low Tank Level, please fill DEF (Reductant) tank and then restart test.",
+      "wait_for_user": true
+    },
+    {
+      "id": "13.1.2",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "13.2.1",
+      "title": "",
+      "action": "goto",
+      "target": "14"
+    },
+    {
+      "id": "14",
+      "title": "No Flow",
+      "action": "branch",
+      "condition": "$testStatus == 0x000A",
+      "if_true_goto": "14.1.1",
+      "if_false_goto": "14.2.1"
+    },
+    {
+      "id": "14.1.1",
+      "title": "No Flow",
+      "action": "display",
+      "message": "The ECM detected no flow of the DEF from the tank. Please check for leaks or restrictions within the system.",
+      "wait_for_user": true
+    },
+    {
+      "id": "14.1.2",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "14.2.1",
+      "title": "Invalid Response",
+      "action": "display",
+      "message": "Invalid response to doser pump override test result: $testStatus",
+      "wait_for_user": true
+    },
+    {
+      "id": "14.2.2",
+      "title": "End Procedure",
+      "action": "end"
+    }
+  ],
+  "commands": {
+    "logical_definitions": [
+      {
+        "ecu": "PCM",
+        "xmit": "21B2",
+        "identifier_type": "lid",
+        "identifier": "$B2",
+        "label": "ECM Engine RPM",
+        "rx_tx": "RX",
+        "byte_index": 8,
+        "bit_index": 0,
+        "size_bytes": 2,
+        "size_bits": 0,
+        "data_type": "Linear",
+        "conversion": {
+          "kind": "linear",
+          "id": 5232,
+          "name": "-4000 to 4000 RPM (0.125, 0, 3)",
+          "units": "RPM",
+          "mask": "$FFFF",
+          "min_hex": "$8300",
+          "max_hex": "$7D00",
+          "raw_min": "$8300",
+          "raw_max": "$7D00",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "Signed",
+          "decimal_places": 3,
+          "factor_m": 0.125,
+          "offset_b": 0.0,
+          "scaled_min": -4000.0,
+          "scaled_max": 4000.0
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "",
+          "rows_hint": "8 [0], ECM Engine RPM",
+          "logical_id": "96"
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "3360",
+        "identifier_type": "routine_id",
+        "identifier": "$60",
+        "label": "Test Status",
+        "rx_tx": "RX",
+        "byte_index": 2,
+        "bit_index": 0,
+        "size_bytes": 2,
+        "size_bits": 0,
+        "data_type": "Table",
+        "conversion": {
+          "kind": "table",
+          "id": 8431,
+          "name": "Test Status",
+          "units": "",
+          "mask": "$FFFF",
+          "min_hex": "$0000",
+          "max_hex": "$0000",
+          "raw_min": "",
+          "raw_max": "",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "",
+          "table": [
+            {
+              "raw": "$0000",
+              "text": "Inactive"
+            },
+            {
+              "raw": "$0001",
+              "text": "Active"
+            },
+            {
+              "raw": "$0002",
+              "text": "Engine stopped"
+            },
+            {
+              "raw": "$0003",
+              "text": "Engine running"
+            },
+            {
+              "raw": "$0004",
+              "text": "Active Fault"
+            },
+            {
+              "raw": "$0006",
+              "text": "Doser Purging"
+            },
+            {
+              "raw": "$0007",
+              "text": "Low Tank Temp"
+            },
+            {
+              "raw": "$0008",
+              "text": "Doser Frozen"
+            },
+            {
+              "raw": "$0009",
+              "text": "Low Tank Level"
+            },
+            {
+              "raw": "$000A",
+              "text": "Doser Prime Timeout"
+            }
+          ]
+        },
+        "source_trace": {
+          "primary_sheet": "Routines",
+          "identifier_block": "",
+          "rows_hint": "2 [0], Test Status",
+          "logical_id": "30883"
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "21EA",
+        "identifier_type": "lid",
+        "identifier": "$EA",
+        "label": "Vehicle Type (0 is CC and 1 is PU)",
+        "rx_tx": "RX",
+        "byte_index": 2,
+        "bit_index": 7,
+        "size_bytes": 0,
+        "size_bits": 1,
+        "data_type": "Table",
+        "qualifier": {
+          "kind": "qualifier",
+          "id": 5411,
+          "pattern": "(21EA.2.5.Automatic Transmission Equipped [0.1] = True AND 21EA.3.3.Mobile PTO Equipped [0.1] = True AND 21EA.2.7.Vehicle Type (0 is CC and 1 is PU) [0.1] = False)"
+        },
+        "conversion": {
+          "kind": "identical",
+          "id": 130,
+          "name": "Undefined",
+          "units": "",
+          "mask": "$FFFF",
+          "raw_min": "",
+          "raw_max": "",
+          "length_type": "Fixed",
+          "encoding_type": "HEX",
+          "sign": ""
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "",
+          "rows_hint": "2 [7], Vehicle Type (0 is CC and 1 is PU)",
+          "logical_id": "28949"
+        }
+      }
+    ],
+    "xmit_definitions": [
+      {
+        "ecu": "PCM",
+        "xmit": "3160",
+        "service": "$31",
+        "subfunction": "$60",
+        "identifier_type": "routine_id",
+        "identifier": "$60",
+        "purpose": "DEF Doser Override",
+        "positive_response_prefix": "7160",
+        "source_trace": {
+          "sheet": "Routines",
+          "identifier_block": "$60 - DEF Doser Override",
+          "rows_hint": " - IO Control ..."
+        },
+        "value_to_write_variable": ""
+      }
+    ]
+  },
+  "variables": [
+    {
+      "name_var": "$qualifierResp",
+      "type": "HexNumber"
+    },
+    {
+      "name_var": "$restOfMessage",
+      "type": "String"
+    },
+    {
+      "name_var": "$RPM",
+      "type": "HexNumber"
+    },
+    {
+      "name_var": "$NegResponse",
+      "type": "Boolean"
+    },
+    {
+      "name_var": "$NoResponse",
+      "type": "Boolean"
+    },
+    {
+      "name_var": "$NegResponseCode",
+      "type": "HexNumber"
+    },
+    {
+      "name_var": "$testStatus",
+      "type": "HexNumber"
+    }
+  ],
+  "Javascript": []
+}

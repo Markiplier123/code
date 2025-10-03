@@ -1,0 +1,1021 @@
+{
+  "metadata": {
+    "main_title": "VF ECM VF Injector Quantity Adjustment",
+    "source_doc": "19eti_UDS_VF_ECM_VF_Injector_Quantity_Adjustment.docx",
+    "date": "",
+    "confidential": false,
+    "applies": {
+      "document_type": "",
+      "protocols_standards": [],
+      "systems": [],
+      "topics": []
+    }
+  },
+  "flow": [
+    {
+      "id": "1",
+      "title": "Resolve Text String",
+      "action": "resolve_text_string",
+      "message": "n 8-character value while the ECU uses 7 (Trailing H is ignored). This function will accept both.",
+      "store_as": "$intro2"
+    },
+    {
+      "id": "2",
+      "title": "Intro",
+      "action": "display",
+      "message": "This function will enable the user to program the injector quantity adjustment values for each individual injector.",
+      "wait_for_user": true
+    },
+    {
+      "id": "3",
+      "title": "indentify and record injectors",
+      "action": "display",
+      "message": "Identify and record the injector values. These can be found either on the physical injectors, or on the barcode located on the front of the engine. <b>Note: The physical injector contains a$intro2",
+      "wait_for_user": true
+    },
+    {
+      "id": "4",
+      "title": "Get Engine Speed",
+      "action": "read",
+      "ecu": "PCM",
+      "logical_id": "96",
+      "store_as": "$engineSpeed",
+      "xmit": "221000",
+      "byte": 3,
+      "bit": 0,
+      "full_command_can": {
+        "name": "221000_3_0_getEngineSpeed",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "03 22 10 00 00 00 00 00",
+        "can_request": "221000",
+        "direction": "RX"
+      },
+      "items": [
+        {
+          "name": "221000_3_2_0_engineSpeed",
+          "byte": 3,
+          "bit": 0,
+          "store_as": "$engineSpeed",
+          "logical_id": "96"
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to verify engine speed."
+      }
+    },
+    {
+      "id": "5",
+      "title": "Is engine running?",
+      "action": "branch",
+      "condition": "$engineSpeed >= 0x226",
+      "if_true_goto": "5.1.1",
+      "if_false_goto": "5.2.1"
+    },
+    {
+      "id": "5.1.1",
+      "title": "Engine must not be running.",
+      "action": "display",
+      "message": "The Engine must NOT be running to perform this function.",
+      "wait_for_user": true
+    },
+    {
+      "id": "5.1.2",
+      "title": ".2 s delay",
+      "action": "delay_ms",
+      "delay_ms": 200
+    },
+    {
+      "id": "5.1.3",
+      "title": "",
+      "action": "goto",
+      "target": "4"
+    },
+    {
+      "id": "5.2.1",
+      "title": "Get first injector value",
+      "action": "read",
+      "ecu": "PCM",
+      "store_as": "$injector1",
+      "xmit": "223829",
+      "full_command_can": {
+        "name": "223829_getFirstInjectorValue",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "03 22 38 29 00 00 00 00",
+        "can_request": "223829",
+        "direction": ""
+      },
+      "items": [
+        {
+          "name": "223829",
+          "byte": null,
+          "bit": null,
+          "store_as": "$injector1",
+          "logical_id": ""
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Get first injector value INVALID"
+      }
+    },
+    {
+      "id": "5.2.2",
+      "title": "Get second injector value",
+      "action": "read",
+      "ecu": "PCM",
+      "store_as": "$injector2",
+      "xmit": "22382A",
+      "full_command_can": {
+        "name": "22382A_getSecondInjectorValue",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "03 22 38 2A 00 00 00 00",
+        "can_request": "22382A",
+        "direction": ""
+      },
+      "items": [
+        {
+          "name": "22382A",
+          "byte": null,
+          "bit": null,
+          "store_as": "$injector2",
+          "logical_id": ""
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Get second injector value INVALID"
+      }
+    },
+    {
+      "id": "5.2.3",
+      "title": "Get third injector value",
+      "action": "read",
+      "ecu": "PCM",
+      "store_as": "$injector3",
+      "xmit": "22382B",
+      "full_command_can": {
+        "name": "22382B_getThirdInjectorValue",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "03 22 38 2B 00 00 00 00",
+        "can_request": "22382B",
+        "direction": ""
+      },
+      "items": [
+        {
+          "name": "22382B",
+          "byte": null,
+          "bit": null,
+          "store_as": "$injector3",
+          "logical_id": ""
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Get third injector value INVALID"
+      }
+    },
+    {
+      "id": "5.2.4",
+      "title": "Get fourth injector value",
+      "action": "read",
+      "ecu": "PCM",
+      "store_as": "$injector4",
+      "xmit": "22382C",
+      "full_command_can": {
+        "name": "22382C_getFourthInjectorValue",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "03 22 38 2C 00 00 00 00",
+        "can_request": "22382C",
+        "direction": ""
+      },
+      "items": [
+        {
+          "name": "22382C",
+          "byte": null,
+          "bit": null,
+          "store_as": "$injector4",
+          "logical_id": ""
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Get fourth injector value INVALID"
+      }
+    },
+    {
+      "id": "5.2.5",
+      "title": "Get all injector values",
+      "action": "read",
+      "ecu": "PCM",
+      "store_as": "$allInjectors",
+      "xmit": "22382F",
+      "full_command_can": {
+        "name": "22382F_getAllInjectorValues",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "03 22 38 2F 00 00 00 00",
+        "can_request": "22382F",
+        "direction": ""
+      },
+      "items": [
+        {
+          "name": "22382F",
+          "byte": null,
+          "bit": null,
+          "store_as": "$allInjectors",
+          "logical_id": ""
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Get all injector values INVALID"
+      }
+    },
+    {
+      "id": "5.2.6",
+      "title": "Create injector 1 table value",
+      "action": "javascript",
+      "Javascript Expression": [
+        "$injector1.replace(/,/gi, \"\")"
+      ],
+      "store_as": "$injector1String"
+    },
+    {
+      "id": "5.2.7",
+      "title": "Create injector 2 table value",
+      "action": "javascript",
+      "Javascript Expression": [
+        "$injector2.replace(/,/gi, \"\")"
+      ],
+      "store_as": "$injector2String"
+    },
+    {
+      "id": "5.2.8",
+      "title": "Create injector 3 table value",
+      "action": "javascript",
+      "Javascript Expression": [
+        "$injector3.replace(/,/gi, \"\")"
+      ],
+      "store_as": "$injector3String"
+    },
+    {
+      "id": "5.2.9",
+      "title": "Create injector 4 table value",
+      "action": "javascript",
+      "Javascript Expression": [
+        "$injector4.replace(/,/gi, \"\")"
+      ],
+      "store_as": "$injector4String"
+    },
+    {
+      "id": "5.2.10",
+      "title": "Create all injectors table value",
+      "action": "javascript",
+      "Javascript Expression": [
+        "$allInjectors.replace(/,/gi, \"\")"
+      ],
+      "store_as": "$injectorAllString"
+    },
+    {
+      "id": "5.2.11",
+      "title": "Create label for all injectors",
+      "action": "resolve_text_string",
+      "message": "Injector Barcode",
+      "store_as": "$injectorAllLabel"
+    },
+    {
+      "id": "5.2.12",
+      "title": "Create label for injector 4",
+      "action": "resolve_text_string",
+      "message": "Physical Injector 4",
+      "store_as": "$injector4Label"
+    },
+    {
+      "id": "5.2.13",
+      "title": "Create label for injector 3",
+      "action": "resolve_text_string",
+      "message": "Physical Injector 3",
+      "store_as": "$injector3Label"
+    },
+    {
+      "id": "5.2.14",
+      "title": "Create label for injector2",
+      "action": "resolve_text_string",
+      "message": "Physical Injector 2",
+      "store_as": "$injector2Label"
+    },
+    {
+      "id": "5.2.15",
+      "title": "Create label for injector1",
+      "action": "resolve_text_string",
+      "message": "Physical Injector 1",
+      "store_as": "$injector1Label"
+    },
+    {
+      "id": "5.2.16",
+      "title": "Manufacture the table",
+      "action": "javascript",
+      "Javascript Expression": [
+        "\"<tableData><row><idRow>\"+\"0\"+\"</idRow><ddeName>\"+$injector1Label+\"</ddeName><ddeResponseValue>\"+$injector1String+\"</ddeResponseValue></row><row><idRow>\"+\"1\"+\"</idRow><ddeName>\"+$injector2Label+\"</ddeName><ddeResponseValue>\"+$injector2String+\"</ddeResponseValue></row><row><idRow>\"+\"2\"+\"</idRow><ddeName>\"+$injector3Label+\"</ddeName><ddeResponseValue>\"+$injector3String+\"</ddeResponseValue></row><row><idRow>\"+\"3\"+\"</idRow><ddeName>\"+$injector4Label+\"</ddeName><ddeResponseValue>\"+$injector4String+\"</ddeResponseValue></row><row><idRow>\"+\"4\"+\"</idRow><ddeName>\"+$injectorAllLabel+\"</ddeName><ddeResponseValue>\"+$injectorAllString+\"</ddeResponseValue></row></tableData>\""
+      ],
+      "store_as": "$tableData"
+    },
+    {
+      "id": "5.2.17",
+      "title": "Selection Table",
+      "action": "choice",
+      "message": "Please select the injector to program:",
+      "options": [
+        {
+          "label": "$tableData: Name",
+          "value": "$tableData: ResponseValue",
+          "default": 0
+        }
+      ],
+      "store_as": "$injectorSelection",
+      "wait_for_user": true
+    },
+    {
+      "id": "5.2.18",
+      "title": "create timer",
+      "action": "javascript",
+      "Javascript Expression": [
+        "0"
+      ],
+      "store_as": "$counter"
+    },
+    {
+      "id": "5.2.19",
+      "title": "Injector Write Xmit",
+      "action": "javascript",
+      "Javascript Expression": [
+        "GetWriteXmit($injectorSelection)"
+      ],
+      "store_as": "$writeXmit"
+    },
+    {
+      "id": "5.2.20",
+      "title": "Injector Storage",
+      "action": "javascript",
+      "Javascript Expression": [
+        "\"\""
+      ],
+      "store_as": "$writeInjector"
+    },
+    {
+      "id": "5.2.21",
+      "title": "Create Cylinder Number",
+      "action": "javascript",
+      "Javascript Expression": [
+        "$injectorSelection + 1"
+      ],
+      "store_as": "$injectorSelection"
+    },
+    {
+      "id": "5.2.22",
+      "title": "",
+      "action": "goto",
+      "target": "6"
+    },
+    {
+      "id": "6",
+      "title": "all injectors chosen?",
+      "action": "branch",
+      "condition": "$injectorSelection == 5",
+      "if_true_goto": "6.1.1",
+      "if_false_goto": "6.2.1"
+    },
+    {
+      "id": "6.1.1",
+      "title": "Scan all injectors",
+      "action": "input",
+      "message": "",
+      "Input_field_label": "",
+      "store_as": "$writeInjector",
+      "wait_for_user": true
+    },
+    {
+      "id": "6.1.2",
+      "title": "Convert to uppercase and remove extra characters",
+      "action": "javascript",
+      "Javascript Expression": [
+        "$writeInjector.toUpperCase()"
+      ],
+      "store_as": "$writeInjector"
+    },
+    {
+      "id": "6.1.3",
+      "title": "set expected length",
+      "action": "javascript",
+      "Javascript Expression": [
+        "28"
+      ],
+      "store_as": "$expectedStringLength"
+    },
+    {
+      "id": "6.1.4",
+      "title": "",
+      "action": "goto",
+      "target": "7"
+    },
+    {
+      "id": "6.2.1",
+      "title": "7 characters to validate",
+      "action": "javascript",
+      "Javascript Expression": [
+        "7"
+      ],
+      "store_as": "$expectedStringLength"
+    },
+    {
+      "id": "6.2.2",
+      "title": "Write 7 character injector value",
+      "action": "input",
+      "message": "",
+      "Input_field_label": "",
+      "store_as": "$writeInjector",
+      "wait_for_user": true
+    },
+    {
+      "id": "6.2.3",
+      "title": "Get Length",
+      "action": "javascript",
+      "Javascript Expression": [
+        "$writeInjector.length"
+      ],
+      "store_as": "$stringlength"
+    },
+    {
+      "id": "6.2.4",
+      "title": "",
+      "action": "goto",
+      "target": "8"
+    },
+    {
+      "id": "7",
+      "title": "Check if string input is valid",
+      "action": "branch",
+      "condition": "stringValid($writeInjector, $expectedStringLength)",
+      "if_true_goto": "7.1.1",
+      "if_false_goto": "7.2.1"
+    },
+    {
+      "id": "7.1.1",
+      "title": "check for zero",
+      "action": "javascript",
+      "Javascript Expression": [
+        "$writeInjector.includes(\"0\")"
+      ],
+      "store_as": "$containszero"
+    },
+    {
+      "id": "7.1.2",
+      "title": "",
+      "action": "goto",
+      "target": "9"
+    },
+    {
+      "id": "7.2.1",
+      "title": "Please scan again",
+      "action": "display",
+      "message": "Injector quantity: <b>$writeInjector</b> entered is invalid. Valid number of characters: <b>28</b>. Valid characters: A-I, K-P, R-Z, 1-8.",
+      "wait_for_user": true
+    },
+    {
+      "id": "7.2.2",
+      "title": "",
+      "action": "goto",
+      "target": "6.1.1"
+    },
+    {
+      "id": "8",
+      "title": "String Length 7?",
+      "action": "branch",
+      "condition": "$stringlength == 7",
+      "if_true_goto": "8.1.1",
+      "if_false_goto": "8.2.1"
+    },
+    {
+      "id": "8.1.1",
+      "title": "Check if string is valid",
+      "action": "javascript",
+      "Javascript Expression": [
+        "$writeInjector.toUpperCase()"
+      ],
+      "store_as": "$writeInjector"
+    },
+    {
+      "id": "8.1.2",
+      "title": "",
+      "action": "goto",
+      "target": "10"
+    },
+    {
+      "id": "8.2.1",
+      "title": "",
+      "action": "goto",
+      "target": "11"
+    },
+    {
+      "id": "9",
+      "title": "conatins zero?",
+      "action": "branch",
+      "condition": "$containszero",
+      "if_true_goto": "9.1.1",
+      "if_false_goto": "9.2.1"
+    },
+    {
+      "id": "9.1.1",
+      "title": "",
+      "action": "goto",
+      "target": "7.2.1"
+    },
+    {
+      "id": "9.2.1",
+      "title": "Prepare injector for write",
+      "action": "javascript",
+      "Javascript Expression": [
+        "developDdeRawValue($writeXmit,$writeInjector)"
+      ],
+      "store_as": "$preparedwriteInjector"
+    },
+    {
+      "id": "9.2.2",
+      "title": "Write new injector value",
+      "action": "write",
+      "ecu": "PCM",
+      "data": "$preparedwriteInjector",
+      "full_command_can": {
+        "name": "preparedwriteInjector_writeNewInjectorValue",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "",
+        "frame_bytes": "",
+        "can_request": "",
+        "direction": ""
+      },
+      "on_no_response": {
+        "exit": false,
+        "failure_message": "Write new injector value INVALID"
+      }
+    },
+    {
+      "id": "9.2.3",
+      "title": "writing injector please wait",
+      "action": "display_progress_bar",
+      "message": "Writing injector(s). Please wait...",
+      "progress_bar_percentage": "$counter",
+      "progress_percent": ""
+    },
+    {
+      "id": "9.2.4",
+      "title": "",
+      "action": "javascript",
+      "Javascript Expression": [
+        "$counter + 1"
+      ],
+      "store_as": "$counter"
+    },
+    {
+      "id": "9.2.5",
+      "title": "",
+      "action": "goto",
+      "target": "12"
+    },
+    {
+      "id": "10",
+      "title": "Check if string input is valid",
+      "action": "branch",
+      "condition": "stringValid($writeInjector, $expectedStringLength)",
+      "if_true_goto": "10.1.1",
+      "if_false_goto": "10.2.1"
+    },
+    {
+      "id": "10.1.1",
+      "title": "Check for zero",
+      "action": "javascript",
+      "Javascript Expression": [
+        "$writeInjector.includes(\"0\")"
+      ],
+      "store_as": "$containszero"
+    },
+    {
+      "id": "10.1.2",
+      "title": "",
+      "action": "goto",
+      "target": "13"
+    },
+    {
+      "id": "10.2.1",
+      "title": "Display error and requirements for string",
+      "action": "display",
+      "message": "Injector quantity: <b>$writeInjector</b> entered is invalid. Valid number of characters: <b>7 or 8</b>. Valid characters: A-I, K-P, R-Z, 1-8.",
+      "wait_for_user": true
+    },
+    {
+      "id": "10.2.2",
+      "title": "",
+      "action": "goto",
+      "target": "6.2.2"
+    },
+    {
+      "id": "11",
+      "title": "String Length 8?",
+      "action": "branch",
+      "condition": "$stringlength == 8",
+      "if_true_goto": "11.1.1",
+      "if_false_goto": "11.2.1"
+    },
+    {
+      "id": "11.1.1",
+      "title": "Slice Length",
+      "action": "javascript",
+      "Javascript Expression": [
+        "$writeInjector.slice(0,7)"
+      ],
+      "store_as": "$writeInjector"
+    },
+    {
+      "id": "11.1.2",
+      "title": "",
+      "action": "goto",
+      "target": "8.1.1"
+    },
+    {
+      "id": "11.2.1",
+      "title": "",
+      "action": "goto",
+      "target": "10.2.1"
+    },
+    {
+      "id": "12",
+      "title": "",
+      "action": "branch",
+      "condition": "$counter == 100",
+      "if_true_goto": "12.1.1",
+      "if_false_goto": "12.2.1"
+    },
+    {
+      "id": "12.1.1",
+      "title": "",
+      "action": "goto",
+      "target": "14"
+    },
+    {
+      "id": "12.2.1",
+      "title": "",
+      "action": "delay_ms",
+      "delay_ms": 25
+    },
+    {
+      "id": "12.2.2",
+      "title": "",
+      "action": "goto",
+      "target": "9.2.3"
+    },
+    {
+      "id": "13",
+      "title": "Contains Zero",
+      "action": "branch",
+      "condition": "$containszero",
+      "if_true_goto": "13.1.1",
+      "if_false_goto": "13.2.1"
+    },
+    {
+      "id": "13.1.1",
+      "title": "",
+      "action": "goto",
+      "target": "10.2.1"
+    },
+    {
+      "id": "13.2.1",
+      "title": "",
+      "action": "goto",
+      "target": "9.2.1"
+    },
+    {
+      "id": "14",
+      "title": "Did write have negative or no response?",
+      "action": "branch",
+      "condition": "$negativeResponse || $noResponse",
+      "if_true_goto": "14.1.1",
+      "if_false_goto": "14.2.1"
+    },
+    {
+      "id": "14.1.1",
+      "title": "Unable to program injector",
+      "action": "display",
+      "message": "Injector(s) programming Failed. Please ensure the entered value $writeInjector is valid.",
+      "wait_for_user": true
+    },
+    {
+      "id": "14.1.2",
+      "title": "",
+      "action": "goto",
+      "target": "3"
+    },
+    {
+      "id": "14.2.1",
+      "title": "Injector successfully programmed",
+      "action": "display",
+      "message": "Injector value(s): <b>$writeInjector</b> programmed successfully. Press continue to program more injectors or cancel to exit.",
+      "wait_for_user": true
+    },
+    {
+      "id": "14.2.2",
+      "title": "",
+      "action": "goto",
+      "target": "5.2.1"
+    }
+  ],
+  "commands": {
+    "logical_definitions": [
+      {
+        "ecu": "PCM",
+        "xmit": "221000",
+        "identifier_type": "did",
+        "identifier": "$1000",
+        "label": "Engine speed",
+        "rx_tx": "RX",
+        "byte_index": 3,
+        "bit_index": 0,
+        "size_bytes": 2,
+        "size_bits": null,
+        "data_type": "Unsigned",
+        "conversion": {
+          "kind": "linear",
+          "id": 8438,
+          "name": "Engine speed (2byte)",
+          "units": "rpm",
+          "size": {
+            "bytes": 2,
+            "bits": 0
+          },
+          "mask": "$FFFF",
+          "min_hex": "$0000",
+          "max_hex": "$FFFF",
+          "factor_m": 0.25,
+          "offset_b": 0.0,
+          "raw_min": "$0000",
+          "raw_max": "$FFFF",
+          "scaled_min": 0.0,
+          "scaled_max": 16384.0,
+          "table": [],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$1000 - Engine speed",
+          "rows_hint": ""
+        }
+      }
+    ],
+    "xmit_definitions": [
+      {
+        "ecu": "PCM",
+        "xmit": "223829",
+        "service": "$22",
+        "subfunction": null,
+        "identifier_type": "did",
+        "identifier": "$3829",
+        "purpose": "Read DID",
+        "positive_response_prefix": "623829",
+        "io_control": {
+          "control_type": null,
+          "parameters": ""
+        },
+        "source_trace": {
+          "sheet": "Read Write Data",
+          "identifier_block": "$3829 - IMA/IVA code of injector cylinder 1",
+          "rows_hint": ""
+        },
+        "label": "",
+        "rx_tx": null,
+        "byte_index": null,
+        "bit_index": null,
+        "size_bytes": null,
+        "size_bits": null,
+        "data_type": null,
+        "conversion": {
+          "kind": null,
+          "id": null,
+          "name": "",
+          "units": "",
+          "factor_m": null,
+          "offset_b": null,
+          "mask": "",
+          "min_hex": "",
+          "max_hex": "",
+          "raw_min": "",
+          "raw_max": "",
+          "scaled_min": null,
+          "scaled_max": null,
+          "table": [],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "22382A",
+        "service": "$22",
+        "subfunction": null,
+        "identifier_type": "did",
+        "identifier": "$382A",
+        "purpose": "Read DID",
+        "positive_response_prefix": "62382A",
+        "io_control": {
+          "control_type": null,
+          "parameters": ""
+        },
+        "source_trace": {
+          "sheet": "Read Write Data",
+          "identifier_block": "$382A - IMA/IVA code of injector cylinder 2",
+          "rows_hint": ""
+        },
+        "label": "",
+        "rx_tx": null,
+        "byte_index": null,
+        "bit_index": null,
+        "size_bytes": null,
+        "size_bits": null,
+        "data_type": null,
+        "conversion": {
+          "kind": null,
+          "id": null,
+          "name": "",
+          "units": "",
+          "factor_m": null,
+          "offset_b": null,
+          "mask": "",
+          "min_hex": "",
+          "max_hex": "",
+          "raw_min": "",
+          "raw_max": "",
+          "scaled_min": null,
+          "scaled_max": null,
+          "table": [],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "22382B",
+        "service": "$22",
+        "subfunction": null,
+        "identifier_type": "did",
+        "identifier": "$382B",
+        "purpose": "Read DID",
+        "positive_response_prefix": "62382B",
+        "io_control": {
+          "control_type": null,
+          "parameters": ""
+        },
+        "source_trace": {
+          "sheet": "Read Write Data",
+          "identifier_block": "$382B - IMA/IVA code of injector cylinder 3",
+          "rows_hint": ""
+        },
+        "label": "",
+        "rx_tx": null,
+        "byte_index": null,
+        "bit_index": null,
+        "size_bytes": null,
+        "size_bits": null,
+        "data_type": null,
+        "conversion": {
+          "kind": null,
+          "id": null,
+          "name": "",
+          "units": "",
+          "factor_m": null,
+          "offset_b": null,
+          "mask": "",
+          "min_hex": "",
+          "max_hex": "",
+          "raw_min": "",
+          "raw_max": "",
+          "scaled_min": null,
+          "scaled_max": null,
+          "table": [],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "22382C",
+        "service": "$22",
+        "subfunction": null,
+        "identifier_type": "did",
+        "identifier": "$382C",
+        "purpose": "Read DID",
+        "positive_response_prefix": "62382C",
+        "io_control": {
+          "control_type": null,
+          "parameters": ""
+        },
+        "source_trace": {
+          "sheet": "Read Write Data",
+          "identifier_block": "$382C - IMA/IVA code of injector cylinder 4",
+          "rows_hint": ""
+        },
+        "label": "",
+        "rx_tx": null,
+        "byte_index": null,
+        "bit_index": null,
+        "size_bytes": null,
+        "size_bits": null,
+        "data_type": null,
+        "conversion": {
+          "kind": null,
+          "id": null,
+          "name": "",
+          "units": "",
+          "factor_m": null,
+          "offset_b": null,
+          "mask": "",
+          "min_hex": "",
+          "max_hex": "",
+          "raw_min": "",
+          "raw_max": "",
+          "scaled_min": null,
+          "scaled_max": null,
+          "table": [],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "22382F",
+        "service": "$22",
+        "subfunction": null,
+        "identifier_type": "did",
+        "identifier": "$382F",
+        "purpose": "Read DID",
+        "positive_response_prefix": "62382F",
+        "io_control": {
+          "control_type": null,
+          "parameters": ""
+        },
+        "source_trace": {
+          "sheet": "Read Write Data",
+          "identifier_block": "$382F - IMA/IVA codes of injector cylinders 1 to 4",
+          "rows_hint": ""
+        },
+        "label": "",
+        "rx_tx": null,
+        "byte_index": null,
+        "bit_index": null,
+        "size_bytes": null,
+        "size_bits": null,
+        "data_type": null,
+        "conversion": {
+          "kind": null,
+          "id": null,
+          "name": "",
+          "units": "",
+          "factor_m": null,
+          "offset_b": null,
+          "mask": "",
+          "min_hex": "",
+          "max_hex": "",
+          "raw_min": "",
+          "raw_max": "",
+          "scaled_min": null,
+          "scaled_max": null,
+          "table": [],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,1103 @@
+{
+  "metadata": {
+    "main_title": "HCP Cabin Overheat Lock Reset",
+    "source_doc": "23eti_UDS_RU_HCP_Cabin_Overheat_Lock_Reset.docx",
+    "date": "",
+    "confidential": false,
+    "applies": {
+      "document_type": "",
+      "protocols_standards": [],
+      "systems": [],
+      "topics": []
+    }
+  },
+  "flow": [
+    {
+      "id": "1",
+      "title": "Zero Get Result Count",
+      "action": "javascript",
+      "Javascript Expression": [
+        "0"
+      ],
+      "store_as": "getResultCount"
+    },
+    {
+      "id": "2",
+      "title": "Contstruct Intro Msg 7",
+      "action": "resolve_text_string",
+      "message": "The following conditions must be fulfilled before the reset can be completed:",
+      "store_as": "intro7"
+    },
+    {
+      "id": "3",
+      "title": "Construct Intro Msg 1",
+      "action": "resolve_text_string",
+      "message": "HCP DTC P0E15-00 (Hybrid/EV Battery Pack Coolant Heater \"A\" Control Performance) MUST be present",
+      "store_as": "condition1"
+    },
+    {
+      "id": "4",
+      "title": "Construct Intro Msg 2",
+      "action": "resolve_text_string",
+      "message": "HCP DTC U1008-00 (LIN 1 Bus) CANNOT be present",
+      "store_as": "condition2"
+    },
+    {
+      "id": "5",
+      "title": "Construct Intro Msg 3",
+      "action": "resolve_text_string",
+      "message": "HCP DTC U1124-00 (Lost Communication With LIN ECU 4) CANNOT be present",
+      "store_as": "condition3"
+    },
+    {
+      "id": "6",
+      "title": "Construct Intro Msg 4",
+      "action": "resolve_text_string",
+      "message": "ECH inlet temperature MUST be below 75 deg C (167 deg F)",
+      "store_as": "condition4"
+    },
+    {
+      "id": "7",
+      "title": "Construct Intro Msg 5",
+      "action": "resolve_text_string",
+      "message": "ECH core temperature MUST be below 75 deg C (167 deg F)",
+      "store_as": "condition5"
+    },
+    {
+      "id": "8",
+      "title": "Construct Intro Msg 6",
+      "action": "resolve_text_string",
+      "message": "Maximum number of resets CANNOT be reached",
+      "store_as": "condition6"
+    },
+    {
+      "id": "9",
+      "title": "Intro",
+      "action": "display",
+      "message": "This procedure is used to unlock electric cabin heat function and is required to clear HCP DTC P0E15-00.</br></br>$intro7<ul><li>$condition1</li><li>$condition2</li><li>$condition3</li><li>$condition4</li><li>$condition5</li><li>$condition6</li></ul></br>Please select Continue.",
+      "wait_for_user": true
+    },
+    {
+      "id": "10",
+      "title": "Get HCP DTCs",
+      "action": "read",
+      "ecu": "HCP",
+      "logical_id": "",
+      "store_as": "u1008, u1124",
+      "xmit": "",
+      "byte": null,
+      "bit": null,
+      "full_command_can": {
+        "name": "",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "",
+        "frame_bytes": "",
+        "can_request": "",
+        "direction": ""
+      },
+      "items": [],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to read DTC's from HCP. Please exit, sleep cycle the vehicle and restart wiTech."
+      }
+    },
+    {
+      "id": "11",
+      "title": "U1008 Present?",
+      "action": "branch",
+      "condition": "$u1008",
+      "if_true_goto": "11.1.1",
+      "if_false_goto": "11.2.1"
+    },
+    {
+      "id": "11.1.1",
+      "title": "SadPath14_U1008 Present",
+      "action": "display",
+      "message": "Please exit and repair HCP DTC U1008-00 (LIN 1 Bus) before continuing with this procedure. Refer to Service Information for DTC diagnostics.",
+      "wait_for_user": true
+    },
+    {
+      "id": "11.1.2",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "11.2.1",
+      "title": "",
+      "action": "goto",
+      "target": "12"
+    },
+    {
+      "id": "12",
+      "title": "U1124 Present?",
+      "action": "branch",
+      "condition": "$u1124",
+      "if_true_goto": "12.1.1",
+      "if_false_goto": "12.2.1"
+    },
+    {
+      "id": "12.1.1",
+      "title": "SadPath15_U1124 Present",
+      "action": "display",
+      "message": "Please exit and repair HCP DTC U1124-00 (Lost Communication With LIN ECU 4) before continuing with this procedure. Refer to Service Information for DTC diagnostics.",
+      "wait_for_user": true
+    },
+    {
+      "id": "12.1.2",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "12.2.1",
+      "title": "Read Cabin Heater Status $B526",
+      "action": "read",
+      "ecu": "HCP",
+      "logical_id": "",
+      "store_as": "CabinHeaterStatus, noResp, negRespCode, negResp",
+      "xmit": "22B526",
+      "byte": null,
+      "bit": null,
+      "full_command_can": {
+        "name": "22B526_readCabinHeaterStatus",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "03 22 B5 26 00 00 00 00",
+        "can_request": "22B526",
+        "direction": ""
+      },
+      "items": [
+        {
+          "name": "22B526",
+          "byte": null,
+          "bit": null,
+          "store_as": "CabinHeaterStatus",
+          "logical_id": "",
+          "ComServiceData": ""
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to confirm cabin heater status. No response or negative response received from HCP. Please exit, sleep cycle the vehicle and restart wiTech."
+      }
+    },
+    {
+      "id": "12.2.2",
+      "title": "",
+      "action": "goto",
+      "target": "13"
+    },
+    {
+      "id": "13",
+      "title": "Permanent Lock?",
+      "action": "branch",
+      "condition": "$CabinHeaterStatus.substring(8,10) == '03'",
+      "if_true_goto": "13.1.1",
+      "if_false_goto": "13.2.1"
+    },
+    {
+      "id": "13.1.1",
+      "title": "SadPath3_Replace Heater",
+      "action": "display",
+      "message": "Cabin Heater is permanently locked and it cannot be reset.",
+      "wait_for_user": true
+    },
+    {
+      "id": "13.1.2",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "13.2.1",
+      "title": "Please Wait",
+      "action": "display",
+      "message": "Reset in progress. Please Wait...",
+      "wait_for_user": false
+    },
+    {
+      "id": "13.2.2",
+      "title": "Wait 3 seconds",
+      "action": "delay_ms",
+      "delay_ms": 3000
+    },
+    {
+      "id": "13.2.3",
+      "title": "Start Cabin Overheat Lock Reset 31011303",
+      "action": "write",
+      "ecu": "HCP",
+      "logical_id": "",
+      "store_as": "noResp, negResp, negRespCode",
+      "xmit": "31011303",
+      "data": "",
+      "byte": null,
+      "bit": null,
+      "full_command_can": {
+        "name": "31011303_startCabinOverheatLockReset31011303",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "04 31 01 13 03 00 00 00",
+        "can_request": "31011303",
+        "direction": ""
+      },
+      "on_no_response": {
+        "exit": false,
+        "failure_message": ""
+      }
+    },
+    {
+      "id": "13.2.4",
+      "title": "",
+      "action": "goto",
+      "target": "14"
+    },
+    {
+      "id": "14",
+      "title": "No Resp?",
+      "action": "branch",
+      "condition": "$noResp",
+      "if_true_goto": "14.1.1",
+      "if_false_goto": "14.2.1"
+    },
+    {
+      "id": "14.1.1",
+      "title": "No Resp",
+      "action": "display",
+      "message": "Unable to start Cabin Overheat Lock Reset. No response from HCP. Please exit, sleep cycle the vehicle and restart wiTech.",
+      "wait_for_user": true
+    },
+    {
+      "id": "14.1.2",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "14.2.1",
+      "title": "",
+      "action": "goto",
+      "target": "15"
+    },
+    {
+      "id": "15",
+      "title": "Neg Resp?",
+      "action": "branch",
+      "condition": "$negResp",
+      "if_true_goto": "15.1.1",
+      "if_false_goto": "15.2.1"
+    },
+    {
+      "id": "15.1.1",
+      "title": "Neg Resp",
+      "action": "display",
+      "message": "Unable to start Cabin Overheat Lock Reset. Negative Response 0x$negRespCode. Please exit, sleep cycle the vehicle and restart wiTech.",
+      "wait_for_user": true
+    },
+    {
+      "id": "15.1.2",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "15.2.1",
+      "title": "Wait 1/2 second",
+      "action": "delay_ms",
+      "delay_ms": 500
+    },
+    {
+      "id": "15.2.2",
+      "title": "Get Cabin Overheat Lock Reset Result 31031303",
+      "action": "read",
+      "ecu": "HCP",
+      "logical_id": "",
+      "store_as": "noResp, negResp, negRespCode, resetStatus",
+      "xmit": "31031303",
+      "byte": null,
+      "bit": null,
+      "full_command_can": {
+        "name": "31031303_getCabinOverheatLockResetResult",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "04 31 03 13 03 00 00 00",
+        "can_request": "31031303",
+        "direction": ""
+      },
+      "items": [
+        {
+          "name": "31031303",
+          "byte": null,
+          "bit": null,
+          "store_as": "resetStatus",
+          "logical_id": "",
+          "ComServiceData": ""
+        }
+      ],
+      "on_no_response": {
+        "exit": false,
+        "failure_message": ""
+      }
+    },
+    {
+      "id": "15.2.3",
+      "title": "",
+      "action": "goto",
+      "target": "16"
+    },
+    {
+      "id": "16",
+      "title": "No Response?",
+      "action": "branch",
+      "condition": "$noResp",
+      "if_true_goto": "16.1.1",
+      "if_false_goto": "16.2.1"
+    },
+    {
+      "id": "16.1.1",
+      "title": "No Resp",
+      "action": "display",
+      "message": "Unable to get Cabin Overheat Lock Reset results. No response from HCP. Please exit, sleep cycle the vehicle and restart wiTech.",
+      "wait_for_user": true
+    },
+    {
+      "id": "16.1.2",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "16.2.1",
+      "title": "",
+      "action": "goto",
+      "target": "17"
+    },
+    {
+      "id": "17",
+      "title": "Neg Resp?",
+      "action": "branch",
+      "condition": "$negResp",
+      "if_true_goto": "17.1.1",
+      "if_false_goto": "17.2.1"
+    },
+    {
+      "id": "17.1.1",
+      "title": "Neg Resp",
+      "action": "display",
+      "message": "Unable to get Cabin Overheat Lock Reset results. Negative Response 0x$negRespCode. Please exit, sleep cycle the vehicle and restart wiTech.",
+      "wait_for_user": true
+    },
+    {
+      "id": "17.1.2",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "17.2.1",
+      "title": "",
+      "action": "goto",
+      "target": "18"
+    },
+    {
+      "id": "18",
+      "title": "Reset In Progress?",
+      "action": "branch",
+      "condition": "$resetStatus.substring(8,10) == '03'",
+      "if_true_goto": "18.1.1",
+      "if_false_goto": "18.2.1"
+    },
+    {
+      "id": "18.1.1",
+      "title": "Wait 2 seconds",
+      "action": "delay_ms",
+      "delay_ms": 2000
+    },
+    {
+      "id": "18.1.2",
+      "title": "Increment Get Result Count",
+      "action": "javascript",
+      "Javascript Expression": [
+        "$getResultCount + 1"
+      ],
+      "store_as": "getResultCount"
+    },
+    {
+      "id": "18.1.3",
+      "title": "",
+      "action": "goto",
+      "target": "19"
+    },
+    {
+      "id": "18.2.1",
+      "title": "",
+      "action": "goto",
+      "target": "20"
+    },
+    {
+      "id": "19",
+      "title": "Is Get Result Count 4?",
+      "action": "branch",
+      "condition": "$getResultCount == 4",
+      "if_true_goto": "19.1.1",
+      "if_false_goto": "19.2.1"
+    },
+    {
+      "id": "19.1.1",
+      "title": "Reset Results Timed Out",
+      "action": "display",
+      "message": "Unable to get Cabin Overheat Lock Reset results. Reset request timed out. Please exit, sleep cycle the vehicle and restart wiTech.",
+      "wait_for_user": true
+    },
+    {
+      "id": "19.1.2",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "19.2.1",
+      "title": "",
+      "action": "goto",
+      "target": "15.2.2"
+    },
+    {
+      "id": "20",
+      "title": "Reset Failed??",
+      "action": "branch",
+      "condition": "$resetStatus.substring(8,10) == '01'",
+      "if_true_goto": "20.1.1",
+      "if_false_goto": "20.2.1"
+    },
+    {
+      "id": "20.1.1",
+      "title": "Read Cabin Heater Status $B526",
+      "action": "read",
+      "ecu": "HCP",
+      "logical_id": "",
+      "store_as": "CabinHeaterStatus, noResp, negRespCode, negResp",
+      "xmit": "22B526",
+      "byte": null,
+      "bit": null,
+      "full_command_can": {
+        "name": "22B526_readCabinHeaterStatus",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "03 22 B5 26 00 00 00 00",
+        "can_request": "22B526",
+        "direction": ""
+      },
+      "items": [
+        {
+          "name": "22B526",
+          "byte": null,
+          "bit": null,
+          "store_as": "CabinHeaterStatus",
+          "logical_id": "",
+          "ComServiceData": ""
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to confirm cabin heater status. No response or negative response received from HCP. Please exit, sleep cycle the vehicle and restart wiTech."
+      }
+    },
+    {
+      "id": "20.1.2",
+      "title": "",
+      "action": "goto",
+      "target": "21"
+    },
+    {
+      "id": "20.2.1",
+      "title": "",
+      "action": "goto",
+      "target": "22"
+    },
+    {
+      "id": "21",
+      "title": "Decision",
+      "action": "branch",
+      "condition": "$CabinHeaterStatus.substring(6,8) == '00' || $CabinHeaterStatus.substring(6,8) == '01'",
+      "if_true_goto": "21.1.1",
+      "if_false_goto": "21.2.1"
+    },
+    {
+      "id": "21.1.1",
+      "title": "",
+      "action": "goto",
+      "target": "23"
+    },
+    {
+      "id": "21.2.1",
+      "title": "Max Resets",
+      "action": "display",
+      "message": "The maximum number of resets has been reached and the heater cannot be reset.",
+      "wait_for_user": true
+    },
+    {
+      "id": "21.2.2",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "22",
+      "title": "Heater Permanently Locked?",
+      "action": "branch",
+      "condition": "$resetStatus.substring(8,10) == '02'",
+      "if_true_goto": "22.1.1",
+      "if_false_goto": "22.2.1"
+    },
+    {
+      "id": "22.1.1",
+      "title": "Replace Heater",
+      "action": "display",
+      "message": "Cabin Heater is permanently locked and it cannot be reset.",
+      "wait_for_user": true
+    },
+    {
+      "id": "22.1.2",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "22.2.1",
+      "title": "Success",
+      "action": "display",
+      "message": "Reset successfully completed. Clear HCP DTCs and manually test cabin heater to confirm proper operation.",
+      "wait_for_user": true
+    },
+    {
+      "id": "22.2.2",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "23",
+      "title": "Temps OK?",
+      "action": "branch",
+      "condition": "$CabinHeaterStatus.substring(10,12) == '06'",
+      "if_true_goto": "23.1.1",
+      "if_false_goto": "23.2.1"
+    },
+    {
+      "id": "23.1.1",
+      "title": "Reset Failed",
+      "action": "display",
+      "message": "Reset Failed. Let the vehicle cool down to room temperature and re-run the procedure.",
+      "wait_for_user": true
+    },
+    {
+      "id": "23.1.2",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "23.2.1",
+      "title": "",
+      "action": "goto",
+      "target": "24"
+    },
+    {
+      "id": "24",
+      "title": "Inlet Temp OK?",
+      "action": "branch",
+      "condition": "$CabinHeaterStatus.substring(10,12) == '02'",
+      "if_true_goto": "24.1.1",
+      "if_false_goto": "24.2.1"
+    },
+    {
+      "id": "24.1.1",
+      "title": "SadPath5_Core Temp Too High",
+      "action": "display",
+      "message": "Cabin Heater core temperature is above 167 deg F (75 deg C). Let the vehicle cool down to room temperature and rerun the procedure.",
+      "wait_for_user": true
+    },
+    {
+      "id": "24.1.2",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "24.2.1",
+      "title": "",
+      "action": "goto",
+      "target": "25"
+    },
+    {
+      "id": "25",
+      "title": "Core Temp OK?",
+      "action": "branch",
+      "condition": "$CabinHeaterStatus.substring(10,12) == '04'",
+      "if_true_goto": "25.1.1",
+      "if_false_goto": "25.2.1"
+    },
+    {
+      "id": "25.1.1",
+      "title": "SadPath4_Inlet Temp Too High",
+      "action": "display",
+      "message": "Cabin Heater inlet temperature is above 167 deg F (75 deg C). Let the vehicle cool down to room temperature and rerun the procedure.",
+      "wait_for_user": true
+    },
+    {
+      "id": "25.1.2",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "25.2.1",
+      "title": "Inlet and Core Temps Too High",
+      "action": "display",
+      "message": "Cabin Heater inlet and core temperatures are above 167 deg F (75 deg C). Let the vehicle cool down to room temperature and rerun the procedure.",
+      "wait_for_user": true
+    },
+    {
+      "id": "25.2.2",
+      "title": "End Procedure",
+      "action": "end"
+    }
+  ],
+  "commands": {
+    "logical_definitions": [
+      {
+        "ecu": "HCP",
+        "xmit": "22B526",
+        "identifier_type": "did",
+        "identifier": "$B526",
+        "label": "Number of Resets",
+        "rx_tx": "RX",
+        "byte_index": 3,
+        "bit_index": 0,
+        "size_bytes": 1,
+        "size_bits": 0,
+        "data_type": "Unsigned",
+        "conversion": {
+          "kind": "linear",
+          "id": 70210,
+          "name": "Counter (1byte)",
+          "units": "No Unit",
+          "factor_m": 1.0,
+          "offset_b": 0.0,
+          "mask": "$FF",
+          "min_hex": "$00",
+          "max_hex": "$FF",
+          "raw_min": "$00",
+          "raw_max": "$FF",
+          "scaled_min": 0.0,
+          "scaled_max": 255.0,
+          "table": [],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$B526 - Cabin Heater Status",
+          "rows_hint": "$22 - Read → Positive Response"
+        }
+      },
+      {
+        "ecu": "HCP",
+        "xmit": "22B526",
+        "identifier_type": "did",
+        "identifier": "$B526",
+        "label": "Heater Status",
+        "rx_tx": "RX",
+        "byte_index": 4,
+        "bit_index": 0,
+        "size_bytes": 1,
+        "size_bits": 0,
+        "data_type": "Table",
+        "conversion": {
+          "kind": "table",
+          "id": 88898,
+          "name": "Heater Status (1 Byte)",
+          "units": "",
+          "factor_m": null,
+          "offset_b": null,
+          "mask": "$FF",
+          "min_hex": "$00",
+          "max_hex": "$00",
+          "raw_min": "",
+          "raw_max": "",
+          "scaled_min": null,
+          "scaled_max": null,
+          "table": [
+            {
+              "raw": "$01",
+              "text": "Locked Until Next Key Cycle"
+            },
+            {
+              "raw": "$02",
+              "text": "Locked Until Next service"
+            },
+            {
+              "raw": "$03",
+              "text": "Permanently Locked(Cannot Be Reset)"
+            },
+            {
+              "raw": "$04",
+              "text": "Heater Is Operational(Active)"
+            }
+          ],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$B526 - Cabin Heater Status",
+          "rows_hint": "$22 - Read → Positive Response"
+        }
+      },
+      {
+        "ecu": "HCP",
+        "xmit": "22B526",
+        "identifier_type": "did",
+        "identifier": "$B526",
+        "label": "Reserved 0",
+        "rx_tx": "RX",
+        "byte_index": 5,
+        "bit_index": 0,
+        "size_bytes": 0,
+        "size_bits": 1,
+        "data_type": "Table",
+        "conversion": {
+          "kind": "table",
+          "id": 9959,
+          "name": "True/False (1 Bit)",
+          "units": "",
+          "factor_m": null,
+          "offset_b": null,
+          "mask": "$1",
+          "min_hex": "$0",
+          "max_hex": "$0",
+          "raw_min": "",
+          "raw_max": "",
+          "scaled_min": null,
+          "scaled_max": null,
+          "table": [
+            {
+              "raw": "$0",
+              "text": "False"
+            },
+            {
+              "raw": "$1",
+              "text": "True"
+            }
+          ],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$B526 - Cabin Heater Status",
+          "rows_hint": "$22 - Read → Positive Response"
+        }
+      },
+      {
+        "ecu": "HCP",
+        "xmit": "22B526",
+        "identifier_type": "did",
+        "identifier": "$B526",
+        "label": "Inlet Temperature below limit",
+        "rx_tx": "RX",
+        "byte_index": 5,
+        "bit_index": 1,
+        "size_bytes": 0,
+        "size_bits": 1,
+        "data_type": "Table",
+        "conversion": {
+          "kind": "table",
+          "id": 9959,
+          "name": "True/False (1 Bit)",
+          "units": "",
+          "factor_m": null,
+          "offset_b": null,
+          "mask": "$1",
+          "min_hex": "$0",
+          "max_hex": "$0",
+          "raw_min": "",
+          "raw_max": "",
+          "scaled_min": null,
+          "scaled_max": null,
+          "table": [
+            {
+              "raw": "$0",
+              "text": "False"
+            },
+            {
+              "raw": "$1",
+              "text": "True"
+            }
+          ],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$B526 - Cabin Heater Status",
+          "rows_hint": "$22 - Read → Positive Response"
+        }
+      },
+      {
+        "ecu": "HCP",
+        "xmit": "22B526",
+        "identifier_type": "did",
+        "identifier": "$B526",
+        "label": "Core Temperature below limit",
+        "rx_tx": "RX",
+        "byte_index": 5,
+        "bit_index": 2,
+        "size_bytes": 0,
+        "size_bits": 1,
+        "data_type": "Table",
+        "conversion": {
+          "kind": "table",
+          "id": 9959,
+          "name": "True/False (1 Bit)",
+          "units": "",
+          "factor_m": null,
+          "offset_b": null,
+          "mask": "$1",
+          "min_hex": "$0",
+          "max_hex": "$0",
+          "raw_min": "",
+          "raw_max": "",
+          "scaled_min": null,
+          "scaled_max": null,
+          "table": [
+            {
+              "raw": "$0",
+              "text": "False"
+            },
+            {
+              "raw": "$1",
+              "text": "True"
+            }
+          ],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$B526 - Cabin Heater Status",
+          "rows_hint": "$22 - Read → Positive Response"
+        }
+      },
+      {
+        "ecu": "HCP",
+        "xmit": "22B526",
+        "identifier_type": "did",
+        "identifier": "$B526",
+        "label": "Reserved",
+        "rx_tx": "RX",
+        "byte_index": 5,
+        "bit_index": 3,
+        "size_bytes": 0,
+        "size_bits": 5,
+        "data_type": "HEX",
+        "conversion": {
+          "kind": "identical",
+          "id": 11098,
+          "name": "Reserved (5 Bit)",
+          "units": "",
+          "factor_m": null,
+          "offset_b": null,
+          "mask": "$1F",
+          "min_hex": "",
+          "max_hex": "",
+          "raw_min": "",
+          "raw_max": "",
+          "scaled_min": null,
+          "scaled_max": null,
+          "table": [],
+          "length_type": "Fixed",
+          "min_length": 0,
+          "max_length": 0,
+          "encoding_type": "HEX"
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$B526 - Cabin Heater Status",
+          "rows_hint": "$22 - Read → Positive Response"
+        }
+      },
+      {
+        "ecu": "HCP",
+        "xmit": "31031303",
+        "identifier_type": "routine_id",
+        "identifier": "$1303",
+        "label": "Overheat Reset Status",
+        "rx_tx": "RX",
+        "byte_index": 4,
+        "bit_index": 0,
+        "size_bytes": 1,
+        "size_bits": 0,
+        "data_type": "Table",
+        "conversion": {
+          "kind": "table",
+          "id": 91378,
+          "name": "Overheat Reset Status",
+          "units": "",
+          "factor_m": null,
+          "offset_b": null,
+          "mask": "$FF",
+          "min_hex": "$00",
+          "max_hex": "$00",
+          "raw_min": "",
+          "raw_max": "",
+          "scaled_min": null,
+          "scaled_max": null,
+          "table": [
+            {
+              "raw": "$00",
+              "text": "Passed"
+            },
+            {
+              "raw": "$01",
+              "text": "Failed"
+            },
+            {
+              "raw": "$02",
+              "text": "Failed - Permanently Locked"
+            },
+            {
+              "raw": "$03",
+              "text": "Busy - In progress"
+            }
+          ],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "source_trace": {
+          "primary_sheet": "Routines",
+          "identifier_block": "$1303 - Cabin Overheat Lock",
+          "rows_hint": "$03 - Return Results → Positive Response"
+        }
+      }
+    ],
+    "xmit_definitions": [
+      {
+        "ecu": "HCP",
+        "xmit": "31011303",
+        "service": "$31",
+        "subfunction": "$01",
+        "identifier_type": "routine_id",
+        "identifier": "$1303",
+        "purpose": "Start Routine",
+        "positive_response_prefix": "71011303",
+        "io_control": {
+          "control_type": null,
+          "parameters": ""
+        },
+        "source_trace": {
+          "sheet": "Routines",
+          "identifier_block": "$1303 - Cabin Overheat Lock",
+          "rows_hint": "$01 - Start"
+        },
+        "label": "",
+        "rx_tx": "null",
+        "byte_index": null,
+        "bit_index": null,
+        "size_bytes": null,
+        "size_bits": null,
+        "data_type": null,
+        "conversion": {
+          "kind": null,
+          "id": null,
+          "name": "",
+          "units": "",
+          "factor_m": null,
+          "offset_b": null,
+          "mask": "",
+          "min_hex": "",
+          "max_hex": "",
+          "raw_min": "",
+          "raw_max": "",
+          "scaled_min": null,
+          "scaled_max": null,
+          "table": [],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "value_to_write_variable": "",
+        "payload_hex": "",
+        "xmit_full": "",
+        "decoded": []
+      }
+    ]
+  },
+  "variables": [
+    {
+      "name_var": "getResultCount",
+      "type": "String"
+    },
+    {
+      "name_var": "intro7",
+      "type": "String"
+    },
+    {
+      "name_var": "condition1",
+      "type": "String"
+    },
+    {
+      "name_var": "condition2",
+      "type": "String"
+    },
+    {
+      "name_var": "condition3",
+      "type": "String"
+    },
+    {
+      "name_var": "condition4",
+      "type": "String"
+    },
+    {
+      "name_var": "condition5",
+      "type": "String"
+    },
+    {
+      "name_var": "condition6",
+      "type": "String"
+    },
+    {
+      "name_var": "u1008",
+      "type": "Boolean"
+    },
+    {
+      "name_var": "u1124",
+      "type": "Boolean"
+    },
+    {
+      "name_var": "CabinHeaterStatus",
+      "type": "String"
+    },
+    {
+      "name_var": "noResp",
+      "type": "Boolean"
+    },
+    {
+      "name_var": "negRespCode",
+      "type": "String"
+    },
+    {
+      "name_var": "negResp",
+      "type": "Boolean"
+    },
+    {
+      "name_var": "resetStatus",
+      "type": "String"
+    }
+  ],
+  "Javascript": []
+}

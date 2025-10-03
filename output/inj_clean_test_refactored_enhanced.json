@@ -1,0 +1,1376 @@
+{
+  "metadata": {
+    "main_title": "Injector Cleaning",
+    "source_doc": "23eti_UDS_DS_WK_PCM_17_Injector_Cleaning.docx",
+    "date": "",
+    "confidential": false,
+    "applies": {
+      "document_type": "",
+      "protocols_standards": [],
+      "systems": [],
+      "topics": []
+    }
+  },
+  "flow": [
+    {
+      "id": "1",
+      "title": "Pre Conditions",
+      "action": "resolve_text_string",
+      "message": "Please ensure the following conditions are met:<br/>• Engine is Running<br/>• Coolant temperature is above 83C (181F)<br/>• Vehicle is in Park",
+      "store_as": "$preConditions"
+    },
+    {
+      "id": "2",
+      "title": "",
+      "action": "resolve_text_string",
+      "message": "point can be adjusted back to the base setpoint. If you are unable to run the procedure to completion, relaunch the function and select \"Return Engine to Base Idle Setpoint\".",
+      "store_as": "$introparttwo"
+    },
+    {
+      "id": "3",
+      "title": "Init Minutes",
+      "action": "javascript",
+      "Javascript Expression": [
+        "16"
+      ],
+      "store_as": "$minutes"
+    },
+    {
+      "id": "4",
+      "title": "Init Seconds",
+      "action": "javascript",
+      "Javascript Expression": [
+        "18"
+      ],
+      "store_as": "$seconds"
+    },
+    {
+      "id": "5",
+      "title": "Pad String",
+      "action": "javascript",
+      "Javascript Expression": [
+        "padStr($seconds)"
+      ],
+      "store_as": "$seconds"
+    },
+    {
+      "id": "6",
+      "title": "Init Counter",
+      "action": "javascript",
+      "Javascript Expression": [
+        "0"
+      ],
+      "store_as": "$counter"
+    },
+    {
+      "id": "7",
+      "title": "Intro",
+      "action": "display",
+      "message": "This function is used to clean the injectors. Once complete, you will be prompted to perform a service regeneration which will take up to an additional 20 mintues.<br/>$preConditions<br/>(Info) Please reference service info for more information on the inital/post cleaning requirements.",
+      "wait_for_user": true
+    },
+    {
+      "id": "8",
+      "title": "Warning",
+      "action": "choice",
+      "message": "",
+      "options": [
+        {
+          "label": "Start Injector Cleaning Procedure",
+          "value": "false",
+          "default": 0
+        },
+        {
+          "label": "Return Engine to Base Idle Setpoint",
+          "value": "true",
+          "default": 0
+        }
+      ],
+      "store_as": "$choice",
+      "wait_for_user": true
+    },
+    {
+      "id": "9",
+      "title": "Return to Idle?",
+      "action": "branch",
+      "condition": "$choice",
+      "if_true_goto": "9.1.1",
+      "if_false_goto": "9.2.1"
+    },
+    {
+      "id": "9.1.1",
+      "title": "Base Idle",
+      "action": "write",
+      "ecu": "PCM",
+      "xmit": "2E03320000",
+      "full_command_can": {
+        "name": "2E03320000_baseIdle",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "05 2E 03 32 00 00 00 00",
+        "can_request": "2E033200",
+        "direction": ""
+      },
+      "on_no_response": {
+        "exit": true,
+        "failure_message": ""
+      }
+    },
+    {
+      "id": "9.1.2",
+      "title": "returned to idle",
+      "action": "display",
+      "message": "Engine has been returned to base idle speed.",
+      "wait_for_user": true
+    },
+    {
+      "id": "9.1.3",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "9.2.1",
+      "title": "Get engine speed",
+      "action": "read",
+      "ecu": "PCM",
+      "logical_id": "96",
+      "store_as": "$RPM",
+      "xmit": "221000",
+      "byte": 3,
+      "bit": 0,
+      "full_command_can": {
+        "name": "221000_3_0_getEngineSpeed",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "03 22 10 00 00 00 00 00",
+        "can_request": "221000",
+        "direction": "RX"
+      },
+      "items": [
+        {
+          "name": "221000_3_2_0_0_engineSpeed",
+          "byte": 3,
+          "bit": 0,
+          "store_as": "$RPM",
+          "logical_id": "96"
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": ""
+      }
+    },
+    {
+      "id": "9.2.2",
+      "title": "",
+      "action": "goto",
+      "target": "10"
+    },
+    {
+      "id": "10",
+      "title": "",
+      "action": "branch",
+      "condition": "$RPM > 200",
+      "if_true_goto": "10.1.1",
+      "if_false_goto": "10.2.1"
+    },
+    {
+      "id": "10.1.1",
+      "title": "Get Coolant Temp",
+      "action": "read",
+      "ecu": "PCM",
+      "logical_id": "114",
+      "store_as": "$Temp, $tableData",
+      "xmit": "220168",
+      "byte": 29,
+      "bit": 0,
+      "full_command_can": {
+        "name": "220168_29_0_getCoolantTemp",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "03 22 01 68 00 00 00 00",
+        "can_request": "220168",
+        "direction": "RX"
+      },
+      "items": [
+        {
+          "name": "220168_29_2_0_0_sensedEngineCoolantTemperature",
+          "byte": 29,
+          "bit": 0,
+          "store_as": "$Temp",
+          "logical_id": "114"
+        },
+        {
+          "name": "220168_29_2_0_0_sensedEngineCoolantTemperature",
+          "byte": 29,
+          "bit": 0,
+          "store_as": "$tableData",
+          "logical_id": "114"
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": ""
+      }
+    },
+    {
+      "id": "10.1.2",
+      "title": "",
+      "action": "goto",
+      "target": "11"
+    },
+    {
+      "id": "10.2.1",
+      "title": "Turn engine on",
+      "action": "display",
+      "message": "Engine must be running. Please start engine.",
+      "wait_for_user": false
+    },
+    {
+      "id": "10.2.2",
+      "title": "",
+      "action": "delay_ms",
+      "delay_ms": 1000
+    },
+    {
+      "id": "10.2.3",
+      "title": "",
+      "action": "goto",
+      "target": "9.2.1"
+    },
+    {
+      "id": "11",
+      "title": "Coolant Good?",
+      "action": "branch",
+      "condition": "$Temp >= 0xDF2",
+      "if_true_goto": "11.1.1",
+      "if_false_goto": "11.2.1"
+    },
+    {
+      "id": "11.1.1",
+      "title": "Initializing",
+      "action": "display_progress_bar",
+      "message": "Initializing, Please wait...",
+      "progress_bar_percentage": "$counter",
+      "progress_percent": ""
+    },
+    {
+      "id": "11.1.2",
+      "title": "",
+      "action": "delay_ms",
+      "delay_ms": 3000
+    },
+    {
+      "id": "11.1.3",
+      "title": "EXT Diag Session",
+      "action": "write",
+      "ecu": "PCM",
+      "xmit": "1003",
+      "full_command_can": {
+        "name": "1003_extDiagSession",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "02 10 03 00 00 00 00 00",
+        "can_request": "1003",
+        "direction": ""
+      },
+      "on_no_response": {
+        "exit": true,
+        "failure_message": ""
+      }
+    },
+    {
+      "id": "11.1.4",
+      "title": "Increase RPM",
+      "action": "write",
+      "ecu": "PCM",
+      "xmit": "2E033204B0",
+      "full_command_can": {
+        "name": "2E033204B0_increaseRpm",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "05 2E 03 32 04 B0 00 00",
+        "can_request": "2E033204",
+        "direction": ""
+      },
+      "on_no_response": {
+        "exit": true,
+        "failure_message": ""
+      }
+    },
+    {
+      "id": "11.1.5",
+      "title": "",
+      "action": "delay_ms",
+      "delay_ms": 500
+    },
+    {
+      "id": "11.1.6",
+      "title": "",
+      "action": "goto",
+      "target": "12"
+    },
+    {
+      "id": "11.2.1",
+      "title": "coolant too low",
+      "action": "livedata",
+      "message": "Coolant temperature MUST be greater than 82C (180F).",
+      "livedata_show": [
+        {
+          "from": "10.1.1",
+          "items": [
+            {
+              "name": "220168_29_2_0_0_sensedEngineCoolantTemperature",
+              "byte": 29,
+              "bit": 0,
+              "store_as": "$Temp",
+              "logical_id": "114"
+            },
+            {
+              "name": "220168_29_2_0_0_sensedEngineCoolantTemperature",
+              "byte": 29,
+              "bit": 0,
+              "store_as": "$tableData",
+              "logical_id": "114"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "11.2.2",
+      "title": "",
+      "action": "delay_ms",
+      "delay_ms": 1000
+    },
+    {
+      "id": "11.2.3",
+      "title": "",
+      "action": "goto",
+      "target": "10.1.1"
+    },
+    {
+      "id": "12",
+      "title": "Progress Bar Full?",
+      "action": "branch",
+      "condition": "$counter == 100",
+      "if_true_goto": "12.1.1",
+      "if_false_goto": "12.2.1"
+    },
+    {
+      "id": "12.1.1",
+      "title": "Init Loop Counter",
+      "action": "javascript",
+      "Javascript Expression": [
+        "1"
+      ],
+      "store_as": "$loopcounter"
+    },
+    {
+      "id": "12.1.2",
+      "title": "Init Individual Run Counter",
+      "action": "javascript",
+      "Javascript Expression": [
+        "0"
+      ],
+      "store_as": "$IndvidualRunCouter"
+    },
+    {
+      "id": "12.1.3",
+      "title": "Init Counter",
+      "action": "javascript",
+      "Javascript Expression": [
+        "0"
+      ],
+      "store_as": "$counter"
+    },
+    {
+      "id": "12.1.4",
+      "title": "Start Cleaning",
+      "action": "write",
+      "ecu": "PCM",
+      "xmit": "3101030200001194465000AA000A0000",
+      "full_command_can": {
+        "name": "3101030200001194465000AA000A0000_startCleaning",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "FF/CF REQUIRED",
+        "frame_bytes": "10 11 31 01 03 02 00 00",
+        "can_request": "31010302",
+        "direction": ""
+      },
+      "on_no_response": {
+        "exit": true,
+        "failure_message": ""
+      }
+    },
+    {
+      "id": "12.1.5",
+      "title": "",
+      "action": "goto",
+      "target": "13"
+    },
+    {
+      "id": "12.2.1",
+      "title": "Increase Progress Bar",
+      "action": "javascript",
+      "Javascript Expression": [
+        "$counter + 5"
+      ],
+      "store_as": "$counter"
+    },
+    {
+      "id": "12.2.2",
+      "title": "Initializing",
+      "action": "display_progress_bar",
+      "message": "Initializing, Please wait...",
+      "progress_bar_percentage": "$counter",
+      "progress_percent": ""
+    },
+    {
+      "id": "12.2.3",
+      "title": "",
+      "action": "goto",
+      "target": "11.1.5"
+    },
+    {
+      "id": "13",
+      "title": "Seconds < 0?",
+      "action": "branch",
+      "condition": "$seconds < 0",
+      "if_true_goto": "13.1.1",
+      "if_false_goto": "13.2.1"
+    },
+    {
+      "id": "13.1.1",
+      "title": "Reduce Minutes",
+      "action": "javascript",
+      "Javascript Expression": [
+        "$minutes - 1"
+      ],
+      "store_as": "$minutes"
+    },
+    {
+      "id": "13.1.2",
+      "title": "Reset Seconds",
+      "action": "javascript",
+      "Javascript Expression": [
+        "59"
+      ],
+      "store_as": "$seconds"
+    },
+    {
+      "id": "13.1.3",
+      "title": "",
+      "action": "goto",
+      "target": "13"
+    },
+    {
+      "id": "13.2.1",
+      "title": "Cleaning in Progress",
+      "action": "display_progress_bar",
+      "message": "Cleaning in Progress, Please Wait...<b>Time Remaining: $minutes:$seconds",
+      "progress_bar_percentage": "$counter",
+      "progress_percent": ""
+    },
+    {
+      "id": "13.2.2",
+      "title": "Delay",
+      "action": "delay_ms",
+      "delay_ms": 1000
+    },
+    {
+      "id": "13.2.3",
+      "title": "Increment Progress Bar",
+      "action": "javascript",
+      "Javascript Expression": [
+        "$counter + .1018"
+      ],
+      "store_as": "$counter"
+    },
+    {
+      "id": "13.2.4",
+      "title": "Reduce Seconds",
+      "action": "javascript",
+      "Javascript Expression": [
+        "$seconds - 1"
+      ],
+      "store_as": "$seconds"
+    },
+    {
+      "id": "13.2.5",
+      "title": "Pad String",
+      "action": "javascript",
+      "Javascript Expression": [
+        "padStr($seconds)"
+      ],
+      "store_as": "$seconds"
+    },
+    {
+      "id": "13.2.6",
+      "title": "",
+      "action": "goto",
+      "target": "14"
+    },
+    {
+      "id": "14",
+      "title": "Loop Done?",
+      "action": "branch",
+      "condition": "$IndvidualRunCouter == 180",
+      "if_true_goto": "14.1.1",
+      "if_false_goto": "14.2.1"
+    },
+    {
+      "id": "14.1.1",
+      "title": "Stop Cleaning",
+      "action": "write",
+      "ecu": "PCM",
+      "xmit": "31020302",
+      "full_command_can": {
+        "name": "31020302_stopCleaning",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "04 31 02 03 02 00 00 00",
+        "can_request": "31020302",
+        "direction": ""
+      },
+      "on_no_response": {
+        "exit": true,
+        "failure_message": ""
+      }
+    },
+    {
+      "id": "14.1.2",
+      "title": "Init Idle Speed Counter",
+      "action": "javascript",
+      "Javascript Expression": [
+        "0"
+      ],
+      "store_as": "$idlespeexcounter"
+    },
+    {
+      "id": "14.1.3",
+      "title": "",
+      "action": "goto",
+      "target": "15"
+    },
+    {
+      "id": "14.2.1",
+      "title": "Increase Individual Run Counter",
+      "action": "javascript",
+      "Javascript Expression": [
+        "$IndvidualRunCouter + 1"
+      ],
+      "store_as": "$IndvidualRunCouter"
+    },
+    {
+      "id": "14.2.2",
+      "title": "",
+      "action": "goto",
+      "target": "13"
+    },
+    {
+      "id": "15",
+      "title": "Decision",
+      "action": "branch",
+      "condition": "$seconds < 0",
+      "if_true_goto": "15.1.1",
+      "if_false_goto": "15.2.1"
+    },
+    {
+      "id": "15.1.1",
+      "title": "Reduce Minutes",
+      "action": "javascript",
+      "Javascript Expression": [
+        "$minutes - 1"
+      ],
+      "store_as": "$minutes"
+    },
+    {
+      "id": "15.1.2",
+      "title": "Reset Seconds",
+      "action": "javascript",
+      "Javascript Expression": [
+        "59"
+      ],
+      "store_as": "$seconds"
+    },
+    {
+      "id": "15.1.3",
+      "title": "",
+      "action": "goto",
+      "target": "15"
+    },
+    {
+      "id": "15.2.1",
+      "title": "Cleaning in Progress",
+      "action": "display_progress_bar",
+      "message": "Cleaning in Progress, Please Wait...<b>Time Remaining: $minutes:$seconds",
+      "progress_bar_percentage": "$counter",
+      "progress_percent": ""
+    },
+    {
+      "id": "15.2.2",
+      "title": "Delay",
+      "action": "delay_ms",
+      "delay_ms": 1000
+    },
+    {
+      "id": "15.2.3",
+      "title": "Increment Progress Bar",
+      "action": "javascript",
+      "Javascript Expression": [
+        "$counter + .1018"
+      ],
+      "store_as": "$counter"
+    },
+    {
+      "id": "15.2.4",
+      "title": "Reduce Seconds",
+      "action": "javascript",
+      "Javascript Expression": [
+        "$seconds - 1"
+      ],
+      "store_as": "$seconds"
+    },
+    {
+      "id": "15.2.5",
+      "title": "Pad String",
+      "action": "javascript",
+      "Javascript Expression": [
+        "padStr($seconds)"
+      ],
+      "store_as": "$seconds"
+    },
+    {
+      "id": "15.2.6",
+      "title": "",
+      "action": "goto",
+      "target": "16"
+    },
+    {
+      "id": "16",
+      "title": "Decision",
+      "action": "branch",
+      "condition": "$idlespeexcounter == 5",
+      "if_true_goto": "16.1.1",
+      "if_false_goto": "16.2.1"
+    },
+    {
+      "id": "16.1.1",
+      "title": "Base Idle",
+      "action": "write",
+      "ecu": "PCM",
+      "xmit": "2E03320000",
+      "full_command_can": {
+        "name": "2E03320000_baseIdle",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "05 2E 03 32 00 00 00 00",
+        "can_request": "2E033200",
+        "direction": ""
+      },
+      "on_no_response": {
+        "exit": true,
+        "failure_message": ""
+      }
+    },
+    {
+      "id": "16.1.2",
+      "title": "",
+      "action": "goto",
+      "target": "17"
+    },
+    {
+      "id": "16.2.1",
+      "title": "Incease Idle Loop Counter",
+      "action": "javascript",
+      "Javascript Expression": [
+        "$idlespeexcounter + 1"
+      ],
+      "store_as": "$idlespeexcounter"
+    },
+    {
+      "id": "16.2.2",
+      "title": "",
+      "action": "goto",
+      "target": "15"
+    },
+    {
+      "id": "17",
+      "title": "",
+      "action": "branch",
+      "condition": "$loopcounter == 5",
+      "if_true_goto": "17.1.1",
+      "if_false_goto": "17.2.1"
+    },
+    {
+      "id": "17.1.1",
+      "title": "Complete",
+      "action": "choice",
+      "message": "Injector Cleaning has completed. Engine Speed returned to Base Idle Setpoint. <b>Would you like to start the stationary regeneration now?</b><br/>(Info) A regeneration must be completed to finalize the repair and mature potential faults. Refer to service information for the exact steps to complete injector cleaning.",
+      "options": [
+        {
+          "label": "Yes, Take me to the stationary regeneration now.",
+          "value": "true",
+          "default": 0
+        },
+        {
+          "label": "No, I will perform the stationary regeneration later.",
+          "value": "false",
+          "default": 0
+        }
+      ],
+      "store_as": "$choice",
+      "wait_for_user": true
+    },
+    {
+      "id": "17.1.2",
+      "title": "",
+      "action": "goto",
+      "target": "18"
+    },
+    {
+      "id": "17.2.1",
+      "title": "Init Idle Speed Counter",
+      "action": "javascript",
+      "Javascript Expression": [
+        "0"
+      ],
+      "store_as": "$idlespeexcounter"
+    },
+    {
+      "id": "17.2.2",
+      "title": "Cleaning in Progress",
+      "action": "display_progress_bar",
+      "message": "Cleaning in Progress, Please Wait...<b>Time Remaining: $minutes:$seconds",
+      "progress_bar_percentage": "$counter",
+      "progress_percent": ""
+    },
+    {
+      "id": "17.2.3",
+      "title": "Delay",
+      "action": "delay_ms",
+      "delay_ms": 1000
+    },
+    {
+      "id": "17.2.4",
+      "title": "Increment Progress Bar",
+      "action": "javascript",
+      "Javascript Expression": [
+        "$counter + .1018"
+      ],
+      "store_as": "$counter"
+    },
+    {
+      "id": "17.2.5",
+      "title": "Reduce Seconds",
+      "action": "javascript",
+      "Javascript Expression": [
+        "$seconds - 1"
+      ],
+      "store_as": "$seconds"
+    },
+    {
+      "id": "17.2.6",
+      "title": "Pad String",
+      "action": "javascript",
+      "Javascript Expression": [
+        "padStr($seconds)"
+      ],
+      "store_as": "$seconds"
+    },
+    {
+      "id": "17.2.7",
+      "title": "",
+      "action": "goto",
+      "target": "19"
+    },
+    {
+      "id": "18",
+      "title": "Do regneration now?",
+      "action": "branch",
+      "condition": "$choice",
+      "if_true_goto": "18.1.1",
+      "if_false_goto": "18.2.1"
+    },
+    {
+      "id": "18.1.1",
+      "title": "Call Regen",
+      "action": "display",
+      "message": "This is an external procedure. Please reference document: Call Regen",
+      "wait_for_user": false
+    },
+    {
+      "id": "18.1.2",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "18.2.1",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "19",
+      "title": "Idle Speed = 10s?",
+      "action": "branch",
+      "condition": "$idlespeexcounter == 5",
+      "if_true_goto": "19.1.1",
+      "if_false_goto": "19.2.1"
+    },
+    {
+      "id": "19.1.1",
+      "title": "Increase RPM",
+      "action": "write",
+      "ecu": "PCM",
+      "xmit": "2E033204B0",
+      "full_command_can": {
+        "name": "2E033204B0_increaseRpm",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "05 2E 03 32 04 B0 00 00",
+        "can_request": "2E033204",
+        "direction": ""
+      },
+      "on_no_response": {
+        "exit": true,
+        "failure_message": ""
+      }
+    },
+    {
+      "id": "19.1.2",
+      "title": "Init Idle Speed Counter",
+      "action": "javascript",
+      "Javascript Expression": [
+        "0"
+      ],
+      "store_as": "$idlespeexcounter"
+    },
+    {
+      "id": "19.1.3",
+      "title": "Cleaning in Progress",
+      "action": "display_progress_bar",
+      "message": "Cleaning in Progress, Please Wait...<b>Time Remaining: $minutes:$seconds",
+      "progress_bar_percentage": "$counter",
+      "progress_percent": ""
+    },
+    {
+      "id": "19.1.4",
+      "title": "",
+      "action": "goto",
+      "target": "20"
+    },
+    {
+      "id": "19.2.1",
+      "title": "Incease Idle Loop Counter",
+      "action": "javascript",
+      "Javascript Expression": [
+        "$idlespeexcounter + 1"
+      ],
+      "store_as": "$idlespeexcounter"
+    },
+    {
+      "id": "19.2.2",
+      "title": "",
+      "action": "goto",
+      "target": "17.2.2"
+    },
+    {
+      "id": "20",
+      "title": "Idle Speed = 10s?",
+      "action": "branch",
+      "condition": "$idlespeexcounter == 5",
+      "if_true_goto": "20.1.1",
+      "if_false_goto": "20.2.1"
+    },
+    {
+      "id": "20.1.1",
+      "title": "Start Cleaning",
+      "action": "write",
+      "ecu": "PCM",
+      "xmit": "3101030200001194465000AA000A0000",
+      "full_command_can": {
+        "name": "3101030200001194465000AA000A0000_startCleaning",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "FF/CF REQUIRED",
+        "frame_bytes": "10 11 31 01 03 02 00 00",
+        "can_request": "31010302",
+        "direction": ""
+      },
+      "on_no_response": {
+        "exit": true,
+        "failure_message": ""
+      }
+    },
+    {
+      "id": "20.1.2",
+      "title": "Init Individual Run Counter",
+      "action": "javascript",
+      "Javascript Expression": [
+        "0"
+      ],
+      "store_as": "$IndvidualRunCouter"
+    },
+    {
+      "id": "20.1.3",
+      "title": "Increase Loop Counter",
+      "action": "javascript",
+      "Javascript Expression": [
+        "$loopcounter + 1"
+      ],
+      "store_as": "$loopcounter"
+    },
+    {
+      "id": "20.1.4",
+      "title": "",
+      "action": "goto",
+      "target": "13"
+    },
+    {
+      "id": "20.2.1",
+      "title": "Delay",
+      "action": "delay_ms",
+      "delay_ms": 1000
+    },
+    {
+      "id": "20.2.2",
+      "title": "Increment Progress Bar",
+      "action": "javascript",
+      "Javascript Expression": [
+        "$counter + .1018"
+      ],
+      "store_as": "$counter"
+    },
+    {
+      "id": "20.2.3",
+      "title": "Reduce Seconds",
+      "action": "javascript",
+      "Javascript Expression": [
+        "$seconds - 1"
+      ],
+      "store_as": "$seconds"
+    },
+    {
+      "id": "20.2.4",
+      "title": "Pad String",
+      "action": "javascript",
+      "Javascript Expression": [
+        "padStr($seconds)"
+      ],
+      "store_as": "$seconds"
+    },
+    {
+      "id": "20.2.5",
+      "title": "Incease Idle Loop Counter",
+      "action": "javascript",
+      "Javascript Expression": [
+        "$idlespeexcounter + 1"
+      ],
+      "store_as": "$idlespeexcounter"
+    },
+    {
+      "id": "20.2.6",
+      "title": "",
+      "action": "goto",
+      "target": "19.1.3"
+    }
+  ],
+  "commands": {
+    "logical_definitions": [
+      {
+        "ecu": "PCM",
+        "xmit": "221000",
+        "identifier_type": "did",
+        "identifier": "$1000",
+        "label": "Engine Speed",
+        "rx_tx": "RX",
+        "byte_index": 3,
+        "bit_index": 0,
+        "size_bytes": 2,
+        "size_bits": 0,
+        "data_type": "Unsigned",
+        "conversion": {
+          "kind": "linear",
+          "id": 5956,
+          "name": "Engine Speed (2Byte - 1/4 Rpm)",
+          "units": "Rpm",
+          "factor_m": 0.25,
+          "offset_b": 0.0,
+          "mask": "$FFFF",
+          "min_hex": "$0000",
+          "max_hex": "$FFFF",
+          "raw_min": "$0000",
+          "raw_max": "$FFFF",
+          "scaled_min": 0.0,
+          "scaled_max": 16383.8,
+          "table": [],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$1000 - Engine Speed",
+          "rows_hint": "Byte 3 [0]"
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "220168",
+        "identifier_type": "did",
+        "identifier": "$0168",
+        "label": "Sensed Engine Coolant Temperature",
+        "rx_tx": "RX",
+        "byte_index": 29,
+        "bit_index": 0,
+        "size_bytes": 2,
+        "size_bits": 0,
+        "data_type": "Signed",
+        "conversion": {
+          "kind": "linear",
+          "id": 9907,
+          "name": "-32768 to 32767 DegC(0.1, -273.14, 2)",
+          "units": "DegC",
+          "factor_m": 0.1,
+          "offset_b": -273.14,
+          "mask": "$FFFF",
+          "min_hex": "$8000",
+          "max_hex": "$7FFF",
+          "raw_min": "$8000",
+          "raw_max": "$7FFF",
+          "scaled_min": -3549.94,
+          "scaled_max": 3003.56,
+          "table": [],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$0168 - Converted Analog inputs",
+          "rows_hint": "Byte 29 [0]"
+        }
+      }
+    ],
+    "xmit_definitions": [
+      {
+        "ecu": "PCM",
+        "xmit": "2E0332",
+        "service": "$2E",
+        "subfunction": null,
+        "identifier_type": "did",
+        "identifier": "$0332",
+        "purpose": "Write DID",
+        "positive_response_prefix": "6E0332",
+        "io_control": {
+          "control_type": null,
+          "parameters": ""
+        },
+        "source_trace": {
+          "sheet": "Read Write Data",
+          "identifier_block": "$0332 - ADJ Idle Speed",
+          "rows_hint": "Write parameter field: Byte 3 [0]"
+        },
+        "value_to_write_variable": "",
+        "payload_hex": "0000",
+        "xmit_full": "2E03320000",
+        "label": "Idle Speed",
+        "rx_tx": "TX",
+        "byte_index": 3,
+        "bit_index": 0,
+        "size_bytes": 2,
+        "size_bits": 0,
+        "data_type": "Unsigned",
+        "conversion": {
+          "kind": "linear",
+          "id": 5593,
+          "name": "0 to 8160 RPM(0.5,0,0)",
+          "units": "RPM",
+          "factor_m": 0.5,
+          "offset_b": 0.0,
+          "mask": "$FFFF",
+          "min_hex": "$0000",
+          "max_hex": "$3FC0",
+          "raw_min": "$0000",
+          "raw_max": "$3FC0",
+          "scaled_min": 0.0,
+          "scaled_max": 8160.0,
+          "table": [],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "decoded": [
+          {
+            "label": "Idle Speed",
+            "raw_hex": "$0000",
+            "scaled": 0.0,
+            "units": "RPM"
+          }
+        ]
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "1003",
+        "service": "$10",
+        "subfunction": "$03",
+        "identifier_type": "session",
+        "identifier": "$03",
+        "purpose": "Diagnostic Session Control - Extended Diagnostic Session",
+        "positive_response_prefix": "5003",
+        "io_control": {
+          "control_type": null,
+          "parameters": ""
+        },
+        "source_trace": {
+          "sheet": "Diagnostic Services",
+          "identifier_block": "$1003 - Extended Diagnostic Session",
+          "rows_hint": ""
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "2E0332",
+        "service": "$2E",
+        "subfunction": null,
+        "identifier_type": "did",
+        "identifier": "$0332",
+        "purpose": "Write DID",
+        "positive_response_prefix": "6E0332",
+        "io_control": {
+          "control_type": null,
+          "parameters": ""
+        },
+        "source_trace": {
+          "sheet": "Read Write Data",
+          "identifier_block": "$0332 - ADJ Idle Speed",
+          "rows_hint": "Write parameter field: Byte 3 [0]"
+        },
+        "value_to_write_variable": "",
+        "payload_hex": "04B0",
+        "xmit_full": "2E033204B0",
+        "label": "Idle Speed",
+        "rx_tx": "TX",
+        "byte_index": 3,
+        "bit_index": 0,
+        "size_bytes": 2,
+        "size_bits": 0,
+        "data_type": "Unsigned",
+        "conversion": {
+          "kind": "linear",
+          "id": 5593,
+          "name": "0 to 8160 RPM(0.5,0,0)",
+          "units": "RPM",
+          "factor_m": 0.5,
+          "offset_b": 0.0,
+          "mask": "$FFFF",
+          "min_hex": "$0000",
+          "max_hex": "$3FC0",
+          "raw_min": "$0000",
+          "raw_max": "$3FC0",
+          "scaled_min": 0.0,
+          "scaled_max": 8160.0,
+          "table": [],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "decoded": [
+          {
+            "label": "Idle Speed",
+            "raw_hex": "$04B0",
+            "scaled": 600.0,
+            "units": "RPM"
+          }
+        ]
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "31010302",
+        "service": "$31",
+        "subfunction": "$01",
+        "identifier_type": "routine_id",
+        "identifier": "$0302",
+        "purpose": "Start Routine",
+        "positive_response_prefix": "71010302",
+        "io_control": {
+          "control_type": null,
+          "parameters": ""
+        },
+        "source_trace": {
+          "sheet": "Routines",
+          "identifier_block": "$0302 - Engine test diagnostic function setpoint pressure test",
+          "rows_hint": "Parameter bytes per Excel"
+        },
+        "value_to_write_variable": "",
+        "payload_hex": "00001194465000AA000A0000",
+        "xmit_full": "3101030200001194465000AA000A0000",
+        "decoded": [
+          {
+            "byte_range": "4 [0]",
+            "label": "Switch to select parametes from tester",
+            "raw_hex": "$00",
+            "scaled": 0.0,
+            "units": "",
+            "conversion": {
+              "kind": "linear",
+              "id": 1568,
+              "name": "OneToOne_UByte (1Byte)",
+              "units": "",
+              "factor_m": 1.0,
+              "offset_b": 0.0
+            },
+            "source_trace": {
+              "sheet": "Routines",
+              "identifier_block": "$0302 - Engine test diagnostic function setpoint pressure test"
+            }
+          },
+          {
+            "byte_range": "5 [0]",
+            "label": "parameter for setting running modes Rail_stParSetPointTst",
+            "raw_hex": "$00",
+            "scaled": "operating mode - No",
+            "units": "",
+            "conversion": {
+              "kind": "table",
+              "id": 11432,
+              "name": "Operating mode"
+            },
+            "source_trace": {
+              "sheet": "Routines",
+              "identifier_block": "$0302 - Engine test diagnostic function setpoint pressure test"
+            }
+          },
+          {
+            "byte_range": "6 [0]",
+            "label": "actual limited start value of rail pressure Rail_pStrtSetPointTst",
+            "raw_hex": "$1194",
+            "scaled": 450000.0,
+            "units": "hPa",
+            "conversion": {
+              "kind": "linear",
+              "id": 7799,
+              "name": "0 to 2000000 hpa (100,0,0)",
+              "units": "hPa",
+              "factor_m": 100.0,
+              "offset_b": 0.0
+            },
+            "source_trace": {
+              "sheet": "Routines",
+              "identifier_block": "$0302 - Engine test diagnostic function setpoint pressure test"
+            }
+          },
+          {
+            "byte_range": "8 [0]",
+            "label": "actual limited end value for rail pressure Rail_pEndSetPointTst",
+            "raw_hex": "$4650",
+            "scaled": 1803200.0,
+            "units": "hPa",
+            "conversion": {
+              "kind": "linear",
+              "id": 7799,
+              "name": "0 to 2000000 hpa (100,0,0)",
+              "units": "hPa",
+              "factor_m": 100.0,
+              "offset_b": 0.0
+            },
+            "source_trace": {
+              "sheet": "Routines",
+              "identifier_block": "$0302 - Engine test diagnostic function setpoint pressure test"
+            }
+          },
+          {
+            "byte_range": "10 [0]",
+            "label": "offset value for increasing of rail pressure Rail_pOffSetPointTst",
+            "raw_hex": "$00AA",
+            "scaled": 17000.0,
+            "units": "hPa",
+            "conversion": {
+              "kind": "linear",
+              "id": 7799,
+              "name": "0 to 2000000 hpa (100,0,0)",
+              "units": "hPa",
+              "factor_m": 100.0,
+              "offset_b": 0.0
+            },
+            "source_trace": {
+              "sheet": "Routines",
+              "identifier_block": "$0302 - Engine test diagnostic function setpoint pressure test"
+            }
+          },
+          {
+            "byte_range": "12 [0]",
+            "label": "time for one step to increase rail pressure Rail_tiStpSetPointTst",
+            "raw_hex": "$000A",
+            "scaled": 100.0,
+            "units": "ms",
+            "conversion": {
+              "kind": "linear",
+              "id": 7796,
+              "name": "0 to 65355 ms (10,0,0)",
+              "units": "ms",
+              "factor_m": 10.0,
+              "offset_b": 0.0
+            },
+            "source_trace": {
+              "sheet": "Routines",
+              "identifier_block": "$0302 - Engine test diagnostic function setpoint pressure test"
+            }
+          },
+          {
+            "byte_range": "14 [0]",
+            "label": "delay time between two ramps Rail_tiDelSetPointTst",
+            "raw_hex": "$0000",
+            "scaled": 0.0,
+            "units": "ms",
+            "conversion": {
+              "kind": "linear",
+              "id": 7796,
+              "name": "0 to 65355 ms (10,0,0)",
+              "units": "ms",
+              "factor_m": 10.0,
+              "offset_b": 0.0
+            },
+            "source_trace": {
+              "sheet": "Routines",
+              "identifier_block": "$0302 - Engine test diagnostic function setpoint pressure test"
+            }
+          }
+        ]
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "31020302",
+        "service": "$31",
+        "subfunction": "$02",
+        "identifier_type": "routine_id",
+        "identifier": "$0302",
+        "purpose": "Stop Routine",
+        "positive_response_prefix": "71020302",
+        "io_control": {
+          "control_type": null,
+          "parameters": ""
+        },
+        "source_trace": {
+          "sheet": "Routines",
+          "identifier_block": "$0302 - Engine test diagnostic function setpoint pressure test",
+          "rows_hint": "Parameter bytes per Excel"
+        }
+      }
+    ]
+  }
+}

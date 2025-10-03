@@ -1,0 +1,84 @@
+{
+  "metadata": {
+    "main_title": "Test Refactor",
+    "source_doc": "test.docx"
+  },
+  "flow": [
+    {
+      "id": "1",
+      "title": "Read Cabin Heater Status",
+      "action": "read",
+      "ecu": "HCP",
+      "store_as": "CabinHeaterStatus, noResp, negRespCode, negResp",
+      "xmit": "22B526",
+      "byte": null,
+      "bit": null,
+      "full_command_can": {
+        "name": "22B526_readCabinHeaterStatus",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8"
+      },
+      "items": [
+        {
+          "name": "22B526_cabinHeaterStatus",
+          "byte": 3,
+          "bit": 0,
+          "store_as": "CabinHeaterStatus"
+        },
+        {
+          "name": "22B526_heaterStatus",
+          "byte": 4,
+          "bit": 0,
+          "store_as": "CabinHeaterStatus"
+        },
+        {
+          "name": "22B526_statusBits",
+          "byte": 5,
+          "bit": 0,
+          "store_as": "CabinHeaterStatus"
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "title": "Check Permanent Lock",
+      "action": "branch",
+      "condition": "$CabinHeaterStatus.substring(8,10) == '03'",
+      "if_true_goto": "3",
+      "if_false_goto": "4"
+    },
+    {
+      "id": "3",
+      "title": "Heater Locked",
+      "action": "display",
+      "message": "Cabin Heater is permanently locked",
+      "wait_for_user": true
+    },
+    {
+      "id": "4",
+      "title": "Continue",
+      "action": "display",
+      "message": "Continuing with reset",
+      "wait_for_user": true
+    }
+  ],
+  "variables": [
+    {
+      "name_var": "CabinHeaterStatus",
+      "type": "String"
+    },
+    {
+      "name_var": "noResp",
+      "type": "Boolean"
+    },
+    {
+      "name_var": "negRespCode",
+      "type": "String"
+    },
+    {
+      "name_var": "negResp",
+      "type": "Boolean"
+    }
+  ],
+  "Javascript": []
+}

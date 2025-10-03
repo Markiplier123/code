@@ -1,0 +1,331 @@
+{
+  "metadata": {
+    "main_title": "Learn ETC",
+    "source_doc": "16eti_UDS_PCM_FGA_06_4C_Learn_ETC_1.docx",
+    "date": "",
+    "confidential": false,
+    "applies": {
+      "document_type": "",
+      "protocols_standards": [],
+      "systems": [],
+      "topics": []
+    }
+  },
+  "flow": [
+    {
+      "id": "1",
+      "title": "Intro",
+      "action": "display",
+      "message": "This procedure will learn the Min and Max voltages of the Electronic Throttle, it should be ran after the throttle body has been replaced.",
+      "wait_for_user": true
+    },
+    {
+      "id": "2",
+      "title": "Read Engine Coolant Temp",
+      "action": "read",
+      "ecu": "PCM",
+      "logical_id": "31971",
+      "store_as": "$engineCoolant",
+      "xmit": "221003",
+      "byte": 3,
+      "bit": 0,
+      "full_command_can": {
+        "name": "221003_3_0_readEngineCoolantTemp",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "03 22 10 03 00 00 00 00",
+        "can_request": "2210 03",
+        "direction": "RX"
+      },
+      "items": [
+        {
+          "name": "221003_3_1_0_0_engineCoolantTemperature",
+          "byte": 3,
+          "bit": 0,
+          "store_as": "$engineCoolant",
+          "logical_id": "31971"
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Read Engine Coolant Temp INVALID"
+      }
+    },
+    {
+      "id": "3",
+      "title": "Engine Coolant Greater Than 6 degrees C?",
+      "action": "branch",
+      "condition": "$engineCoolant > 0x2E",
+      "if_true_goto": "3.1.1",
+      "if_false_goto": "3.2.1"
+    },
+    {
+      "id": "3.1.1",
+      "title": "Start Learn",
+      "action": "write",
+      "ecu": "PCM",
+      "logical_id": "",
+      "store_as": "",
+      "xmit": "2F500903",
+      "data": "FF",
+      "byte": null,
+      "bit": null,
+      "full_command_can": {
+        "name": "2F500903_startLearn",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "05 2F 50 09 03 FF 00 00",
+        "can_request": "2F500903",
+        "direction": ""
+      },
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to start the ETC Learn process. Please restart and try again."
+      }
+    },
+    {
+      "id": "3.1.2",
+      "title": "ETC In Progress",
+      "action": "display",
+      "message": "Please wait, ETC Learn is in progress.",
+      "wait_for_user": false
+    },
+    {
+      "id": "3.1.3",
+      "title": "10 Second Delay",
+      "action": "delay_ms",
+      "delay_ms": 10000
+    },
+    {
+      "id": "3.1.4",
+      "title": "ETC Learned?",
+      "action": "read",
+      "ecu": "PCM",
+      "logical_id": "36013",
+      "store_as": "$LearnStatus",
+      "xmit": "22383A",
+      "byte": 4,
+      "bit": 3,
+      "full_command_can": {
+        "name": "22383A_4_3_etcLearned",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "03 22 38 3A 00 00 00 00",
+        "can_request": "22383A",
+        "direction": "RX"
+      },
+      "items": [
+        {
+          "name": "22383A_4_0_3_1_etcLearnStatus",
+          "byte": 4,
+          "bit": 3,
+          "store_as": "$LearnStatus",
+          "logical_id": "36013"
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to determine the status of the ETC Learn, please reastart procedure."
+      }
+    },
+    {
+      "id": "3.1.5",
+      "title": "",
+      "action": "goto",
+      "target": "4"
+    },
+    {
+      "id": "3.2.1",
+      "title": "Coolant Must Be More Than 42F",
+      "action": "display",
+      "message": "Engine Coolant Temperature must be above 42 degrees F (6 degrees C).",
+      "wait_for_user": false
+    },
+    {
+      "id": "3.2.2",
+      "title": "1 Second Delay",
+      "action": "delay_ms",
+      "delay_ms": 1000
+    },
+    {
+      "id": "3.2.3",
+      "title": "",
+      "action": "goto",
+      "target": "2"
+    },
+    {
+      "id": "4",
+      "title": "ETC Learned?",
+      "action": "branch",
+      "condition": "$LearnStatus == 0x01",
+      "if_true_goto": "4.1.1",
+      "if_false_goto": "4.2.1"
+    },
+    {
+      "id": "4.1.1",
+      "title": "Complete",
+      "action": "display",
+      "message": "ETC Learn has completed successfully.",
+      "wait_for_user": true
+    },
+    {
+      "id": "4.1.2",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "4.2.1",
+      "title": "Not Complete",
+      "action": "display",
+      "message": "ETC Learn was NOT successful, please cycle ignition and try again.",
+      "wait_for_user": true
+    },
+    {
+      "id": "4.2.2",
+      "title": "End Procedure",
+      "action": "end"
+    }
+  ],
+  "commands": {
+    "logical_definitions": [
+      {
+        "ecu": "PCM",
+        "xmit": "221003",
+        "identifier_type": "did",
+        "identifier": "$1003",
+        "label": "Engine Coolant Temperature",
+        "rx_tx": "RX",
+        "byte_index": 3,
+        "bit_index": 0,
+        "size_bytes": 1,
+        "size_bits": 0,
+        "data_type": "Signed",
+        "conversion": {
+          "kind": "linear",
+          "id": 8978,
+          "name": "Temperature (1Byte)",
+          "units": "degC",
+          "factor_m": 1,
+          "offset_b": -40,
+          "mask": "$FF",
+          "min_hex": "$00",
+          "max_hex": "$FF",
+          "raw_min": "$00",
+          "raw_max": "$FF",
+          "scaled_min": -40,
+          "scaled_max": 215,
+          "table": null,
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$1003 - (ECT) Sensor",
+          "rows_hint": "3 [0], Engine Coolant Temperature"
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "22383A",
+        "identifier_type": "did",
+        "identifier": "$383A",
+        "label": "ETC Learn Status",
+        "rx_tx": "RX",
+        "byte_index": 4,
+        "bit_index": 3,
+        "size_bytes": 0,
+        "size_bits": 1,
+        "data_type": "Table",
+        "conversion": {
+          "kind": "table",
+          "id": 11983,
+          "name": "True/False",
+          "mask": "$1",
+          "min_hex": "$0",
+          "max_hex": "$1",
+          "raw_min": "",
+          "raw_max": "",
+          "table": [
+            {
+              "raw": "$0",
+              "text": "False"
+            },
+            {
+              "raw": "$1",
+              "text": "True"
+            }
+          ],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$383A - ETC Learn Status",
+          "rows_hint": "4 [3], ETC Learn Status"
+        }
+      }
+    ],
+    "xmit_definitions": [
+      {
+        "ecu": "PCM",
+        "xmit": "2F500903",
+        "service": "$2F",
+        "subfunction": null,
+        "identifier_type": "io_control",
+        "identifier": "$5009",
+        "purpose": "IO Control - Short Term Adjustment",
+        "positive_response_prefix": "6F500903",
+        "io_control": {
+          "control_type": "$03",
+          "parameters": "$FF"
+        },
+        "source_trace": {
+          "sheet": "IO Control",
+          "identifier_block": "$5009 - ETC min max learn command",
+          "rows_hint": "$03 - IO Control - Short Term Adjustment"
+        },
+        "label": "Self learning throttle body activation",
+        "rx_tx": "TX",
+        "byte_index": 4,
+        "bit_index": 0,
+        "size_bytes": 1,
+        "size_bits": 0,
+        "data_type": "Table",
+        "conversion": {
+          "kind": "table",
+          "id": 21097,
+          "name": "OFF/ON (1Byte)",
+          "mask": "$FF",
+          "min_hex": "$00",
+          "max_hex": "$FF",
+          "raw_min": "",
+          "raw_max": "",
+          "table": [
+            {
+              "raw": "$00",
+              "text": "OFF"
+            },
+            {
+              "raw": "$FF",
+              "text": "ON"
+            }
+          ],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "value_to_write_variable": "",
+        "payload_hex": "FF",
+        "xmit_full": "2F500903FF"
+      }
+    ]
+  }
+}

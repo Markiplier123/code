@@ -1,0 +1,2438 @@
+{
+  "metadata": {
+    "main_title": "Write Suspension Height Values",
+    "source_doc": "21eti_UDS_DS_DT_DX_WK_ASCM_42_Write_Suspension_Height_Values2.docx",
+    "date": "",
+    "confidential": false,
+    "applies": {
+      "document_type": "",
+      "protocols_standards": [],
+      "systems": [],
+      "topics": []
+    }
+  },
+  "flow": [
+    {
+      "id": "1",
+      "title": "",
+      "action": "resolve_text_string",
+      "message": "\"<b>Example:<br/>BAD Value: 180.75 OR -180 OR 180mm<br/>GOOD Value: 180</b>\"",
+      "store_as": "$exMeasTxt"
+    },
+    {
+      "id": "2",
+      "title": "Vehicle Type",
+      "action": "read",
+      "ecu": "",
+      "logical_id": "",
+      "store_as": "$bodyStyle",
+      "xmit": "",
+      "byte": null,
+      "bit": null,
+      "full_command_can": {
+        "name": "",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "",
+        "frame_bytes": "",
+        "can_request": "",
+        "direction": ""
+      },
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Vehicle Type INVALID"
+      }
+    },
+    {
+      "id": "3",
+      "title": "Move to normal height",
+      "action": "resolve_text_string",
+      "message": "\"Once the suspension height values have been entered, the vehicle will move to a Calibrated Normal Ride Height.<br/>Press Continue to begin proceedure.\"",
+      "store_as": "$moveToNormHeight"
+    },
+    {
+      "id": "4",
+      "title": "Intro",
+      "action": "display",
+      "message": "\"To run this routine properly, <b>the scan tool must be converted to metric units and measurements taken in millimeters.</b>\"<br>\"(Info) <b>To convert the tool to metric units: <br/> Ã¢â‚¬Â¢ Select \"Preferences\" under \"ME\" dropdown menu. <br/> Ã¢â‚¬Â¢ Select \"Metric\" for Units of Measure <br/> Ã¢â‚¬Â¢ Select \"Apply\".<br/>Click on the image for more detail.</b>\"",
+      "wait_for_user": true
+    },
+    {
+      "id": "5",
+      "title": "Intro2",
+      "action": "display",
+      "message": "\"This routine will set the ride height to an Uncalibrated Normal Ride Height. <br/>Once in the Uncalibrated Normal Ride Height, you will be prompted to take the Curb Height measurements then enter the measured suspension height values.<br/>$moveToNormHeight\"<br>\"(Alert) <b>Please Note: By Selecting Continue, This Routine Will Clear The Current Ride Height Values</b>\"",
+      "wait_for_user": true
+    },
+    {
+      "id": "6",
+      "title": "init Counts",
+      "action": "javascript",
+      "Javascript Expression": [
+        "0"
+      ],
+      "store_as": "$loopCount, $CountB, $CountC"
+    },
+    {
+      "id": "7",
+      "title": "Clearing Values",
+      "action": "display",
+      "message": "\"\"<br>\"(Alert) Clearing Current Values. Please Wait\"",
+      "wait_for_user": false
+    },
+    {
+      "id": "8",
+      "title": "Start Init",
+      "action": "read",
+      "ecu": "ASCM",
+      "logical_id": "",
+      "store_as": "",
+      "xmit": "31010312",
+      "byte": null,
+      "bit": null,
+      "full_command_can": {
+        "name": "31010312_startInit",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "04 31 01 03 12 00 00 00",
+        "can_request": "310103",
+        "direction": ""
+      },
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to start ASCM initialization. Restart and try again."
+      }
+    },
+    {
+      "id": "9",
+      "title": "",
+      "action": "delay_ms",
+      "delay_ms": 1500
+    },
+    {
+      "id": "10",
+      "title": "Start Leveling",
+      "action": "write",
+      "ecu": "ASCM",
+      "logical_id": "33870",
+      "store_as": "",
+      "xmit": "31010305",
+      "data": "04",
+      "byte": 4,
+      "bit": 0,
+      "full_command_can": {
+        "name": "31010305_startLeveling",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "05 31 01 03 05 04 00 00",
+        "can_request": "310103",
+        "direction": ""
+      },
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to start air suspension ride height leveling. Restart and try again."
+      }
+    },
+    {
+      "id": "11",
+      "title": ".5 sec",
+      "action": "delay_ms",
+      "delay_ms": 500
+    },
+    {
+      "id": "12_A",
+      "action": "read",
+      "ecu": "ASCM",
+      "logical_id": "44112,44113,44114,44115",
+      "store_as": "$heightAndAdjVal",
+      "xmit": "22A00A",
+      "byte": null,
+      "bit": null,
+      "full_command_can": {
+        "name": "22A00A_heightAndAdjVal",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "03 22 A0 0A 00 00 00 00",
+        "can_request": "22A00A",
+        "direction": "RX"
+      },
+      "items": [
+        {
+          "name": "22A00A_7_0_0_1_leftFrontLevelAdjustingStatus",
+          "byte": 7,
+          "bit": 0,
+          "store_as": "",
+          "logical_id": "44112",
+          "ComServiceData": ""
+        },
+        {
+          "name": "22A00A_7_0_1_1_rightFrontLevelAdjustingStatus",
+          "byte": 7,
+          "bit": 1,
+          "store_as": "",
+          "logical_id": "44113",
+          "ComServiceData": ""
+        },
+        {
+          "name": "22A00A_7_0_2_1_leftRearLevelAdjustingStatus",
+          "byte": 7,
+          "bit": 2,
+          "store_as": "",
+          "logical_id": "44114",
+          "ComServiceData": ""
+        },
+        {
+          "name": "22A00A_7_0_3_1_rightRearLevelAdjustingStatus",
+          "byte": 7,
+          "bit": 3,
+          "store_as": "",
+          "logical_id": "44115",
+          "ComServiceData": ""
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Write Suspension Height Values INVALID"
+      }
+    },
+    {
+      "id": "12_B",
+      "action": "read",
+      "ecu": "ASCM",
+      "logical_id": "44108,44109,44110,44111",
+      "store_as": "$heightAndAdjVal",
+      "xmit": "22A002",
+      "byte": null,
+      "bit": null,
+      "full_command_can": {
+        "name": "22A002_heightAndAdjVal",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "03 22 A0 02 00 00 00 00",
+        "can_request": "22A002",
+        "direction": "RX"
+      },
+      "items": [
+        {
+          "name": "22A002_3_2_0_leftFrontRideHeightSensor",
+          "byte": 3,
+          "bit": 0,
+          "store_as": "",
+          "logical_id": "44108",
+          "ComServiceData": ""
+        },
+        {
+          "name": "22A002_6_2_0_rightFrontRideHeightSensor",
+          "byte": 6,
+          "bit": 0,
+          "store_as": "",
+          "logical_id": "44109",
+          "ComServiceData": ""
+        },
+        {
+          "name": "22A002_9_2_0_leftRearRideHeightSensor",
+          "byte": 9,
+          "bit": 0,
+          "store_as": "",
+          "logical_id": "44110",
+          "ComServiceData": ""
+        },
+        {
+          "name": "22A002_12_2_0_rightRearRideHeightSensor",
+          "byte": 12,
+          "bit": 0,
+          "store_as": "",
+          "logical_id": "44111",
+          "ComServiceData": ""
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Write Suspension Height Values INVALID"
+      }
+    },
+    {
+      "id": "13",
+      "title": "Please Wait",
+      "action": "livedata",
+      "message": "\"Adjusting Vehicle Ride Height.<br/>Please Wait...\"",
+      "livedata_show": [
+        {
+          "from": "12_A",
+          "items": [
+            {
+              "name": "22A00A_7_0_0_1_leftFrontLevelAdjustingStatus",
+              "byte": 7,
+              "bit": 0,
+              "store_as": "",
+              "logical_id": "44112",
+              "ComServiceData": ""
+            },
+            {
+              "name": "22A00A_7_0_1_1_rightFrontLevelAdjustingStatus",
+              "byte": 7,
+              "bit": 1,
+              "store_as": "",
+              "logical_id": "44113",
+              "ComServiceData": ""
+            },
+            {
+              "name": "22A00A_7_0_2_1_leftRearLevelAdjustingStatus",
+              "byte": 7,
+              "bit": 2,
+              "store_as": "",
+              "logical_id": "44114",
+              "ComServiceData": ""
+            },
+            {
+              "name": "22A00A_7_0_3_1_rightRearLevelAdjustingStatus",
+              "byte": 7,
+              "bit": 3,
+              "store_as": "",
+              "logical_id": "44115",
+              "ComServiceData": ""
+            }
+          ]
+        },
+        {
+          "from": "12_B",
+          "items": [
+            {
+              "name": "22A002_3_2_0_leftFrontRideHeightSensor",
+              "byte": 3,
+              "bit": 0,
+              "store_as": "",
+              "logical_id": "44108",
+              "ComServiceData": ""
+            },
+            {
+              "name": "22A002_6_2_0_rightFrontRideHeightSensor",
+              "byte": 6,
+              "bit": 0,
+              "store_as": "",
+              "logical_id": "44109",
+              "ComServiceData": ""
+            },
+            {
+              "name": "22A002_9_2_0_leftRearRideHeightSensor",
+              "byte": 9,
+              "bit": 0,
+              "store_as": "",
+              "logical_id": "44110",
+              "ComServiceData": ""
+            },
+            {
+              "name": "22A002_12_2_0_rightRearRideHeightSensor",
+              "byte": 12,
+              "bit": 0,
+              "store_as": "",
+              "logical_id": "44111",
+              "ComServiceData": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "14_A",
+      "title": "Ride Height Level status - $HeightLevelStatus",
+      "action": "read",
+      "ecu": "ASCM",
+      "logical_id": "33869",
+      "store_as": "$HeightLevelStatus",
+      "xmit": "31030305",
+      "byte": 4,
+      "bit": 0,
+      "full_command_can": {
+        "name": "31030305_rideHeightLevelStatus",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "04 31 03 03 05 00 00 00",
+        "can_request": "310303",
+        "direction": "RX"
+      },
+      "items": [
+        {
+          "name": "31030305_4_1_0_serviceStatus_1",
+          "byte": 4,
+          "bit": 0,
+          "store_as": "$HeightLevelStatus",
+          "logical_id": "33869",
+          "ComServiceData": ""
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to set ride height level. Restart and try again."
+      }
+    },
+    {
+      "id": "14_B",
+      "title": "Ride Height Level status - $StrHeightLevelStatus",
+      "action": "read",
+      "ecu": "ASCM",
+      "logical_id": "33869",
+      "store_as": "$StrHeightLevelStatus",
+      "xmit": "31030305",
+      "byte": 4,
+      "bit": 0,
+      "full_command_can": {
+        "name": "31030305_rideHeightLevelStatus",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "04 31 03 03 05 00 00 00",
+        "can_request": "310303",
+        "direction": "RX"
+      },
+      "items": [
+        {
+          "name": "31030305_4_1_0_serviceStatus_2",
+          "byte": 4,
+          "bit": 0,
+          "store_as": "$StrHeightLevelStatus",
+          "logical_id": "33869",
+          "ComServiceData": ""
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to set ride height level. Restart and try again."
+      }
+    },
+    {
+      "id": "14_C",
+      "title": "Ride Height Level status - $HeightLevel",
+      "action": "read",
+      "ecu": "ASCM",
+      "logical_id": "33869",
+      "store_as": "$HeightLevel",
+      "xmit": "31030305",
+      "byte": 4,
+      "bit": 0,
+      "full_command_can": {
+        "name": "31030305_rideHeightLevelStatus",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "04 31 03 03 05 00 00 00",
+        "can_request": "310303",
+        "direction": "RX"
+      },
+      "items": [
+        {
+          "name": "31030305_4_1_0_serviceStatus_3",
+          "byte": 4,
+          "bit": 0,
+          "store_as": "$HeightLevel",
+          "logical_id": "33869",
+          "ComServiceData": ""
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to set ride height level. Restart and try again."
+      }
+    },
+    {
+      "id": "15",
+      "title": ".5 sec",
+      "action": "delay_ms",
+      "delay_ms": 250
+    },
+    {
+      "id": "16",
+      "title": "$HeightLevelStatus == 0x01",
+      "action": "branch",
+      "condition": "$HeightLevelStatus == 0x01",
+      "if_true_goto": "16.1.1",
+      "if_false_goto": "16.2.1"
+    },
+    {
+      "id": "16.1.1",
+      "title": "",
+      "action": "goto",
+      "target": "12_A"
+    },
+    {
+      "id": "16.2.1",
+      "title": "",
+      "action": "goto",
+      "target": "17"
+    },
+    {
+      "id": "17",
+      "title": "Time Out?",
+      "action": "branch",
+      "condition": "$HeightLevelStatus == 0xA9",
+      "if_true_goto": "17.1.1",
+      "if_false_goto": "17.2.1"
+    },
+    {
+      "id": "17.1.1",
+      "title": "Things to Check",
+      "action": "resolve_text_string",
+      "message": "\"Ã¢â‚¬Â¢ Leaks<br/>Ã¢â‚¬Â¢ Line Restrictions<br/>Ã¢â‚¬Â¢ Wiring, Connector or Power Distribution Issues<br/>Ã¢â‚¬Â¢ Proper Pump or Valve Block Operation\"",
+      "store_as": "$thingsToCheck"
+    },
+    {
+      "id": "17.1.2",
+      "title": "Service Timed Out",
+      "action": "display",
+      "message": "\"\"<br>\"(Warning) <b>The ASCM Timed Out<br/>Unable to Complete Leveling</b>\"",
+      "wait_for_user": true
+    },
+    {
+      "id": "17.1.3",
+      "title": "",
+      "action": "display",
+      "message": "\"\"<br>\"(Alert) <b>The vehicle did not achieve Normal Ride Height in a specific amount of time according to the ASCM. Please check the air suspension system for:<br/>$thingsToCheck\"",
+      "wait_for_user": true
+    },
+    {
+      "id": "17.1.4",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "17.2.1",
+      "title": "",
+      "action": "goto",
+      "target": "18"
+    },
+    {
+      "id": "18",
+      "title": "Table Results",
+      "action": "branch",
+      "condition": "($HeightLevelStatus == 0x03) || ($HeightLevelStatus == 0x86) || ($HeightLevelStatus == 0xA0) || ($HeightLevelStatus == 0xA2) || ($HeightLevelStatus == 0xA3) || ($HeightLevelStatus == 0xA4) || ($HeightLevelStatus == 0xA5) || ($HeightLevelStatus == 0xA6) || ($HeightLevelStatus == 0xA7) || ($HeightLevelStatus == 0xA8) || ($HeightLevelStatus == 0xAA)",
+      "if_true_goto": "18.1.1",
+      "if_false_goto": "18.2.1"
+    },
+    {
+      "id": "18.1.1",
+      "title": "Status Table",
+      "action": "livedata",
+      "message": "\"\"<br>\"(Warning) <b>The ASCM Encountered an Error.<br/> Please check for DTCs and diagnose the error before running the routine again.</b>\"",
+      "livedata_show": [
+        {
+          "from": "14_C",
+          "items": [
+            {
+              "name": "31030305_4_1_0_serviceStatus_3",
+              "byte": 4,
+              "bit": 0,
+              "store_as": "$HeightLevel",
+              "logical_id": "33869",
+              "ComServiceData": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "18.1.2",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "18.2.1",
+      "title": "",
+      "action": "goto",
+      "target": "19"
+    },
+    {
+      "id": "19",
+      "title": "$HeightLevelStatus == 0x02",
+      "action": "branch",
+      "condition": "$HeightLevelStatus == 0x02",
+      "if_true_goto": "19.1.1",
+      "if_false_goto": "19.2.1"
+    },
+    {
+      "id": "19.1.1",
+      "title": "",
+      "action": "goto",
+      "target": "20"
+    },
+    {
+      "id": "19.2.1",
+      "title": "Invalid Value",
+      "action": "display",
+      "message": "\"\"<br>\"(Warning) <b>Leveling Failed Due to ASCM Reporting Invalid Value: 0x$StrHeightLevelStatus<br/>Restart and try again.</b>\"",
+      "wait_for_user": true
+    },
+    {
+      "id": "19.2.2",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "20",
+      "title": "$CountB > 0",
+      "action": "branch",
+      "condition": "$CountB > 0",
+      "if_true_goto": "20.1.1",
+      "if_false_goto": "20.2.1"
+    },
+    {
+      "id": "20.1.1",
+      "title": "Does Veh Look Level?",
+      "action": "choice",
+      "message": "\"\"<br>\"(Alert) <b>Does the vehicle look level?<br/>Note: If No is selected, you will be directed back to the begining of the routine.\"",
+      "options": [
+        {
+          "label": "Yes - The vehicle appears to be level",
+          "value": "01",
+          "default": 0
+        },
+        {
+          "label": "No - The vehicle does not appear to be level",
+          "value": "02",
+          "default": 0
+        }
+      ],
+      "store_as": "$yesNo2",
+      "wait_for_user": true
+    },
+    {
+      "id": "20.1.2",
+      "title": "",
+      "action": "goto",
+      "target": "21"
+    },
+    {
+      "id": "20.2.1",
+      "title": "perform curb height measurements",
+      "action": "choice",
+      "message": "\"\"<br>\"(Tip) <b>You may now begin taking the curb height measurements.<br/>Please write these measurements down as you will be required to enter them in the next steps.<br/><br/>Would you like to view instructions on how to take the curb height measurements?\"",
+      "options": [
+        {
+          "label": "Yes - View Instructions",
+          "value": "01",
+          "default": 1
+        },
+        {
+          "label": "No - Continue to Enter Curb Height",
+          "value": "02",
+          "default": 0
+        }
+      ],
+      "store_as": "$yesNo1",
+      "wait_for_user": true
+    },
+    {
+      "id": "20.2.2",
+      "title": "",
+      "action": "goto",
+      "target": "22"
+    },
+    {
+      "id": "21",
+      "title": "",
+      "action": "branch",
+      "condition": "$yesNo2 == 01",
+      "if_true_goto": "21.1.1",
+      "if_false_goto": "21.2.1"
+    },
+    {
+      "id": "21.1.1",
+      "title": "Cal Norm Ride Height Completed",
+      "action": "display",
+      "message": "\"<b>Calibrated Normal Ride Height Completed Successfully!</b>\"",
+      "wait_for_user": true
+    },
+    {
+      "id": "21.1.2",
+      "title": "Exit Plant Mode?",
+      "action": "choice",
+      "message": "\"Do you want to Exit Plant Mode?<br/>This will set DTC C2212-00 to Stored.<br/>If No is selected, the vehicle will remain in Plant Mode until the Exit Plant Mode routine is run or the vehicle is driven over 8 MPH (13 KPH)\"",
+      "options": [
+        {
+          "label": "yes",
+          "value": "true",
+          "default": 1
+        },
+        {
+          "label": "no",
+          "value": "false",
+          "default": 0
+        }
+      ],
+      "store_as": "$exitPlantMode",
+      "wait_for_user": true
+    },
+    {
+      "id": "21.1.3",
+      "title": "",
+      "action": "goto",
+      "target": "23"
+    },
+    {
+      "id": "21.2.1",
+      "title": "",
+      "action": "goto",
+      "target": "6"
+    },
+    {
+      "id": "22",
+      "title": "Yes/No",
+      "action": "branch",
+      "condition": "$yesNo1 == 01",
+      "if_true_goto": "22.1.1",
+      "if_false_goto": "22.2.1"
+    },
+    {
+      "id": "22.1.1",
+      "title": "",
+      "action": "goto",
+      "target": "24"
+    },
+    {
+      "id": "22.2.1",
+      "title": "User Prompt",
+      "action": "javascript",
+      "Javascript Expression": [
+        "getStringKey($loopCount)"
+      ],
+      "store_as": "$userPrompt"
+    },
+    {
+      "id": "22.2.2",
+      "title": "Enter Height",
+      "action": "input",
+      "message": "$userPrompt<br>\"(Barcode Text) \"",
+      "Input_field_label": "\"\"",
+      "store_as": "$heightLevel",
+      "wait_for_user": true
+    },
+    {
+      "id": "22.2.3",
+      "title": "Validate ID",
+      "action": "javascript",
+      "Javascript Expression": [
+        "isInputStrValid($heightLevel)"
+      ],
+      "store_as": "$isIdValid"
+    },
+    {
+      "id": "22.2.4",
+      "title": "",
+      "action": "goto",
+      "target": "25"
+    },
+    {
+      "id": "23",
+      "title": "",
+      "action": "branch",
+      "condition": "$exitPlantMode",
+      "if_true_goto": "23.1.1",
+      "if_false_goto": "23.2.1"
+    },
+    {
+      "id": "23.1.1",
+      "title": "Please Wait",
+      "action": "display",
+      "message": "\"Please Wait...\"",
+      "wait_for_user": false
+    },
+    {
+      "id": "23.1.2",
+      "title": "Init ECU",
+      "action": "read",
+      "ecu": "ASCM",
+      "logical_id": "",
+      "store_as": "",
+      "xmit": "31010309",
+      "byte": null,
+      "bit": null,
+      "full_command_can": {
+        "name": "31010309_initEcu",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "04 31 01 03 09 00 00 00",
+        "can_request": "310103",
+        "direction": ""
+      },
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to Exit Plant Mode. Restart and try again."
+      }
+    },
+    {
+      "id": "23.1.3",
+      "title": ".5 sec",
+      "action": "delay_ms",
+      "delay_ms": 500
+    },
+    {
+      "id": "23.1.4",
+      "title": "Init ECU status",
+      "action": "read",
+      "ecu": "ASCM",
+      "logical_id": "",
+      "store_as": "$InitStatus",
+      "xmit": "",
+      "byte": null,
+      "bit": null,
+      "full_command_can": {
+        "name": "_initEcuStatus",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "",
+        "frame_bytes": "",
+        "can_request": "",
+        "direction": ""
+      },
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to Exit Plant Mode. Restart and try again."
+      }
+    },
+    {
+      "id": "23.1.5",
+      "title": ".5 sec",
+      "action": "delay_ms",
+      "delay_ms": 500
+    },
+    {
+      "id": "23.1.6",
+      "title": "",
+      "action": "goto",
+      "target": "26"
+    },
+    {
+      "id": "23.2.1",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "24",
+      "title": "Vehicle = DS?",
+      "action": "branch",
+      "condition": "$bodyStyle == \"DS\"",
+      "if_true_goto": "24.1.1",
+      "if_false_goto": "24.2.1"
+    },
+    {
+      "id": "24.1.1",
+      "title": "DS Instructions",
+      "action": "display",
+      "message": "\"\"<br>\"(Info) <b>To view instructions on how to take the curb height measurements, please click on the image below.</b>\"",
+      "wait_for_user": true
+    },
+    {
+      "id": "24.1.2",
+      "title": "250",
+      "action": "delay_ms",
+      "delay_ms": 250
+    },
+    {
+      "id": "24.1.3",
+      "title": "",
+      "action": "goto",
+      "target": "22.2.1"
+    },
+    {
+      "id": "24.2.1",
+      "title": "",
+      "action": "goto",
+      "target": "27"
+    },
+    {
+      "id": "25",
+      "title": "if $isIdValid",
+      "action": "branch",
+      "condition": "$isIdValid",
+      "if_true_goto": "25.1.1",
+      "if_false_goto": "25.2.1"
+    },
+    {
+      "id": "25.1.1",
+      "title": "DS Range",
+      "action": "javascript",
+      "Javascript Expression": [
+        "$heightLevel >= 15 && $heightLevel <= 150"
+      ],
+      "store_as": "$isRangeValid"
+    },
+    {
+      "id": "25.1.2",
+      "title": "",
+      "action": "goto",
+      "target": "28"
+    },
+    {
+      "id": "25.2.1",
+      "title": "Invalid Characters",
+      "action": "display",
+      "message": "\"\"<br>\"(Alert) <b>Invalid characters entered for the measurement.<br/>Valid characters must be a positive whole number</b><br/>$exMeasTxt<br/> Please re-enter the measurement.\"",
+      "wait_for_user": true
+    },
+    {
+      "id": "25.2.2",
+      "title": "",
+      "action": "goto",
+      "target": "22.2.2"
+    },
+    {
+      "id": "26",
+      "title": "Active?",
+      "action": "branch",
+      "condition": "$InitStatus == \"Stored\"",
+      "if_true_goto": "26.1.1",
+      "if_false_goto": "26.2.1"
+    },
+    {
+      "id": "26.1.1",
+      "title": "Complete",
+      "action": "display",
+      "message": "\"<b>Exit Plant Mode Was Successful!</b>\"<br>\"(Alert) <b>Please ensure DTC C2212-00 is set to stored and clear.</b>\"",
+      "wait_for_user": true
+    },
+    {
+      "id": "26.1.2",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "26.2.1",
+      "title": "",
+      "action": "goto",
+      "target": "29"
+    },
+    {
+      "id": "27",
+      "title": "Vehicle = WK?",
+      "action": "branch",
+      "condition": "$bodyStyle == \"WK\"",
+      "if_true_goto": "27.1.1",
+      "if_false_goto": "27.2.1"
+    },
+    {
+      "id": "27.1.1",
+      "title": "WK Instructions",
+      "action": "display",
+      "message": "\"\"<br>\"(Info) <b>To view instructions on how to take the curb height measurements, please click on the image below.</b>\"",
+      "wait_for_user": true
+    },
+    {
+      "id": "27.1.2",
+      "title": "",
+      "action": "goto",
+      "target": "24.1.2"
+    },
+    {
+      "id": "27.2.1",
+      "title": "DT Instructions",
+      "action": "display",
+      "message": "\"\"<br>\"(Info) <b>To view instructions on how to take the curb height measurements, please click on the image below.</b>\"",
+      "wait_for_user": true
+    },
+    {
+      "id": "27.2.2",
+      "title": "",
+      "action": "goto",
+      "target": "24.1.2"
+    },
+    {
+      "id": "28",
+      "title": "if $isRangeValid",
+      "action": "branch",
+      "condition": "$isRangeValid",
+      "if_true_goto": "28.1.1",
+      "if_false_goto": "28.2.1"
+    },
+    {
+      "id": "28.1.1",
+      "title": "Convert to Hex",
+      "action": "javascript",
+      "Javascript Expression": [
+        "'00' + convertNumberToHexString($heightLevel)"
+      ],
+      "store_as": "$hexHeightLevel"
+    },
+    {
+      "id": "28.1.2",
+      "title": "",
+      "action": "goto",
+      "target": "30"
+    },
+    {
+      "id": "28.2.1",
+      "title": "Invalid Range",
+      "action": "display",
+      "message": "\"\"<br>\"(Alert) <b>Height Measurement Value is Out of Range.<br/>Please re-enter the height measurement.</b>\"",
+      "wait_for_user": true
+    },
+    {
+      "id": "28.2.2",
+      "title": "",
+      "action": "goto",
+      "target": "22.2.2"
+    },
+    {
+      "id": "29",
+      "title": "$CountC > 1",
+      "action": "branch",
+      "condition": "$CountC > 1",
+      "if_true_goto": "29.1.1",
+      "if_false_goto": "29.2.1"
+    },
+    {
+      "id": "29.1.1",
+      "title": "Service Timed Out",
+      "action": "display",
+      "message": "\"\"<br>\"(Warning) <b>Service Timed Out<br/>Unable to Exit Plant Mode</b>\"",
+      "wait_for_user": true
+    },
+    {
+      "id": "29.1.2",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "29.2.1",
+      "title": "$CountC + 1",
+      "action": "javascript",
+      "Javascript Expression": [
+        "$CountC + 1"
+      ],
+      "store_as": "$CountC"
+    },
+    {
+      "id": "29.2.2",
+      "title": "",
+      "action": "goto",
+      "target": "23.1.4"
+    },
+    {
+      "id": "30",
+      "title": "$loopCount == 0",
+      "action": "branch",
+      "condition": "$loopCount == 0",
+      "if_true_goto": "30.1.1",
+      "if_false_goto": "30.2.1"
+    },
+    {
+      "id": "30.1.1",
+      "title": "Write Left Front",
+      "action": "write",
+      "ecu": "ASCM",
+      "logical_id": "33876",
+      "store_as": "",
+      "xmit": "2EA030",
+      "data": "$hexHeightLevel",
+      "byte": 3,
+      "bit": 0,
+      "full_command_can": {
+        "name": "2EA030_writeLeftFront",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "",
+        "frame_bytes": "",
+        "can_request": "2EA030",
+        "direction": "TX"
+      },
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to write left front height value. Restart and try again."
+      }
+    },
+    {
+      "id": "30.1.2",
+      "title": "",
+      "action": "goto",
+      "target": "31"
+    },
+    {
+      "id": "30.2.1",
+      "title": "",
+      "action": "goto",
+      "target": "32"
+    },
+    {
+      "id": "31",
+      "title": "All 4 Written",
+      "action": "branch",
+      "condition": "$loopCount >= 3",
+      "if_true_goto": "31.1.1",
+      "if_false_goto": "31.2.1"
+    },
+    {
+      "id": "31.1.1",
+      "title": ".5 sec",
+      "action": "delay_ms",
+      "delay_ms": 500
+    },
+    {
+      "id": "31.1.2_A",
+      "title": "Read Perm Calib Status - $calStatusResp",
+      "action": "read",
+      "ecu": "ASCM",
+      "logical_id": "33872",
+      "store_as": "$calStatusResp",
+      "xmit": "22A034",
+      "byte": 3,
+      "bit": 0,
+      "full_command_can": {
+        "name": "22A034_readPermCalibStatus",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "03 22 A0 34 00 00 00 00",
+        "can_request": "22A034",
+        "direction": "RX"
+      },
+      "items": [
+        {
+          "name": "22A034_3_0_0_1_readStoredCalibrationValuesPermanentStatus_1",
+          "byte": 3,
+          "bit": 0,
+          "store_as": "$calStatusResp",
+          "logical_id": "33872",
+          "ComServiceData": ""
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to read permanent calibration status. Restart and try again."
+      }
+    },
+    {
+      "id": "31.1.2_B",
+      "title": "Read Perm Calib Status - $strCalStatusResp",
+      "action": "read",
+      "ecu": "ASCM",
+      "logical_id": "33872",
+      "store_as": "$strCalStatusResp",
+      "xmit": "22A034",
+      "byte": 3,
+      "bit": 0,
+      "full_command_can": {
+        "name": "22A034_readPermCalibStatus",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "03 22 A0 34 00 00 00 00",
+        "can_request": "22A034",
+        "direction": "RX"
+      },
+      "items": [
+        {
+          "name": "22A034_3_0_0_1_readStoredCalibrationValuesPermanentStatus_2",
+          "byte": 3,
+          "bit": 0,
+          "store_as": "$strCalStatusResp",
+          "logical_id": "33872",
+          "ComServiceData": ""
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to read permanent calibration status. Restart and try again."
+      }
+    },
+    {
+      "id": "31.1.3",
+      "title": ".5 sec",
+      "action": "delay_ms",
+      "delay_ms": 500
+    },
+    {
+      "id": "31.1.4",
+      "title": "",
+      "action": "goto",
+      "target": "33"
+    },
+    {
+      "id": "31.2.1",
+      "title": ".5 sec",
+      "action": "delay_ms",
+      "delay_ms": 500
+    },
+    {
+      "id": "31.2.2",
+      "title": "Inc Count",
+      "action": "javascript",
+      "Javascript Expression": [
+        "$loopCount + 1"
+      ],
+      "store_as": "$loopCount"
+    },
+    {
+      "id": "31.2.3",
+      "title": "",
+      "action": "goto",
+      "target": "22.2.1"
+    },
+    {
+      "id": "32",
+      "title": "$loopCount == 1",
+      "action": "branch",
+      "condition": "$loopCount == 1",
+      "if_true_goto": "32.1.1",
+      "if_false_goto": "32.2.1"
+    },
+    {
+      "id": "32.1.1",
+      "title": "Write Right Front",
+      "action": "write",
+      "ecu": "ASCM",
+      "logical_id": "33875",
+      "store_as": "",
+      "xmit": "2EA031",
+      "data": "$hexHeightLevel",
+      "byte": 3,
+      "bit": 0,
+      "full_command_can": {
+        "name": "2EA031_writeRightFront",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "",
+        "frame_bytes": "",
+        "can_request": "2EA031",
+        "direction": "TX"
+      },
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to write right front height value. Restart and try again."
+      }
+    },
+    {
+      "id": "32.1.2",
+      "title": "",
+      "action": "goto",
+      "target": "31"
+    },
+    {
+      "id": "32.2.1",
+      "title": "",
+      "action": "goto",
+      "target": "34"
+    },
+    {
+      "id": "33",
+      "title": "$calStatusResp == 0x01",
+      "action": "branch",
+      "condition": "$calStatusResp == 0x01",
+      "if_true_goto": "33.1.1",
+      "if_false_goto": "33.2.1"
+    },
+    {
+      "id": "33.1.1",
+      "title": "Perm Calib Status Already set",
+      "action": "display",
+      "message": "\"\"<br>\"(Alert) <b>Permanent calibration status is already set. Please retry.</b>\"",
+      "wait_for_user": true
+    },
+    {
+      "id": "33.1.2",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "33.2.1",
+      "title": "",
+      "action": "goto",
+      "target": "35"
+    },
+    {
+      "id": "34",
+      "title": "$loopCount == 2",
+      "action": "branch",
+      "condition": "$loopCount == 2",
+      "if_true_goto": "34.1.1",
+      "if_false_goto": "34.2.1"
+    },
+    {
+      "id": "34.1.1",
+      "title": "Write Left Rear",
+      "action": "write",
+      "ecu": "ASCM",
+      "logical_id": "33874",
+      "store_as": "",
+      "xmit": "2EA032",
+      "data": "$hexHeightLevel",
+      "byte": 3,
+      "bit": 0,
+      "full_command_can": {
+        "name": "2EA032_writeLeftRear",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "",
+        "frame_bytes": "",
+        "can_request": "2EA032",
+        "direction": "TX"
+      },
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to write left rear height value. Restart and try again."
+      }
+    },
+    {
+      "id": "34.1.2",
+      "title": "",
+      "action": "goto",
+      "target": "31"
+    },
+    {
+      "id": "34.2.1",
+      "title": "Write Right Rear",
+      "action": "write",
+      "ecu": "ASCM",
+      "logical_id": "33873",
+      "store_as": "",
+      "xmit": "2EA033",
+      "data": "$hexHeightLevel",
+      "byte": 3,
+      "bit": 0,
+      "full_command_can": {
+        "name": "2EA033_writeRightRear",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "",
+        "frame_bytes": "",
+        "can_request": "2EA033",
+        "direction": "TX"
+      },
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to write right rear height value. Restart and try again."
+      }
+    },
+    {
+      "id": "34.2.2",
+      "title": "",
+      "action": "goto",
+      "target": "31"
+    },
+    {
+      "id": "35",
+      "title": "$calStatusResp == 0x00",
+      "action": "branch",
+      "condition": "$calStatusResp == 0x00",
+      "if_true_goto": "35.1.1",
+      "if_false_goto": "35.2.1"
+    },
+    {
+      "id": "35.1.1",
+      "title": "Write Stored Calib Value Success",
+      "action": "write",
+      "ecu": "ASCM",
+      "logical_id": "33871",
+      "store_as": "",
+      "xmit": "2EA034",
+      "data": "01",
+      "byte": 3,
+      "bit": 0,
+      "full_command_can": {
+        "name": "2EA034_writeStoredCalibValueSuccess",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "04 2E A0 34 01 00 00 00",
+        "can_request": "2EA034",
+        "direction": "TX"
+      },
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to write permanent calibration status. Restart and try again."
+      }
+    },
+    {
+      "id": "35.1.2",
+      "title": ".5 sec",
+      "action": "delay_ms",
+      "delay_ms": 500
+    },
+    {
+      "id": "35.1.3",
+      "title": "All 4 values entered Successfully",
+      "action": "display",
+      "message": "\"All four height measurement values have been entered successfully!<br/>The vehicle will now be set to the Calibrated Normal Ride Height.\"",
+      "wait_for_user": true
+    },
+    {
+      "id": "35.1.4",
+      "title": "$CountB + 1",
+      "action": "javascript",
+      "Javascript Expression": [
+        "$CountB + 1"
+      ],
+      "store_as": "$CountB"
+    },
+    {
+      "id": "35.1.5",
+      "title": "",
+      "action": "goto",
+      "target": "10"
+    },
+    {
+      "id": "35.2.1",
+      "title": "Invalid Resp",
+      "action": "display",
+      "message": "\"\"<br>\"(Warning) <b>Invalid response to read permanent calibration status: 0x$strCalStatusResp</b>\"",
+      "wait_for_user": true
+    },
+    {
+      "id": "35.2.2",
+      "title": "End Procedure",
+      "action": "end"
+    }
+  ],
+  "commands": {
+    "logical_definitions": [
+      {
+        "ecu": "ASCM",
+        "xmit": "22A00A",
+        "identifier_type": "did",
+        "identifier": "$A00A",
+        "label": "Right Rear Level Adjusting Status",
+        "rx_tx": "RX",
+        "byte_index": 7,
+        "bit_index": 3,
+        "size_bytes": 0,
+        "size_bits": 1,
+        "data_type": "Table",
+        "conversion": {
+          "kind": "table",
+          "id": 7959,
+          "name": "off/adjusting (1bit)",
+          "size": {
+            "bytes": 0,
+            "bits": 1
+          },
+          "mask": "$1",
+          "min_hex": "$0",
+          "max_hex": "$0",
+          "raw_min": "$0",
+          "raw_max": "$0",
+          "table": [
+            {
+              "raw": "$0",
+              "text": "Off"
+            },
+            {
+              "raw": "$1",
+              "text": "adjusting"
+            }
+          ],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$A00A - Bussed Outputs (Levels & Adjustments)",
+          "rows_hint": "Byte 7 [Bit 3]"
+        }
+      },
+      {
+        "ecu": "ASCM",
+        "xmit": "22A00A",
+        "identifier_type": "did",
+        "identifier": "$A00A",
+        "label": "Left Rear Level Adjusting Status",
+        "rx_tx": "RX",
+        "byte_index": 7,
+        "bit_index": 2,
+        "size_bytes": 0,
+        "size_bits": 1,
+        "data_type": "Table",
+        "conversion": {
+          "kind": "table",
+          "id": 7959,
+          "name": "off/adjusting (1bit)",
+          "size": {
+            "bytes": 0,
+            "bits": 1
+          },
+          "mask": "$1",
+          "min_hex": "$0",
+          "max_hex": "$0",
+          "raw_min": "$0",
+          "raw_max": "$0",
+          "table": [
+            {
+              "raw": "$0",
+              "text": "Off"
+            },
+            {
+              "raw": "$1",
+              "text": "adjusting"
+            }
+          ],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$A00A - Bussed Outputs (Levels & Adjustments)",
+          "rows_hint": "Byte 7 [Bit 2]"
+        }
+      },
+      {
+        "ecu": "ASCM",
+        "xmit": "22A002",
+        "identifier_type": "did",
+        "identifier": "$A002",
+        "label": "Right Rear Ride Height Sensor",
+        "rx_tx": "RX",
+        "byte_index": 12,
+        "bit_index": 0,
+        "size_bytes": 2,
+        "size_bits": null,
+        "data_type": "Signed",
+        "conversion": {
+          "kind": "linear",
+          "id": 5578,
+          "name": "-327.68 to 327.67 mm (0.01, 0, 2)",
+          "units": "mm",
+          "size": {
+            "bytes": 2,
+            "bits": 0
+          },
+          "mask": "$FFFF",
+          "min_hex": "$8000",
+          "max_hex": "$7FFF",
+          "factor_m": 0.01,
+          "offset_b": 0.0,
+          "raw_min": "$8000",
+          "raw_max": "$7FFF",
+          "scaled_min": -327.68,
+          "scaled_max": 327.67,
+          "table": [],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$A002 - Level Sensors & Calibration",
+          "rows_hint": "Byte 12 [Bit 0]"
+        }
+      },
+      {
+        "ecu": "ASCM",
+        "xmit": "22A002",
+        "identifier_type": "did",
+        "identifier": "$A002",
+        "label": "Left Rear Ride Height Sensor",
+        "rx_tx": "RX",
+        "byte_index": 9,
+        "bit_index": 0,
+        "size_bytes": 2,
+        "size_bits": null,
+        "data_type": "Signed",
+        "conversion": {
+          "kind": "linear",
+          "id": 5578,
+          "name": "-327.68 to 327.67 mm (0.01, 0, 2)",
+          "units": "mm",
+          "size": {
+            "bytes": 2,
+            "bits": 0
+          },
+          "mask": "$FFFF",
+          "min_hex": "$8000",
+          "max_hex": "$7FFF",
+          "factor_m": 0.01,
+          "offset_b": 0.0,
+          "raw_min": "$8000",
+          "raw_max": "$7FFF",
+          "scaled_min": -327.68,
+          "scaled_max": 327.67,
+          "table": [],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$A002 - Level Sensors & Calibration",
+          "rows_hint": "Byte 9 [Bit 0]"
+        }
+      },
+      {
+        "ecu": "ASCM",
+        "xmit": "22A00A",
+        "identifier_type": "did",
+        "identifier": "$A00A",
+        "label": "Right Front Level Adjusting Status",
+        "rx_tx": "RX",
+        "byte_index": 7,
+        "bit_index": 1,
+        "size_bytes": 0,
+        "size_bits": 1,
+        "data_type": "Table",
+        "conversion": {
+          "kind": "table",
+          "id": 7959,
+          "name": "off/adjusting (1bit)",
+          "size": {
+            "bytes": 0,
+            "bits": 1
+          },
+          "mask": "$1",
+          "min_hex": "$0",
+          "max_hex": "$0",
+          "raw_min": "$0",
+          "raw_max": "$0",
+          "table": [
+            {
+              "raw": "$0",
+              "text": "Off"
+            },
+            {
+              "raw": "$1",
+              "text": "adjusting"
+            }
+          ],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$A00A - Bussed Outputs (Levels & Adjustments)",
+          "rows_hint": "Byte 7 [Bit 1]"
+        }
+      },
+      {
+        "ecu": "ASCM",
+        "xmit": "22A00A",
+        "identifier_type": "did",
+        "identifier": "$A00A",
+        "label": "Left Front Level Adjusting Status",
+        "rx_tx": "RX",
+        "byte_index": 7,
+        "bit_index": 0,
+        "size_bytes": 0,
+        "size_bits": 1,
+        "data_type": "Table",
+        "conversion": {
+          "kind": "table",
+          "id": 7959,
+          "name": "off/adjusting (1bit)",
+          "size": {
+            "bytes": 0,
+            "bits": 1
+          },
+          "mask": "$1",
+          "min_hex": "$0",
+          "max_hex": "$0",
+          "raw_min": "$0",
+          "raw_max": "$0",
+          "table": [
+            {
+              "raw": "$0",
+              "text": "Off"
+            },
+            {
+              "raw": "$1",
+              "text": "adjusting"
+            }
+          ],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$A00A - Bussed Outputs (Levels & Adjustments)",
+          "rows_hint": "Byte 7 [Bit 0]"
+        }
+      },
+      {
+        "ecu": "ASCM",
+        "xmit": "22A002",
+        "identifier_type": "did",
+        "identifier": "$A002",
+        "label": "Left Front Ride Height Sensor",
+        "rx_tx": "RX",
+        "byte_index": 3,
+        "bit_index": 0,
+        "size_bytes": 2,
+        "size_bits": null,
+        "data_type": "Signed",
+        "conversion": {
+          "kind": "linear",
+          "id": 5578,
+          "name": "-327.68 to 327.67 mm (0.01, 0, 2)",
+          "units": "mm",
+          "size": {
+            "bytes": 2,
+            "bits": 0
+          },
+          "mask": "$FFFF",
+          "min_hex": "$8000",
+          "max_hex": "$7FFF",
+          "factor_m": 0.01,
+          "offset_b": 0.0,
+          "raw_min": "$8000",
+          "raw_max": "$7FFF",
+          "scaled_min": -327.68,
+          "scaled_max": 327.67,
+          "table": [],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$A002 - Level Sensors & Calibration",
+          "rows_hint": "Byte 3 [Bit 0]"
+        }
+      },
+      {
+        "ecu": "ASCM",
+        "xmit": "22A002",
+        "identifier_type": "did",
+        "identifier": "$A002",
+        "label": "Right Front Ride Height Sensor",
+        "rx_tx": "RX",
+        "byte_index": 6,
+        "bit_index": 0,
+        "size_bytes": 2,
+        "size_bits": null,
+        "data_type": "Signed",
+        "conversion": {
+          "kind": "linear",
+          "id": 5578,
+          "name": "-327.68 to 327.67 mm (0.01, 0, 2)",
+          "units": "mm",
+          "size": {
+            "bytes": 2,
+            "bits": 0
+          },
+          "mask": "$FFFF",
+          "min_hex": "$8000",
+          "max_hex": "$7FFF",
+          "factor_m": 0.01,
+          "offset_b": 0.0,
+          "raw_min": "$8000",
+          "raw_max": "$7FFF",
+          "scaled_min": -327.68,
+          "scaled_max": 327.67,
+          "table": [],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$A002 - Level Sensors & Calibration",
+          "rows_hint": "Byte 6 [Bit 0]"
+        }
+      },
+      {
+        "ecu": "ASCM",
+        "xmit": "22A034",
+        "identifier_type": "did",
+        "identifier": "$A034",
+        "label": "Read Stored Calibration Values Permanent Status",
+        "rx_tx": "RX",
+        "byte_index": 3,
+        "bit_index": 0,
+        "size_bytes": 0,
+        "size_bits": 1,
+        "data_type": "Table",
+        "conversion": {
+          "kind": "table",
+          "id": 2078,
+          "name": "No / Yes (1Bit)",
+          "size": {
+            "bytes": 0,
+            "bits": 1
+          },
+          "mask": "$1",
+          "min_hex": "$0",
+          "max_hex": "$1",
+          "raw_min": "$0",
+          "raw_max": "$1",
+          "table": [
+            {
+              "raw": "$0",
+              "text": "No"
+            },
+            {
+              "raw": "$1",
+              "text": "Yes"
+            }
+          ],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$A034 - Read Stored Calibration Values Permanent Status",
+          "rows_hint": "Byte 3 [Bit 0]"
+        }
+      },
+      {
+        "ecu": "ASCM",
+        "xmit": "31030305",
+        "identifier_type": "routine_id",
+        "identifier": "$0305",
+        "label": "Service Status",
+        "rx_tx": "RX",
+        "byte_index": 4,
+        "bit_index": 0,
+        "size_bytes": 1,
+        "size_bits": null,
+        "data_type": "Table",
+        "conversion": {
+          "kind": "table",
+          "id": 8353,
+          "name": "Service Running/ Completed/ Terminated",
+          "size": {
+            "bytes": 1,
+            "bits": 0
+          },
+          "mask": "$FF",
+          "min_hex": "$00",
+          "max_hex": "$AA",
+          "raw_min": "$00",
+          "raw_max": "$AA",
+          "table": [
+            {
+              "raw": "$00",
+              "text": "Request correctly received-Response pending"
+            },
+            {
+              "raw": "$21",
+              "text": "Busy, repeat request"
+            },
+            {
+              "raw": "$22",
+              "text": "Conditions not correct"
+            },
+            {
+              "raw": "$24",
+              "text": "Request sequence error"
+            },
+            {
+              "raw": "$71",
+              "text": "Routine started"
+            },
+            {
+              "raw": "$72",
+              "text": "Routine stopped"
+            },
+            {
+              "raw": "$73",
+              "text": "Routine request out of range"
+            },
+            {
+              "raw": "$74",
+              "text": "Security access denied"
+            },
+            {
+              "raw": "$7E",
+              "text": "Sub-function not supported in active session"
+            },
+            {
+              "raw": "$7F",
+              "text": "Service not supported in active session"
+            },
+            {
+              "raw": "$81",
+              "text": "RPM too high"
+            },
+            {
+              "raw": "$83",
+              "text": "Engine is running"
+            },
+            {
+              "raw": "$85",
+              "text": "Engine is not running"
+            },
+            {
+              "raw": "$87",
+              "text": "Vehicle speed too high"
+            },
+            {
+              "raw": "$8A",
+              "text": "Throttle pedal too high"
+            },
+            {
+              "raw": "$8B",
+              "text": "Throttle pedal too low"
+            },
+            {
+              "raw": "$8C",
+              "text": "Transmission not in neutral"
+            },
+            {
+              "raw": "$8D",
+              "text": "Transmission not in gear"
+            },
+            {
+              "raw": "$8F",
+              "text": "Brake switch not closed"
+            },
+            {
+              "raw": "$90",
+              "text": "Shifter lever not in park"
+            },
+            {
+              "raw": "$92",
+              "text": "Torque converter clutch locked"
+            },
+            {
+              "raw": "$93",
+              "text": "Voltage too high"
+            },
+            {
+              "raw": "$94",
+              "text": "Voltage too low"
+            },
+            {
+              "raw": "$A0",
+              "text": "General programming failure"
+            },
+            {
+              "raw": "$A4",
+              "text": "Wrong Block Sequence Counter"
+            },
+            {
+              "raw": "$AA",
+              "text": "Invalid access"
+            }
+          ],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "source_trace": {
+          "primary_sheet": "Routines",
+          "identifier_block": "$0305 - Leveling to Set Level",
+          "rows_hint": "$03 Request Results, Byte 4 [Bit 0]"
+        }
+      }
+    ],
+    "xmit_definitions": [
+      {
+        "ecu": "ASCM",
+        "xmit": "31010309",
+        "service": "$31",
+        "subfunction": "$01",
+        "identifier_type": "routine_id",
+        "identifier": "$0309",
+        "purpose": "Start Routine",
+        "positive_response_prefix": "71010309",
+        "io_control": {
+          "control_type": null,
+          "parameters": ""
+        },
+        "source_trace": {
+          "sheet": "Routines",
+          "identifier_block": "$0309 - Get Out of In-Plant Mode",
+          "rows_hint": ""
+        }
+      },
+      {
+        "ecu": "ASCM",
+        "xmit": "31010312",
+        "service": "$31",
+        "subfunction": "$01",
+        "identifier_type": "routine_id",
+        "identifier": "$0312",
+        "purpose": "Start Routine",
+        "positive_response_prefix": "71010312",
+        "io_control": {
+          "control_type": null,
+          "parameters": ""
+        },
+        "source_trace": {
+          "sheet": "Routines",
+          "identifier_block": "$0312 - ECU Reinitialization",
+          "rows_hint": ""
+        }
+      },
+      {
+        "ecu": "ASCM",
+        "xmit": "2EA031",
+        "service": "$2E",
+        "subfunction": null,
+        "identifier_type": "did",
+        "identifier": "$A031",
+        "purpose": "Write DID",
+        "positive_response_prefix": "6EA031",
+        "io_control": {
+          "control_type": null,
+          "parameters": ""
+        },
+        "source_trace": {
+          "sheet": "Read Write Data",
+          "identifier_block": "$A031 - Right Front Calibrated Height",
+          "rows_hint": "Byte 3 [Bit 0]"
+        },
+        "label": "Right Front Calibrated Height",
+        "rx_tx": "TX",
+        "byte_index": 3,
+        "bit_index": 0,
+        "size_bytes": 2,
+        "size_bits": null,
+        "data_type": "Unsigned",
+        "conversion": {
+          "kind": "linear",
+          "id": 691,
+          "name": "0 to 65535 mm (1,0,0)",
+          "units": "mm",
+          "size": {
+            "bytes": 2,
+            "bits": 0
+          },
+          "mask": "$FFFF",
+          "min_hex": "$0000",
+          "max_hex": "$FFFF",
+          "factor_m": 1.0,
+          "offset_b": 0.0,
+          "raw_min": "$0000",
+          "raw_max": "$FFFF",
+          "scaled_min": 0.0,
+          "scaled_max": 65535.0,
+          "table": [],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "value_to_write_variable": "$hexHeightLevel"
+      },
+      {
+        "ecu": "ASCM",
+        "xmit": "2EA030",
+        "service": "$2E",
+        "subfunction": null,
+        "identifier_type": "did",
+        "identifier": "$A030",
+        "purpose": "Write DID",
+        "positive_response_prefix": "6EA030",
+        "io_control": {
+          "control_type": null,
+          "parameters": ""
+        },
+        "source_trace": {
+          "sheet": "Read Write Data",
+          "identifier_block": "$A030 - Left Front Calibrated Height",
+          "rows_hint": "Byte 3 [Bit 0]"
+        },
+        "label": "Left Front Calibrated Height",
+        "rx_tx": "TX",
+        "byte_index": 3,
+        "bit_index": 0,
+        "size_bytes": 2,
+        "size_bits": null,
+        "data_type": "Unsigned",
+        "conversion": {
+          "kind": "linear",
+          "id": 691,
+          "name": "0 to 65535 mm (1,0,0)",
+          "units": "mm",
+          "size": {
+            "bytes": 2,
+            "bits": 0
+          },
+          "mask": "$FFFF",
+          "min_hex": "$0000",
+          "max_hex": "$FFFF",
+          "factor_m": 1.0,
+          "offset_b": 0.0,
+          "raw_min": "$0000",
+          "raw_max": "$FFFF",
+          "scaled_min": 0.0,
+          "scaled_max": 65535.0,
+          "table": [],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "value_to_write_variable": "$hexHeightLevel"
+      },
+      {
+        "ecu": "ASCM",
+        "xmit": "2EA033",
+        "service": "$2E",
+        "subfunction": null,
+        "identifier_type": "did",
+        "identifier": "$A033",
+        "purpose": "Write DID",
+        "positive_response_prefix": "6EA033",
+        "io_control": {
+          "control_type": null,
+          "parameters": ""
+        },
+        "source_trace": {
+          "sheet": "Read Write Data",
+          "identifier_block": "$A033 - Right Rear Calibrated Height",
+          "rows_hint": "Byte 3 [Bit 0]"
+        },
+        "label": "Right Rear Calibrated Height",
+        "rx_tx": "TX",
+        "byte_index": 3,
+        "bit_index": 0,
+        "size_bytes": 2,
+        "size_bits": null,
+        "data_type": "Unsigned",
+        "conversion": {
+          "kind": "linear",
+          "id": 691,
+          "name": "0 to 65535 mm (1,0,0)",
+          "units": "mm",
+          "size": {
+            "bytes": 2,
+            "bits": 0
+          },
+          "mask": "$FFFF",
+          "min_hex": "$0000",
+          "max_hex": "$FFFF",
+          "factor_m": 1.0,
+          "offset_b": 0.0,
+          "raw_min": "$0000",
+          "raw_max": "$FFFF",
+          "scaled_min": 0.0,
+          "scaled_max": 65535.0,
+          "table": [],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "value_to_write_variable": "$hexHeightLevel"
+      },
+      {
+        "ecu": "ASCM",
+        "xmit": "2EA032",
+        "service": "$2E",
+        "subfunction": null,
+        "identifier_type": "did",
+        "identifier": "$A032",
+        "purpose": "Write DID",
+        "positive_response_prefix": "6EA032",
+        "io_control": {
+          "control_type": null,
+          "parameters": ""
+        },
+        "source_trace": {
+          "sheet": "Read Write Data",
+          "identifier_block": "$A032 - Left Rear Calibrated Height",
+          "rows_hint": "Byte 3 [Bit 0]"
+        },
+        "label": "Left Rear Calibrated Height",
+        "rx_tx": "TX",
+        "byte_index": 3,
+        "bit_index": 0,
+        "size_bytes": 2,
+        "size_bits": null,
+        "data_type": "Unsigned",
+        "conversion": {
+          "kind": "linear",
+          "id": 691,
+          "name": "0 to 65535 mm (1,0,0)",
+          "units": "mm",
+          "size": {
+            "bytes": 2,
+            "bits": 0
+          },
+          "mask": "$FFFF",
+          "min_hex": "$0000",
+          "max_hex": "$FFFF",
+          "factor_m": 1.0,
+          "offset_b": 0.0,
+          "raw_min": "$0000",
+          "raw_max": "$FFFF",
+          "scaled_min": 0.0,
+          "scaled_max": 65535.0,
+          "table": [],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "value_to_write_variable": "$hexHeightLevel"
+      },
+      {
+        "ecu": "ASCM",
+        "xmit": "2EA034",
+        "service": "$2E",
+        "subfunction": null,
+        "identifier_type": "did",
+        "identifier": "$A034",
+        "purpose": "Write DID",
+        "positive_response_prefix": "6EA034",
+        "io_control": {
+          "control_type": null,
+          "parameters": ""
+        },
+        "source_trace": {
+          "sheet": "Read Write Data",
+          "identifier_block": "$A034 - Read Stored Calibration Values Permanent Status",
+          "rows_hint": "Byte 3 [Bit 0]"
+        },
+        "label": "Read Stored Calibration Values Permanent Status",
+        "rx_tx": "TX",
+        "byte_index": 3,
+        "bit_index": 0,
+        "size_bytes": 0,
+        "size_bits": 1,
+        "data_type": "Table",
+        "conversion": {
+          "kind": "table",
+          "id": 2078,
+          "name": "No / Yes (1Bit)",
+          "size": {
+            "bytes": 0,
+            "bits": 1
+          },
+          "mask": "$1",
+          "min_hex": "$0",
+          "max_hex": "$1",
+          "raw_min": "$0",
+          "raw_max": "$1",
+          "table": [
+            {
+              "raw": "$0",
+              "text": "No"
+            },
+            {
+              "raw": "$1",
+              "text": "Yes"
+            }
+          ],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "payload_hex": "01",
+        "xmit_full": "2EA03401",
+        "decoded": [
+          {
+            "label": "Read Stored Calibration Values Permanent Status",
+            "raw_hex": "$01",
+            "scaled": "Yes",
+            "units": "",
+            "conversion": {
+              "kind": "table",
+              "id": 2078,
+              "name": "No / Yes (1Bit)"
+            }
+          }
+        ]
+      },
+      {
+        "ecu": "ASCM",
+        "xmit": "31010305",
+        "service": "$31",
+        "subfunction": "$01",
+        "identifier_type": "routine_id",
+        "identifier": "$0305",
+        "purpose": "Start Routine",
+        "positive_response_prefix": "71010305",
+        "io_control": {
+          "control_type": null,
+          "parameters": ""
+        },
+        "source_trace": {
+          "sheet": "Routines",
+          "identifier_block": "$0305 - Leveling to Set Level",
+          "rows_hint": "Byte 4 [Bit 0]"
+        },
+        "label": "Leveling to Set Level",
+        "rx_tx": "TX",
+        "byte_index": 4,
+        "bit_index": 0,
+        "size_bytes": 1,
+        "size_bits": null,
+        "data_type": "Table",
+        "conversion": {
+          "kind": "table",
+          "id": 8043,
+          "name": "Leveling to Set Level",
+          "size": {
+            "bytes": 1,
+            "bits": 0
+          },
+          "mask": "$FF",
+          "min_hex": "$01",
+          "max_hex": "$01",
+          "raw_min": "$01",
+          "raw_max": "$01",
+          "table": [
+            {
+              "raw": "$01",
+              "text": "Park Level Set"
+            },
+            {
+              "raw": "$03",
+              "text": "Aero Level Set"
+            },
+            {
+              "raw": "$04",
+              "text": "Normal Ride Height Level Set"
+            },
+            {
+              "raw": "$05",
+              "text": "Offroad 1"
+            },
+            {
+              "raw": "$06",
+              "text": "Offroad 2"
+            },
+            {
+              "raw": "$02",
+              "text": "Intermediate Level Set"
+            }
+          ],
+          "length_type": "",
+          "min_length": null,
+          "max_length": null,
+          "encoding_type": ""
+        },
+        "payload_hex": "04",
+        "xmit_full": "3101030504",
+        "decoded": [
+          {
+            "label": "Leveling to Set Level",
+            "raw_hex": "$04",
+            "scaled": "Normal Ride Height Level Set",
+            "units": "",
+            "conversion": {
+              "kind": "table",
+              "id": 8043,
+              "name": "Leveling to Set Level"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "variables": [
+    {
+      "name_var": "$exMeasTxt",
+      "type": "String"
+    },
+    {
+      "name_var": "$bodyStyle",
+      "type": "String"
+    },
+    {
+      "name_var": "$moveToNormHeight",
+      "type": "String"
+    },
+    {
+      "name_var": "$loopCount",
+      "type": "Number"
+    },
+    {
+      "name_var": "$CountB",
+      "type": "Number"
+    },
+    {
+      "name_var": "$CountC",
+      "type": "Number"
+    },
+    {
+      "name_var": "$heightAndAdjVal",
+      "type": "String"
+    },
+    {
+      "name_var": "$HeightLevelStatus",
+      "type": "HexNumber"
+    },
+    {
+      "name_var": "$StrHeightLevelStatus",
+      "type": "String"
+    },
+    {
+      "name_var": "$HeightLevel",
+      "type": "String"
+    },
+    {
+      "name_var": "$thingsToCheck",
+      "type": "String"
+    },
+    {
+      "name_var": "$yesNo2",
+      "type": "Number"
+    },
+    {
+      "name_var": "$yesNo1",
+      "type": "Number"
+    },
+    {
+      "name_var": "$exitPlantMode",
+      "type": "Boolean"
+    },
+    {
+      "name_var": "$InitStatus",
+      "type": "String"
+    },
+    {
+      "name_var": "$userPrompt",
+      "type": "String"
+    },
+    {
+      "name_var": "$heightLevel",
+      "type": "String"
+    },
+    {
+      "name_var": "$isIdValid",
+      "type": "Boolean"
+    },
+    {
+      "name_var": "$isRangeValid",
+      "type": "Boolean"
+    },
+    {
+      "name_var": "$hexHeightLevel",
+      "type": "String"
+    },
+    {
+      "name_var": "$calStatusResp",
+      "type": "HexNumber"
+    },
+    {
+      "name_var": "$strCalStatusResp",
+      "type": "String"
+    }
+  ],
+  "Javascript": [
+    {
+      "function": "isInputStrValid",
+      "code": "function isInputStrValid(inputStr) {\nvar validValues = new RegExp(\"^[0-9]+$\");\nreturn validValues.test(inputStr);\n}",
+      "explanation": "Validates if input string contains only numeric characters"
+    },
+    {
+      "function": "getStringKey",
+      "code": "function getStringKey(index) {\nvar array = [\"once.the.height.measurement.procedure.has.been.completed.found.in.service.manual.please.enter.the.values\",\n\"please.enter.the.right.front.spring.value\",\n\"please.enter.the.left.rear.spring.value\",\n\"please.enter.the.right.rear.spring.value\"];\nreturn array[index];\n}",
+      "explanation": "Returns prompt text based on loop counter index for height measurement entry"
+    },
+    {
+      "function": "convertNumberToHexString",
+      "code": "function convertNumberToHexString(d) {\nvar hex = Number(d).toString(16).toUpperCase();\nwhile (hex.length % 2) {\nhex = \"0\" + hex;\n}\nreturn hex;\n}",
+      "explanation": "Converts decimal number to uppercase hex string with even number of digits"
+    }
+  ]
+}

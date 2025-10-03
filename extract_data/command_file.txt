@@ -1,0 +1,13 @@
+python data_extractor.py --word "D:\Test\Chrysler\Actuator Calib\21eti_UDS_RU_HVAC_PN_42_Actuator_Calibration.docx" --excel "D:\Test\Chrysler\Actuator Calib\19eti_UDS_HVAC_PN-42-01-006.xlsx" --ecu HVAC
+
+
+python data_extractor.py --processed "D:\Test\Chrysler\Desoot\19eti_KWP_D2_DD_DF_DJ_DP_DX_PCM_Var24_Stationary_DeSoot_processed.txt" --excel "D:\Test\Chrysler\Desoot\19eti_KWP_PCM-24-06-019.xlsx" --ecu PCM
+
+
+python data_extractor.py --processed "D:\Test\Chrysler\Desoot\19eti_KWP_D2_DD_DF_DJ_DP_DX_PCM_Var24_Stationary_DeSoot_processed.txt" --excel "D:\Test\Chrysler\Desoot\18eti_UDS_BCM_PN-43-05-009.xlsx" --ecu BCM
+
+
+python data_extractor.py --processed "D:\Test\Chrysler\Actuator Calib\21eti_UDS_RU_HVAC_PN_42_Actuator_Calibration_processed.txt" --excel "D:\Test\Chrysler\Actuator Calib\19eti_UDS_HVAC_PN-42-01-006.xlsx" --ecu HVAC
+
+
+python data_extractor.py --processed "D:\Test\Chrysler\VVT\14eti_KWP_PCM_Var_GPEC_VVT_System_Test_processed.txt" --excel "D:\Test\Chrysler\VVT\21eti_KWP_PCM-44-D4-005.xlsx" --ecu PCM

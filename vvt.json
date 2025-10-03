@@ -1,0 +1,604 @@
+{
+  "metadata": {
+    "main_title": "KWP PCM VVT System Test",
+    "source_doc": "14eti_KWP_PCM_Var_GPEC_VVT_System_Test.docx",
+    "date": "",
+    "confidential": false,
+    "applies": {
+      "document_type": "",
+      "protocols_standards": [],
+      "systems": [],
+      "topics": []
+    }
+  },
+  "variables": [
+    { "name_var": "$EngineRPM", "type": "HexNumber" },
+    { "name_var": "$temperature", "type": "HexNumber" },
+    { "name_var": "$tempData", "type": "String" },
+    { "name_var": "$phaserResponse", "type": "HexNumber" },
+    { "name_var": "$tableElement1", "type": "String" },
+    { "name_var": "$name1", "type": "String" },
+    { "name_var": "$unit1", "type": "String" },
+    { "name_var": "$tableElement2", "type": "String" },
+    { "name_var": "$name2", "type": "String" },
+    { "name_var": "$unit2", "type": "String" },
+    { "name_var": "$tableElement3", "type": "String" },
+    { "name_var": "$name3", "type": "String" },
+    { "name_var": "$unit3", "type": "String" },
+    { "name_var": "$tableElement4", "type": "String" },
+    { "name_var": "$name4", "type": "String" },
+    { "name_var": "$unit4", "type": "String" },
+    { "name_var": "$tableElement6", "type": "String" },
+    { "name_var": "$name6", "type": "String" },
+    { "name_var": "$unit6", "type": "String" },
+    { "name_var": "$tableData", "type": "String" },
+    { "name_var": "$testResults", "type": "HexNumber" }
+  ],
+  "flow": [
+    {
+      "id": "1",
+      "title": "Intro",
+      "action": "display",
+      "message": "This function can be used to test the cam phasers and related components ability to move through 9 different setpoints",
+      "wait_for_user": true
+    },
+    {
+      "id": "2",
+      "title": "Start Engine/Engine Must Be Running",
+      "action": "display",
+      "message": "Engine must be running to perform this function; Please Start Engine",
+      "wait_for_user": false
+    },
+    {
+      "id": "3",
+      "title": "Get Engine RPM",
+      "action": "read",
+      "ecu": "PCM",
+      "logical_id": "96",
+      "store_as": "$EngineRPM",
+      "xmit": "2201D5",
+      "byte": 3,
+      "bit": 0,
+      "full_command_can": {
+        "name": "2201d5_3_0_getEngineRpm",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "02 22 01 D5 00 00 00 00",
+        "can_request": "2201D5",
+        "direction": "RX"
+      },
+      "items": [
+        {
+          "name": "2201d5_3_0_engineRpm",
+          "byte": 3,
+          "bit": 0,
+          "store_as": "$EngineRPM",
+          "logical_id": "96",
+          "ComServiceData": ""
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to verify Engine RPM. Negative response received from 0x22 0x01D5"
+      }
+    },
+    {
+      "id": "4",
+      "title": "Engine Running",
+      "action": "branch",
+      "condition": "!($EngineRPM < 0x226)",
+      "if_true_goto": "4.1.1",
+      "if_false_goto": "4.2.1"
+    },
+    {
+      "id": "4.1.1",
+      "title": "Minimum Temperature",
+      "action": "display",
+      "message": "Engine Coolant Temperature must be above 180F (83C) to perform this function.",
+      "wait_for_user": true
+    },
+    {
+      "id": "4.1.2",
+      "title": "Get Engine Coolant Temp",
+      "action": "read",
+      "ecu": "PCM",
+      "logical_id": "114",
+      "store_as": "$temperature, $tempData",
+      "xmit": "22011D",
+      "byte": 3,
+      "bit": 0,
+      "full_command_can": {
+        "name": "22011d_3_0_getEngineCoolantTemp",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "02 22 01 1D 00 00 00 00",
+        "can_request": "22011D",
+        "direction": "RX"
+      },
+      "items": [
+        {
+          "name": "22011d_3_0_temperature",
+          "byte": 3,
+          "bit": 0,
+          "store_as": "$temperature, $tempData",
+          "logical_id": "114",
+          "ComServiceData": ""
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to verify Engine Coolant Temp."
+      }
+    },
+    {
+      "id": "4.1.3",
+      "title": "",
+      "action": "goto",
+      "target": "5"
+    },
+    {
+      "id": "4.2.1",
+      "title": "1 s delay",
+      "action": "delay_ms",
+      "delay_ms": 1000
+    },
+    {
+      "id": "4.2.2",
+      "title": "",
+      "action": "goto",
+      "target": "2"
+    },
+    {
+      "id": "5",
+      "title": "Temp less than 180F?",
+      "action": "branch",
+      "condition": "$temperature < 0x93",
+      "if_true_goto": "5.1.1",
+      "if_false_goto": "5.2.1"
+    },
+    {
+      "id": "5.1.1",
+      "title": "1 s delay",
+      "action": "delay_ms",
+      "delay_ms": 1000
+    },
+    {
+      "id": "5.1.2",
+      "title": "Showing current temp",
+      "action": "livedata",
+      "message": "Engine Coolant Temperature must be above 180F (83C) to perform this function.",
+      "livedata_show": [
+        {
+          "from": "4.1.2",
+          "items": [
+            {
+              "name": "22011d_3_0_temperature",
+              "byte": 3,
+              "bit": 0,
+              "store_as": "$temperature, $tempData",
+              "logical_id": "114",
+              "ComServiceData": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "5.1.3",
+      "title": "",
+      "action": "goto",
+      "target": "4.1.2"
+    },
+    {
+      "id": "5.2.1",
+      "title": "Exhaust Phaser 1 Routine",
+      "action": "read",
+      "ecu": "PCM",
+      "logical_id": "",
+      "store_as": "",
+      "xmit": "3139",
+      "byte": null,
+      "bit": null,
+      "full_command_can": {
+        "name": "3139_exhaustPhaser1Routine",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "01 31 39 00 00 00 00 00",
+        "can_request": "3139",
+        "direction": ""
+      },
+      "items": [],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to start exhaust phaser 1 routine. Negative response received from 0x31 0x39"
+      }
+    },
+    {
+      "id": "5.2.2",
+      "title": "Exhaust Phaser 1 Routine Status",
+      "action": "read",
+      "ecu": "PCM",
+      "logical_id": "29520",
+      "store_as": "$phaserResponse",
+      "xmit": "3339",
+      "byte": 2,
+      "bit": 0,
+      "full_command_can": {
+        "name": "3339_2_0_exhaustPhaser1RoutineStatus",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "01 33 39 00 00 00 00 00",
+        "can_request": "3339",
+        "direction": "RX"
+      },
+      "items": [
+        {
+          "name": "3339_2_0_phaserResponse",
+          "byte": 2,
+          "bit": 0,
+          "store_as": "$phaserResponse",
+          "logical_id": "29520",
+          "ComServiceData": ""
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to verify exhaust phaser 1 routine status. Negative response received from 0x33 0x39"
+      }
+    },
+    {
+      "id": "5.2.3",
+      "title": "",
+      "action": "goto",
+      "target": "6"
+    },
+    {
+      "id": "6",
+      "title": "response is 02 or 04",
+      "action": "branch",
+      "condition": "($phaserResponse == 0x02) || ($phaserResponse == 0x04)",
+      "if_true_goto": "6.1.1",
+      "if_false_goto": "6.2.1"
+    },
+    {
+      "id": "6.1.1",
+      "title": "$tableElement1",
+      "action": "read",
+      "ecu": "PCM",
+      "logical_id": "28971",
+      "store_as": "$tableElement1, $name1, $unit1",
+      "xmit": "2206A4",
+      "byte": 3,
+      "bit": 0,
+      "full_command_can": {
+        "name": "2206a4_3_0_tableElement1",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "03 22 06 A4 00 00 00 00",
+        "can_request": "2206A4",
+        "direction": "RX"
+      },
+      "items": [
+        {
+          "name": "2206a4_3_0_tableElement1",
+          "byte": 3,
+          "bit": 0,
+          "store_as": "$tableElement1, $name1, $unit1",
+          "logical_id": "28971",
+          "ComServiceData": ""
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "$tableElement1 INVALID"
+      }
+    },
+    {
+      "id": "6.1.2",
+      "title": "$tableElement2",
+      "action": "read",
+      "ecu": "PCM",
+      "logical_id": "28970",
+      "store_as": "$tableElement2, $name2, $unit2",
+      "xmit": "2206D9",
+      "byte": 3,
+      "bit": 0,
+      "full_command_can": {
+        "name": "2206d9_3_0_tableElement2",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "03 22 06 D9 00 00 00 00",
+        "can_request": "2206D9",
+        "direction": "RX"
+      },
+      "items": [
+        {
+          "name": "2206d9_3_0_tableElement2",
+          "byte": 3,
+          "bit": 0,
+          "store_as": "$tableElement2, $name2, $unit2",
+          "logical_id": "28970",
+          "ComServiceData": ""
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "$tableElement2 INVALID"
+      }
+    },
+    {
+      "id": "6.1.3",
+      "title": "$tableElement3",
+      "action": "read",
+      "ecu": "PCM",
+      "logical_id": "29502",
+      "store_as": "$tableElement3, $name3, $unit3",
+      "xmit": "220696",
+      "byte": 3,
+      "bit": 0,
+      "full_command_can": {
+        "name": "220696_3_0_tableElement3",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "03 22 06 96 00 00 00 00",
+        "can_request": "220696",
+        "direction": "RX"
+      },
+      "items": [
+        {
+          "name": "220696_3_0_tableElement3",
+          "byte": 3,
+          "bit": 0,
+          "store_as": "$tableElement3, $name3, $unit3",
+          "logical_id": "29502",
+          "ComServiceData": ""
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "$tableElement3 INVALID"
+      }
+    },
+    {
+      "id": "6.1.4",
+      "title": "$tableElement4",
+      "action": "read",
+      "ecu": "PCM",
+      "logical_id": "29503",
+      "store_as": "$tableElement4, $name4, $unit4",
+      "xmit": "2206B1",
+      "byte": 3,
+      "bit": 0,
+      "full_command_can": {
+        "name": "2206b1_3_0_tableElement4",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "03 22 06 B1 00 00 00 00",
+        "can_request": "2206B1",
+        "direction": "RX"
+      },
+      "items": [
+        {
+          "name": "2206b1_3_0_tableElement4",
+          "byte": 3,
+          "bit": 0,
+          "store_as": "$tableElement4, $name4, $unit4",
+          "logical_id": "29503",
+          "ComServiceData": ""
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "$tableElement4 INVALID"
+      }
+    },
+    {
+      "id": "6.1.5",
+      "title": "$tableElement6",
+      "action": "read",
+      "ecu": "PCM",
+      "logical_id": "29505",
+      "store_as": "$tableElement6, $name6, $unit6",
+      "xmit": "2206B3",
+      "byte": 3,
+      "bit": 0,
+      "full_command_can": {
+        "name": "2206b3_3_0_tableElement6",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "03 22 06 B3 00 00 00 00",
+        "can_request": "2206B3",
+        "direction": "RX"
+      },
+      "items": [
+        {
+          "name": "2206b3_3_0_tableElement6",
+          "byte": 3,
+          "bit": 0,
+          "store_as": "$tableElement6, $name6, $unit6",
+          "logical_id": "29505",
+          "ComServiceData": ""
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "$tableElement6 INVALID"
+      }
+    },
+    {
+      "id": "6.1.6",
+      "title": "Create Table",
+      "action": "javascript",
+      "Javascript Expression": ["\"<tableData><row><ddeName>\"+$name1+\"</ddeName><ddeResponseValue>\"+$tableElement1+\"</ddeResponseValue><units>\"+$unit1+\"</units></row><row><ddeName>\"+$name2+\"</ddeName><ddeResponseValue>\"+$tableElement2+\"</ddeResponseValue><units>\"+$unit2+\"</units></row><row><ddeName>\"+$name3+\"</ddeName><ddeResponseValue>\"+$tableElement3+\"</ddeResponseValue><units>\"+$unit3+\"</units></row><row><ddeName>\"+$name4+\"</ddeName><ddeResponseValue>\"+$tableElement4+\"</ddeResponseValue><units>\"+$unit4+\"</units></row><row><ddeName>\"+$name6+\"</ddeName><ddeResponseValue>\"+$tableElement6+\"</ddeResponseValue><units>\"+$unit6+\"</units></row></tableData>\""],
+      "store_as": "$tableData"
+    },
+    {
+      "id": "6.1.7",
+      "title": "Table Data",
+      "action": "livedata",
+      "message": "Performing VVT System Test",
+      "livedata_show": [
+        {
+          "from": "6.1.1",
+          "items": [
+            {
+              "name": "2206a4_3_0_tableElement1",
+              "byte": 3,
+              "bit": 0,
+              "store_as": "$tableElement1, $name1, $unit1",
+              "logical_id": "28971",
+              "ComServiceData": ""
+            }
+          ]
+        },
+        {
+          "from": "6.1.2",
+          "items": [
+            {
+              "name": "2206d9_3_0_tableElement2",
+              "byte": 3,
+              "bit": 0,
+              "store_as": "$tableElement2, $name2, $unit2",
+              "logical_id": "28970",
+              "ComServiceData": ""
+            }
+          ]
+        },
+        {
+          "from": "6.1.3",
+          "items": [
+            {
+              "name": "220696_3_0_tableElement3",
+              "byte": 3,
+              "bit": 0,
+              "store_as": "$tableElement3, $name3, $unit3",
+              "logical_id": "29502",
+              "ComServiceData": ""
+            }
+          ]
+        },
+        {
+          "from": "6.1.4",
+          "items": [
+            {
+              "name": "2206b1_3_0_tableElement4",
+              "byte": 3,
+              "bit": 0,
+              "store_as": "$tableElement4, $name4, $unit4",
+              "logical_id": "29503",
+              "ComServiceData": ""
+            }
+          ]
+        },
+        {
+          "from": "6.1.5",
+          "items": [
+            {
+              "name": "2206b3_3_0_tableElement6",
+              "byte": 3,
+              "bit": 0,
+              "store_as": "$tableElement6, $name6, $unit6",
+              "logical_id": "29505",
+              "ComServiceData": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "6.1.8",
+      "title": "",
+      "action": "goto",
+      "target": "5.2.2"
+    },
+    {
+      "id": "6.2.1",
+      "title": "SysTestComplete",
+      "action": "display",
+      "message": "VVT System Test Complete. Press Continue to proceed.",
+      "wait_for_user": true
+    },
+    {
+      "id": "6.2.2",
+      "title": "Get Test Results",
+      "action": "read",
+      "ecu": "PCM",
+      "logical_id": "29507",
+      "store_as": "$testResults",
+      "xmit": "2206FD",
+      "byte": null,
+      "bit": null,
+      "full_command_can": {
+        "name": "2206fd_getTestResults",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "03 22 06 FD 00 00 00 00",
+        "can_request": "2206FD",
+        "direction": ""
+      },
+      "items": [
+        {
+          "name": "2206fd_testResults",
+          "byte": null,
+          "bit": null,
+          "store_as": "$testResults",
+          "logical_id": "29507",
+          "ComServiceData": ""
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to give VVT System Test results. Negative response received from 0x22 0x06FD"
+      }
+    },
+    {
+      "id": "6.2.3",
+      "title": "",
+      "action": "goto",
+      "target": "7"
+    },
+    {
+      "id": "7",
+      "title": "Is Byte 4, Bit 0 set?",
+      "action": "branch",
+      "condition": "($testResults & 0x01)==0x01",
+      "if_true_goto": "7.1.1",
+      "if_false_goto": "7.2.1"
+    },
+    {
+      "id": "7.1.1",
+      "title": "Failed",
+      "action": "display",
+      "message": "VVT System Test Failed.",
+      "wait_for_user": true
+    },
+    {
+      "id": "7.1.2",
+      "title": "End Procedure",
+      "action": "end"
+    },
+    {
+      "id": "7.2.1",
+      "title": "Success",
+      "action": "display",
+      "message": "VVT System Test Passed.",
+      "wait_for_user": true
+    },
+    {
+      "id": "7.2.2",
+      "title": "End Procedure",
+      "action": "end"
+    }
+  ],
+  "Javascript": []
+}

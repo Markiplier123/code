@@ -1,0 +1,68 @@
+# Screen Conditions
+
+## Screen 1 (screen_start: "1")
+- **Total Conditions**: 7
+- step001: Start Actuator Calibration { true: step002, false: INVALID }
+- step002: Get Test Results { true: step003, false: INVALID }
+- step003: Still Active? { true: screen 7.1.1, false: step004 }
+- step004: Complete? • Group 1 { true: screen 8.1.2, false: step005 }
+- step005: Complete? • Group 2 { true: screen 8.1.2, false: step006 }
+- step006: Complete? • Group 3 { true: screen 8.1.2, false: step007 }
+- step007: Complete? • Group 4 { true: screen 8.1.2, false: screen 8.2.1 }
+
+## Screen 2 (screen_start: "7.1.1")
+- **Total Conditions**: 6
+- step001: Get Test Results { true: step002, false: INVALID }
+- step002: Still Active? { true: screen 7.1.1, false: step003 }
+- step003: Complete? • Group 1 { true: screen 8.1.2, false: step004 }
+- step004: Complete? • Group 2 { true: screen 8.1.2, false: step005 }
+- step005: Complete? • Group 3 { true: screen 8.1.2, false: step006 }
+- step006: Complete? • Group 4 { true: screen 8.1.2, false: screen 8.2.1 }
+
+## Screen 3 (screen_start: "8.1.2")
+- **Total Conditions**: 8
+- step001: vehicle line check { true: step002, false: INVALID }
+- step002: is this a RU { true: step003, false: step006 }
+- step003: Dual Zone? { true: step004, false: step005 }
+- step004: Dual Zone Results { true: screen 10.1.1_livedata.1, false: INVALID }
+- step005: Single Zone and Heater Only Results { true: screen 10.2.1_livedata.1, false: INVALID }
+- step006: Dual Zone? { true: step007, false: step008 }
+- step007: Dual Zone Results { true: screen 11.1.1_livedata.1, false: INVALID }
+- step008: Single Zone and Heater Only Results { true: screen 11.2.1_livedata.1, false: INVALID }
+
+## Screen 4 (screen_start: "8.2.1")
+No conditions
+
+## Screen 5 (screen_start: "8.2.2")
+No conditions
+
+## Screen 6 (screen_start: "10.1.1_livedata.1")
+No conditions
+
+## Screen 7 (screen_start: "10.1.3")
+No conditions
+
+## Screen 8 (screen_start: "10.2.1_livedata.1")
+No conditions
+
+## Screen 9 (screen_start: "11.1.1_livedata.1")
+No conditions
+
+## Screen 10 (screen_start: "11.1.3")
+No conditions
+
+## Screen 11 (screen_start: "11.2.1_livedata.1")
+No conditions
+
+## Screen 12 (screen_start: "10.1.3_scenario_10.1.1_dual_zone_results.1")
+No conditions
+
+## Screen 13 (screen_start: "10.1.3_scenario_10.2.1_single_zone_and_heater_only_results.1")
+No conditions
+
+## Screen 14 (screen_start: "11.1.3_scenario_11.1.1_dual_zone_results.1")
+No conditions
+
+## Screen 15 (screen_start: "11.1.3_scenario_11.2.1_single_zone_and_heater_only_results.1")
+No conditions
+

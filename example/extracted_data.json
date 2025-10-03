@@ -1,0 +1,174 @@
+{
+  "meta": {
+    "generated_at": "2025-09-30T08:58:04.375679+00:00",
+    "ecu": "PCM",
+    "source": {
+      "word": "18eti_KWP_D2_DD_DF_DJ_DP_DX_PCM_DEF_Reductant_Doser_Pump_Override_Test.docx",
+      "excel": "21eti_KWP_PCM-20-04-022.xlsx"
+    }
+  },
+  "logical_definitions": [
+    {
+      "ecu": "PCM",
+      "xmit": "21B2",
+      "identifier_type": "lid",
+      "identifier": "$B2",
+      "label": "ECM Engine RPM",
+      "rx_tx": "RX",
+      "byte_index": 8,
+      "bit_index": 0,
+      "size_bytes": 2,
+      "size_bits": 0,
+      "data_type": "Linear",
+      "conversion": {
+        "kind": "linear",
+        "id": 5232,
+        "name": "-4000 to 4000 RPM (0.125, 0, 3)",
+        "units": "RPM",
+        "mask": "$FFFF",
+        "min_hex": "$8300",
+        "max_hex": "$7D00",
+        "raw_min": "$8300",
+        "raw_max": "$7D00",
+        "length_type": "",
+        "encoding_type": "",
+        "sign": "Signed",
+        "decimal_places": 3,
+        "factor_m": 0.125,
+        "offset_b": 0.0,
+        "scaled_min": -4000.0,
+        "scaled_max": 4000.0
+      },
+      "source_trace": {
+        "primary_sheet": "Read Write Data",
+        "identifier_block": "",
+        "rows_hint": "8 [0], ECM Engine RPM",
+        "logical_id": "96"
+      }
+    },
+    {
+      "ecu": "PCM",
+      "xmit": "3360",
+      "identifier_type": "routine_id",
+      "identifier": "$60",
+      "label": "Test Status",
+      "rx_tx": "RX",
+      "byte_index": 2,
+      "bit_index": 0,
+      "size_bytes": 2,
+      "size_bits": 0,
+      "data_type": "Table",
+      "conversion": {
+        "kind": "table",
+        "id": 8431,
+        "name": "Test Status",
+        "units": "",
+        "mask": "$FFFF",
+        "min_hex": "$0000",
+        "max_hex": "$0000",
+        "raw_min": "",
+        "raw_max": "",
+        "length_type": "",
+        "encoding_type": "",
+        "sign": "",
+        "table": [
+          {
+            "raw": "$0000",
+            "text": "Inactive"
+          },
+          {
+            "raw": "$0001",
+            "text": "Active"
+          },
+          {
+            "raw": "$0002",
+            "text": "Engine stopped"
+          },
+          {
+            "raw": "$0003",
+            "text": "Engine running"
+          },
+          {
+            "raw": "$0004",
+            "text": "Active Fault"
+          },
+          {
+            "raw": "$0006",
+            "text": "Doser Purging"
+          },
+          {
+            "raw": "$0007",
+            "text": "Low Tank Temp"
+          },
+          {
+            "raw": "$0008",
+            "text": "Doser Frozen"
+          },
+          {
+            "raw": "$0009",
+            "text": "Low Tank Level"
+          },
+          {
+            "raw": "$000A",
+            "text": "Doser Prime Timeout"
+          }
+        ]
+      },
+      "source_trace": {
+        "primary_sheet": "Routines",
+        "identifier_block": "",
+        "rows_hint": "2 [0], Test Status",
+        "logical_id": "30883"
+      }
+    },
+    {
+      "ecu": "PCM",
+      "xmit": "21EA",
+      "identifier_type": "lid",
+      "identifier": "$EA",
+      "label": "Vehicle Type (0 is CC and 1 is PU)",
+      "rx_tx": "RX",
+      "byte_index": 2,
+      "bit_index": 7,
+      "size_bytes": 0,
+      "size_bits": 1,
+      "data_type": "Table",
+      "conversion": {
+        "kind": "identical",
+        "id": 130,
+        "name": "Undefined",
+        "units": "",
+        "mask": "$FFFF",
+        "raw_min": "",
+        "raw_max": "",
+        "length_type": "Fixed",
+        "encoding_type": "HEX",
+        "sign": ""
+      },
+      "source_trace": {
+        "primary_sheet": "Read Write Data",
+        "identifier_block": "",
+        "rows_hint": "2 [7], Vehicle Type (0 is CC and 1 is PU)",
+        "logical_id": "28949"
+      }
+    }
+  ],
+  "xmit_definitions": [
+    {
+      "ecu": "PCM",
+      "xmit": "3160",
+      "service": "$31",
+      "subfunction": "$60",
+      "identifier_type": "routine_id",
+      "identifier": "$60",
+      "purpose": "DEF Doser Override",
+      "positive_response_prefix": "7160",
+      "source_trace": {
+        "sheet": "Routines",
+        "identifier_block": "$60 - DEF Doser Override",
+        "rows_hint": " - IO Control ..."
+      },
+      "value_to_write_variable": ""
+    }
+  ]
+}

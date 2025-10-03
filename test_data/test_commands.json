@@ -1,0 +1,32 @@
+{
+  "logical_definitions": [
+    {
+      "ecu": "HCP",
+      "xmit": "22B526",
+      "label": "Number of Resets",
+      "byte_index": 3,
+      "bit_index": 0,
+      "size_bytes": 1,
+      "size_bits": 0
+    },
+    {
+      "ecu": "HCP",
+      "xmit": "22B526",
+      "label": "Heater Status",
+      "byte_index": 4,
+      "bit_index": 0,
+      "size_bytes": 1,
+      "size_bits": 0
+    },
+    {
+      "ecu": "HCP",
+      "xmit": "22B526",
+      "label": "Status Bits",
+      "byte_index": 5,
+      "bit_index": 0,
+      "size_bytes": 0,
+      "size_bits": 8
+    }
+  ],
+  "xmit_definitions": []
+}

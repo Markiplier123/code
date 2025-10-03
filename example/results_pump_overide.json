@@ -1,0 +1,120 @@
+{
+  "meta": {
+    "generated_at": "2025-09-30T07:28:45.986737+00:00",
+    "ecu": "PCM",
+    "source": {
+      "word": "18eti_KWP_D2_DD_DF_DJ_DP_DX_PCM_DEF_Reductant_Doser_Pump_Override_Test.docx",
+      "excel": "21eti_KWP_PCM-44-14-003.xlsx"
+    }
+  },
+  "logical_definitions": [
+    {
+      "ecu": "PCM",
+      "xmit": "3360",
+      "identifier_type": "routine_id",
+      "identifier": "$60",
+      "label": "Vacuum Pump Test ",
+      "rx_tx": "RX",
+      "byte_index": 2,
+      "bit_index": 0,
+      "size_bytes": 1,
+      "size_bits": 0,
+      "data_type": "Table",
+      "conversion": {
+        "kind": "table",
+        "id": 1051,
+        "name": "NGC Routine Status",
+        "units": "",
+        "mask": "$FF",
+        "min_hex": "$01",
+        "max_hex": "$01",
+        "raw_min": "",
+        "raw_max": "",
+        "length_type": "",
+        "encoding_type": "",
+        "sign": "",
+        "table": [
+          {
+            "raw": "$01",
+            "text": "Not Running"
+          },
+          {
+            "raw": "$02",
+            "text": "Running"
+          },
+          {
+            "raw": "$03",
+            "text": "Stop Request Pending"
+          },
+          {
+            "raw": "$04",
+            "text": "Start Request Pending"
+          }
+        ]
+      },
+      "source_trace": {
+        "primary_sheet": "Routines",
+        "identifier_block": "",
+        "rows_hint": "2 [0], Vacuum Pump Test ",
+        "logical_id": "30883"
+      }
+    },
+    {
+      "ecu": "PCM",
+      "xmit": "21EA",
+      "identifier_type": "lid",
+      "identifier": "$EA",
+      "label": "Undefined",
+      "rx_tx": "RX",
+      "byte_index": 2,
+      "bit_index": 7,
+      "size_bytes": 0,
+      "size_bits": 1,
+      "data_type": "Table",
+      "conversion": {
+        "kind": "table",
+        "id": 138,
+        "name": "Undefined",
+        "units": "",
+        "mask": "$1",
+        "min_hex": "$0",
+        "max_hex": "$0",
+        "raw_min": "",
+        "raw_max": "",
+        "length_type": "",
+        "encoding_type": "",
+        "sign": "",
+        "table": [
+          {
+            "raw": "$0",
+            "text": "Undefined"
+          }
+        ]
+      },
+      "source_trace": {
+        "primary_sheet": "Read Write Data",
+        "identifier_block": "",
+        "rows_hint": "2 [7], Undefined",
+        "logical_id": "28949"
+      }
+    }
+  ],
+  "xmit_definitions": [
+    {
+      "ecu": "PCM",
+      "xmit": "3160",
+      "service": "$31",
+      "subfunction": "$60",
+      "identifier_type": "routine_id",
+      "identifier": "$60",
+      "purpose": "Vacuum Pump Test",
+      "positive_response_prefix": "7160",
+      "source_trace": {
+        "sheet": "Routines",
+        "identifier_block": "$60 - Vacuum Pump Test",
+        "rows_hint": " - IO Control ..."
+      },
+      "value_to_write_variable": ""
+    }
+  ]
+}

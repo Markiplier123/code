@@ -1,0 +1,328 @@
+{
+  "input_file": "d:\\Test\\Chrysler\\code\\json\\merged_flow_and_commands_adjusted_etc.json",
+  "total_screens": 8,
+  "screens": [
+    {
+      "screen_start": "1",
+      "paths": [
+        [
+          "1",
+          "2",
+          "3",
+          "3.2.1"
+        ],
+        [
+          "1",
+          "2",
+          "3",
+          "3.1.1",
+          "3.1.2"
+        ]
+      ],
+      "merged": [
+        "1",
+        "2",
+        "3",
+        "3.1.1",
+        "3.1.2",
+        "3.2.1"
+      ],
+      "control_map": [
+        {
+          "id": "1",
+          "step_no": 1,
+          "type": "ui",
+          "exits_screen": false,
+          "delay_ms": null
+        },
+        {
+          "id": "2",
+          "step_no": 2,
+          "type": "seq",
+          "exits_screen": false,
+          "delay_ms": null,
+          "next_id": "3"
+        },
+        {
+          "id": "3",
+          "step_no": 3,
+          "type": "branch",
+          "delay_ms": null,
+          "true_id": "3.1.1",
+          "false_id": "3.2.1",
+          "true_exits_screen": false,
+          "false_exits_screen": true,
+          "true_to_screen_start": false,
+          "false_to_screen_start": true
+        },
+        {
+          "id": "3.1.1",
+          "step_no": 4,
+          "type": "seq",
+          "exits_screen": true,
+          "delay_ms": null,
+          "next_id": null,
+          "to_id": "3.1.2",
+          "to_screen_start": true,
+          "exit_reason": "ui"
+        }
+      ],
+      "is_end_screen": false
+    },
+    {
+      "screen_start": "3.1.2",
+      "paths": [
+        [
+          "3.1.2",
+          "3.1.3"
+        ]
+      ],
+      "merged": [
+        "3.1.2",
+        "3.1.3"
+      ],
+      "control_map": [
+        {
+          "id": "3.1.2",
+          "step_no": 1,
+          "type": "ui",
+          "exits_screen": false,
+          "delay_ms": null
+        },
+        {
+          "id": "3.1.3",
+          "step_no": 2,
+          "type": "cut_delay",
+          "exits_screen": true,
+          "delay_ms": 10000,
+          "exit_reason": "cut_delay"
+        }
+      ],
+      "is_end_screen": false
+    },
+    {
+      "screen_start": "3.1.3",
+      "paths": [
+        [
+          "3.1.3",
+          "3.1.4",
+          "3.1.5",
+          "4",
+          "4.1.1"
+        ],
+        [
+          "3.1.3",
+          "3.1.4",
+          "3.1.5",
+          "4",
+          "4.2.1"
+        ]
+      ],
+      "merged": [
+        "3.1.3",
+        "3.1.4",
+        "3.1.5",
+        "4",
+        "4.1.1",
+        "4.2.1"
+      ],
+      "control_map": [
+        {
+          "id": "3.1.3",
+          "step_no": 1,
+          "type": "cut_delay",
+          "exits_screen": true,
+          "delay_ms": 10000,
+          "exit_reason": "cut_delay"
+        },
+        {
+          "id": "3.1.4",
+          "step_no": 2,
+          "type": "seq",
+          "exits_screen": false,
+          "delay_ms": null,
+          "next_id": "3.1.5"
+        },
+        {
+          "id": "3.1.5",
+          "step_no": 3,
+          "type": "goto",
+          "exits_screen": false,
+          "delay_ms": null,
+          "to_id": "4",
+          "to_screen_start": false,
+          "next_id": "4"
+        },
+        {
+          "id": "4",
+          "step_no": 4,
+          "type": "branch",
+          "delay_ms": null,
+          "true_id": "4.1.1",
+          "false_id": "4.2.1",
+          "true_exits_screen": true,
+          "false_exits_screen": true,
+          "true_to_screen_start": true,
+          "false_to_screen_start": true
+        }
+      ],
+      "is_end_screen": false
+    },
+    {
+      "screen_start": "3.2.1",
+      "paths": [
+        [
+          "3.2.1",
+          "3.2.2",
+          "3.2.3",
+          "2",
+          "3",
+          "3.2.1"
+        ],
+        [
+          "3.2.1",
+          "3.2.2",
+          "3.2.3",
+          "2",
+          "3",
+          "3.1.1",
+          "3.1.2"
+        ]
+      ],
+      "merged": [
+        "3.2.1",
+        "3.2.2",
+        "3.2.3",
+        "2",
+        "3",
+        "3.1.1",
+        "3.1.2"
+      ],
+      "control_map": [
+        {
+          "id": "3.2.1",
+          "step_no": 1,
+          "type": "ui",
+          "exits_screen": false,
+          "delay_ms": null
+        },
+        {
+          "id": "3.2.2",
+          "step_no": 2,
+          "type": "seq",
+          "exits_screen": false,
+          "delay_ms": null,
+          "next_id": "3.2.3"
+        },
+        {
+          "id": "3.2.3",
+          "step_no": 3,
+          "type": "goto",
+          "exits_screen": false,
+          "delay_ms": null,
+          "to_id": "2",
+          "to_screen_start": false,
+          "next_id": "2"
+        },
+        {
+          "id": "2",
+          "step_no": 4,
+          "type": "seq",
+          "exits_screen": false,
+          "delay_ms": null,
+          "next_id": "3"
+        },
+        {
+          "id": "3",
+          "step_no": 5,
+          "type": "branch",
+          "delay_ms": null,
+          "true_id": "3.1.1",
+          "false_id": "3.2.1",
+          "true_exits_screen": false,
+          "false_exits_screen": true,
+          "true_to_screen_start": false,
+          "false_to_screen_start": true
+        },
+        {
+          "id": "3.1.1",
+          "step_no": 6,
+          "type": "seq",
+          "exits_screen": true,
+          "delay_ms": null,
+          "next_id": null,
+          "to_id": "3.1.2",
+          "to_screen_start": true,
+          "exit_reason": "ui"
+        }
+      ],
+      "is_end_screen": false
+    },
+    {
+      "screen_start": "4.1.1",
+      "paths": [
+        [
+          "4.1.1",
+          "4.1.2"
+        ]
+      ],
+      "merged": [
+        "4.1.1",
+        "4.1.2"
+      ],
+      "control_map": [
+        {
+          "id": "4.1.1",
+          "step_no": 1,
+          "type": "ui",
+          "exits_screen": true,
+          "delay_ms": null,
+          "to_id": "4.1.2",
+          "to_screen_start": true,
+          "exit_reason": "end"
+        }
+      ],
+      "is_end_screen": false
+    },
+    {
+      "screen_start": "4.1.2",
+      "paths": [],
+      "merged": [],
+      "control_map": [],
+      "is_end_screen": true
+    },
+    {
+      "screen_start": "4.2.1",
+      "paths": [
+        [
+          "4.2.1",
+          "4.2.2"
+        ]
+      ],
+      "merged": [
+        "4.2.1",
+        "4.2.2"
+      ],
+      "control_map": [
+        {
+          "id": "4.2.1",
+          "step_no": 1,
+          "type": "ui",
+          "exits_screen": true,
+          "delay_ms": null,
+          "to_id": "4.2.2",
+          "to_screen_start": true,
+          "exit_reason": "end"
+        }
+      ],
+      "is_end_screen": false
+    },
+    {
+      "screen_start": "4.2.2",
+      "paths": [],
+      "merged": [],
+      "control_map": [],
+      "is_end_screen": true
+    }
+  ]
+}

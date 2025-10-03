@@ -1,0 +1,2188 @@
+{
+  "metadata": {
+    "main_title": "18eti_KWP_PCM_22_23_ESIM_Forced_Monitor_Test_Enhanced",
+    "source_doc": "18eti_KWP_PCM_22_23_ESIM_Forced_Monitor_Test_Enhanced.docx",
+    "date": "",
+    "confidential": false,
+    "applies": {
+      "document_type": "",
+      "protocols_standards": [],
+      "systems": [],
+      "topics": []
+    }
+  },
+  "flow": [
+    {
+      "id": "1",
+      "title": "Intro",
+      "action": "display",
+      "message": "This test allows a technician to run the large leak / loose cap OBDII Monitor test without meeting all the enabling criteria. NOTE: To re-run the test turn ignition off for 30 seconds.",
+      "wait_for_user": true
+    },
+    {
+      "id": "2",
+      "title": "Engine Not Running Check",
+      "action": "read",
+      "ecu": "PCM",
+      "logical_id": "96",
+      "store_as": "$rpm",
+      "xmit": "2201D5",
+      "byte": 3,
+      "bit": 0,
+      "full_command_can": {
+        "name": "2201D5_3_0_engineNotRunningCheck",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "03 22 01 D5 00 00 00 00",
+        "can_request": "2201D5",
+        "direction": "RX"
+      },
+      "items": [
+        {
+          "name": "2201D5_3_2_0_0_engineSpeed",
+          "byte": 3,
+          "bit": 0,
+          "store_as": "$rpm",
+          "logical_id": "96",
+          "ComServiceData": ""
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to read RPM. Error occurred reading from 0x2201D5"
+      }
+    },
+    {
+      "id": "3",
+      "title": "RPM Check",
+      "action": "branch",
+      "condition": "$rpm > 0x0226",
+      "if_true_goto": "3.1.1",
+      "if_false_goto": "3.2.1"
+    },
+    {
+      "id": "3.1.1",
+      "title": "Engine must not be running",
+      "action": "display",
+      "message": "Engine must not be running to begin this test",
+      "wait_for_user": false
+    },
+    {
+      "id": "3.1.2",
+      "title": "5 Second Delay",
+      "action": "delay_ms",
+      "delay_ms": 5000
+    },
+    {
+      "id": "3.1.3",
+      "title": "",
+      "action": "goto",
+      "target": "2"
+    },
+    {
+      "id": "3.2.1",
+      "title": "310A",
+      "action": "write",
+      "ecu": "PCM",
+      "logical_id": "",
+      "store_as": "",
+      "xmit": "310A",
+      "data": "",
+      "byte": null,
+      "bit": null,
+      "full_command_can": {
+        "name": "310A_310a",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "02 31 0A 00 00 00 00 00",
+        "can_request": "310A",
+        "direction": ""
+      },
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Negative response received from 31 0A"
+      }
+    },
+    {
+      "id": "3.2.2",
+      "title": "Engine Running",
+      "action": "read",
+      "ecu": "PCM",
+      "logical_id": "96",
+      "store_as": "$rpm",
+      "xmit": "2201D5",
+      "byte": 3,
+      "bit": 0,
+      "full_command_can": {
+        "name": "2201D5_3_0_engineRunning",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "03 22 01 D5 00 00 00 00",
+        "can_request": "2201D5",
+        "direction": "RX"
+      },
+      "items": [
+        {
+          "name": "2201D5_3_2_0_0_engineSpeed",
+          "byte": 3,
+          "bit": 0,
+          "store_as": "$rpm",
+          "logical_id": "96",
+          "ComServiceData": ""
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Unable to read RPM. Error occurred reading from 0x2201D5"
+      }
+    },
+    {
+      "id": "3.2.3",
+      "title": "",
+      "action": "goto",
+      "target": "4"
+    },
+    {
+      "id": "4",
+      "title": "RPM Check",
+      "action": "branch",
+      "condition": "$rpm < 0x0226",
+      "if_true_goto": "4.1.1",
+      "if_false_goto": "4.2.1"
+    },
+    {
+      "id": "4.1.1",
+      "title": "Engine must be running",
+      "action": "display",
+      "message": "Start Engine",
+      "wait_for_user": false
+    },
+    {
+      "id": "4.1.2",
+      "title": "5 Second Delay",
+      "action": "delay_ms",
+      "delay_ms": 5000
+    },
+    {
+      "id": "4.1.3",
+      "title": "",
+      "action": "goto",
+      "target": "3.2.2"
+    },
+    {
+      "id": "4.2.1",
+      "title": "Read LID 70",
+      "action": "read",
+      "ecu": "PCM",
+      "logical_id": "",
+      "store_as": "$purgevalve, $purgeinitpass, $purgeinitfail, $purgeinitact, $purgeinitthres, $purgeside1pass, $purgeside1fail, $purgeside1result, $purgeside1thres, $purgeside2resultinit, $purgeside2pass, $purgeside2fail, $purgeside2result, $purgeside2thres, $purgeresultpass, $purgeresultfail, $closedopen, $purgeinitminnew",
+      "xmit": "2170",
+      "byte": null,
+      "bit": null,
+      "full_command_can": {
+        "name": "2170_readLid70",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "02 21 70 00 00 00 00 00",
+        "can_request": "2170",
+        "direction": ""
+      },
+      "items": [
+        {
+          "name": "2170_217_2_0_0_prgActDc",
+          "byte": null,
+          "bit": null,
+          "store_as": "$purgevalve",
+          "logical_id": "",
+          "ComServiceData": "PRG_ACT_DC"
+        },
+        {
+          "name": "2170_223_0_5_1_pmNiInitRrPass",
+          "byte": null,
+          "bit": null,
+          "store_as": "$purgeinitpass",
+          "logical_id": "",
+          "ComServiceData": "PM_NI_INIT_RR_PASS"
+        },
+        {
+          "name": "2170_223_0_6_1_pmNiInitRrFail",
+          "byte": null,
+          "bit": null,
+          "store_as": "$purgeinitfail",
+          "logical_id": "",
+          "ComServiceData": "PM_NI_INIT_RR_FAIL"
+        },
+        {
+          "name": "2170_179_2_0_0_pmNiInitS1FtpsVal",
+          "byte": null,
+          "bit": null,
+          "store_as": "$purgeinitact",
+          "logical_id": "",
+          "ComServiceData": "PM_NI_INIT_S1_FTPS_VAL"
+        },
+        {
+          "name": "2170_183_2_0_0_pmNiIntRrMax",
+          "byte": null,
+          "bit": null,
+          "store_as": "$purgeinitthres",
+          "logical_id": "",
+          "ComServiceData": "PM_NI_INT_RR_MAX"
+        },
+        {
+          "name": "2170_223_0_1_1_pmNiS1DpTestPass",
+          "byte": null,
+          "bit": null,
+          "store_as": "$purgeside1pass",
+          "logical_id": "",
+          "ComServiceData": "PM_NI_S1_DP_TEST_PASS"
+        },
+        {
+          "name": "2170_223_0_2_1_pmNiS1DpTestFail",
+          "byte": null,
+          "bit": null,
+          "store_as": "$purgeside1fail",
+          "logical_id": "",
+          "ComServiceData": "PM_NI_S1_DP_TEST_FAIL"
+        },
+        {
+          "name": "2170_187_2_0_0_pmNiS1DpRslt",
+          "byte": null,
+          "bit": null,
+          "store_as": "$purgeside1result",
+          "logical_id": "",
+          "ComServiceData": "PM_NI_S1_DP_RSLT"
+        },
+        {
+          "name": "2170_189_2_0_0_pmNiS1DpThresh",
+          "byte": null,
+          "bit": null,
+          "store_as": "$purgeside1thres",
+          "logical_id": "",
+          "ComServiceData": "PM_NI_S1_DP_THRESH"
+        },
+        {
+          "name": "2170_181_2_0_0_pmNiInitS2FtpsVal",
+          "byte": null,
+          "bit": null,
+          "store_as": "$purgeside2resultinit",
+          "logical_id": "",
+          "ComServiceData": "PM_NI_INIT_S2_FTPS_VAL"
+        },
+        {
+          "name": "2170_224_0_3_1_pmNiS2DpTestPass",
+          "byte": null,
+          "bit": null,
+          "store_as": "$purgeside2pass",
+          "logical_id": "",
+          "ComServiceData": "PM_NI_S2_DP_TEST_PASS"
+        },
+        {
+          "name": "2170_224_0_4_1_pmNiS2DpTestFail",
+          "byte": null,
+          "bit": null,
+          "store_as": "$purgeside2fail",
+          "logical_id": "",
+          "ComServiceData": "PM_NI_S2_DP_TEST_FAIL"
+        },
+        {
+          "name": "2170_201_2_0_0_pmNiS2DpRslt",
+          "byte": null,
+          "bit": null,
+          "store_as": "$purgeside2result",
+          "logical_id": "",
+          "ComServiceData": "PM_NI_S2_DP_RSLT"
+        },
+        {
+          "name": "2170_203_2_0_0_pmNiS2DpThresh",
+          "byte": null,
+          "bit": null,
+          "store_as": "$purgeside2thres",
+          "logical_id": "",
+          "ComServiceData": "PM_NI_S2_DP_THRESH"
+        },
+        {
+          "name": "2170_223_0_4_1_pmNiPfmTestPass",
+          "byte": null,
+          "bit": null,
+          "store_as": "$purgeresultpass",
+          "logical_id": "",
+          "ComServiceData": "PM_NI_PFM_TEST_PASS"
+        },
+        {
+          "name": "2170_225_0_7_1_pmNiTestFailFlag",
+          "byte": null,
+          "bit": null,
+          "store_as": "$purgeresultfail",
+          "logical_id": "",
+          "ComServiceData": "PM_NI_TEST_FAIL_FLAG"
+        },
+        {
+          "name": "2170_58_0_2_1_envSwitchIsClosed",
+          "byte": null,
+          "bit": null,
+          "store_as": "$closedopen",
+          "logical_id": "",
+          "ComServiceData": "ENV_SWITCH_IS_CLOSED"
+        },
+        {
+          "name": "2170_177_2_0_0_pmNiInitRrMin",
+          "byte": null,
+          "bit": null,
+          "store_as": "$purgeinitminnew",
+          "logical_id": "",
+          "ComServiceData": "PM_NI_INIT_RR_MIN"
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Negative Response from 2170"
+      }
+    },
+    {
+      "id": "4.2.2",
+      "title": "Delay",
+      "action": "delay_ms",
+      "delay_ms": 500
+    },
+    {
+      "id": "4.2.3",
+      "title": "Read LID 47",
+      "action": "read",
+      "ecu": "PCM",
+      "logical_id": "",
+      "store_as": "$purgeairflow",
+      "xmit": "2147",
+      "byte": null,
+      "bit": null,
+      "full_command_can": {
+        "name": "2147_readLid47",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "02 21 47 00 00 00 00 00",
+        "can_request": "2147",
+        "direction": ""
+      },
+      "items": [
+        {
+          "name": "2147_48_2_0_0_prgActFbkVlvFlow",
+          "byte": null,
+          "bit": null,
+          "store_as": "$purgeairflow",
+          "logical_id": "",
+          "ComServiceData": "PRG ACT FBK VLV FLOW"
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Negative Response from 2147"
+      }
+    },
+    {
+      "id": "4.2.4",
+      "title": "Delay",
+      "action": "delay_ms",
+      "delay_ms": 500
+    },
+    {
+      "id": "4.2.5",
+      "title": "Read PID 0AF0",
+      "action": "read",
+      "ecu": "PCM",
+      "logical_id": "",
+      "store_as": "$ftps",
+      "xmit": "220AF0",
+      "byte": null,
+      "bit": null,
+      "full_command_can": {
+        "name": "220AF0_readPid0af0",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "04 22 0A F0 00 00 00 00",
+        "can_request": "220AF0",
+        "direction": ""
+      },
+      "items": [
+        {
+          "name": "220AF0_3_2_0_0_fuelTankPressure",
+          "byte": null,
+          "bit": null,
+          "store_as": "$ftps",
+          "logical_id": "",
+          "ComServiceData": "Fuel Tank Pressure"
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Negative Response from 220AF0"
+      }
+    },
+    {
+      "id": "4.2.6",
+      "title": "Delay",
+      "action": "delay_ms",
+      "delay_ms": 500
+    },
+    {
+      "id": "4.2.7",
+      "title": "Read PID 0614",
+      "action": "read",
+      "ecu": "PCM",
+      "logical_id": "",
+      "store_as": "$genevappass, $genevapfail",
+      "xmit": "220614",
+      "byte": null,
+      "bit": null,
+      "full_command_can": {
+        "name": "220614_readPid0614",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "04 22 06 14 00 00 00 00",
+        "can_request": "220614",
+        "direction": ""
+      },
+      "items": [
+        {
+          "name": "220614_4_0_1_1_genEvapTestPassed",
+          "byte": null,
+          "bit": null,
+          "store_as": "$genevappass",
+          "logical_id": "",
+          "ComServiceData": "Gen Evap Test Passed"
+        },
+        {
+          "name": "220614_4_0_3_1_genEvapTestFailed",
+          "byte": null,
+          "bit": null,
+          "store_as": "$genevapfail",
+          "logical_id": "",
+          "ComServiceData": "Gen Evap Test Failed"
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Negative Response from 220614"
+      }
+    },
+    {
+      "id": "4.2.8",
+      "title": "Delay",
+      "action": "delay_ms",
+      "delay_ms": 500
+    },
+    {
+      "id": "4.2.9",
+      "title": "Read PID 0618",
+      "action": "read",
+      "ecu": "PCM",
+      "logical_id": "",
+      "store_as": "$leakpass, $leakfail, $largeleakcomplete",
+      "xmit": "220618",
+      "byte": null,
+      "bit": null,
+      "full_command_can": {
+        "name": "220618_readPid0618",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "04 22 06 18 00 00 00 00",
+        "can_request": "220618",
+        "direction": ""
+      },
+      "items": [
+        {
+          "name": "220618_4_0_1_1_largeLeakTestPassed",
+          "byte": null,
+          "bit": null,
+          "store_as": "$leakpass",
+          "logical_id": "",
+          "ComServiceData": "Large Leak Test Passed"
+        },
+        {
+          "name": "220618_4_0_3_1_largeLeakTestFailed",
+          "byte": null,
+          "bit": null,
+          "store_as": "$leakfail",
+          "logical_id": "",
+          "ComServiceData": "Large Leak Test Failed"
+        },
+        {
+          "name": "220618_4_0_2_1_largeLeakTestComplete",
+          "byte": null,
+          "bit": null,
+          "store_as": "$largeleakcomplete",
+          "logical_id": "",
+          "ComServiceData": "Large Leak Test Complete"
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Negative Response from 220618"
+      }
+    },
+    {
+      "id": "4.2.10",
+      "title": "Delay",
+      "action": "delay_ms",
+      "delay_ms": 500
+    },
+    {
+      "id": "4.2.11",
+      "title": "Read 061A",
+      "action": "read",
+      "ecu": "PCM",
+      "logical_id": "",
+      "store_as": "$purgemoncomplete",
+      "xmit": "22061A",
+      "byte": null,
+      "bit": null,
+      "full_command_can": {
+        "name": "22061A_read061a",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "04 22 06 1A 00 00 00 00",
+        "can_request": "22061A",
+        "direction": ""
+      },
+      "items": [
+        {
+          "name": "22061A_4_0_0_1_prgMonInternalTestCmplt",
+          "byte": null,
+          "bit": null,
+          "store_as": "$purgemoncomplete",
+          "logical_id": "",
+          "ComServiceData": "PRG MON INTERNAL TEST CMPLT"
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Negative Response from 22061A"
+      }
+    },
+    {
+      "id": "4.2.12",
+      "title": "Delay",
+      "action": "delay_ms",
+      "delay_ms": 500
+    },
+    {
+      "id": "4.2.13",
+      "title": "Read PID 0499",
+      "action": "read",
+      "ecu": "PCM",
+      "logical_id": "",
+      "store_as": "$leaktestthres",
+      "xmit": "220499",
+      "byte": null,
+      "bit": null,
+      "full_command_can": {
+        "name": "220499_readPid0499",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "04 22 04 99 00 00 00 00",
+        "can_request": "220499",
+        "direction": ""
+      },
+      "items": [
+        {
+          "name": "220499_3_2_0_0_obd2LargeLeakTimeLoThresh",
+          "byte": null,
+          "bit": null,
+          "store_as": "$leaktestthres",
+          "logical_id": "",
+          "ComServiceData": "OBD2_LARGE_LEAK_TIME_LO_THRESH"
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Negative Response from 220499"
+      }
+    },
+    {
+      "id": "4.2.14",
+      "title": "Delay",
+      "action": "delay_ms",
+      "delay_ms": 500
+    },
+    {
+      "id": "4.2.15",
+      "title": "Read 0498",
+      "action": "read",
+      "ecu": "PCM",
+      "logical_id": "",
+      "store_as": "$leaktestresult",
+      "xmit": "220498",
+      "byte": null,
+      "bit": null,
+      "full_command_can": {
+        "name": "220498_read0498",
+        "tx_id": "0x7E0",
+        "rx_id": "0x7E8",
+        "pci_type": "SF",
+        "frame_bytes": "04 22 04 98 00 00 00 00",
+        "can_request": "220498",
+        "direction": ""
+      },
+      "items": [
+        {
+          "name": "220498_3_2_0_0_obd2LargeLeakTimeResult",
+          "byte": null,
+          "bit": null,
+          "store_as": "$leaktestresult",
+          "logical_id": "",
+          "ComServiceData": "OBD2_LARGE_LEAK_TIME_RESULT"
+        }
+      ],
+      "on_no_response": {
+        "exit": true,
+        "failure_message": "Negative Response from 220498"
+      }
+    },
+    {
+      "id": "4.2.16",
+      "title": "create table",
+      "action": "javascript",
+      "Javascript Expression": [
+        "<tableData><row><name>ESIM Switch Closed</name><value>\"+$closedopen+\"</value><timer>State</timer><time></time><actualresult></actualresult></row><row><name>Purge Valve</name><value>\"+$purgevalve+\"</value><timer>% dc</timer><time></time><actualresult></actualresult></row><row><name>Purge Airflow</name><value>\"+$purgeairflow+\"</value><timer>g/s</timer><time></time><actualresult></actualresult></row><row><name>Actual FTP Sensor Reading</name><value>\"+$ftps+\"</value><timer>Pa</timer><time></time><actualresult></actualresult></row><row><name>Lowest Recorded FTP Sensor Reading</name><value>\"+$purgeside2resultinit+\"</value><timer>Pa</timer><time></time><actualresult></actualresult></row><row><name>Range Reference (FTP Sensor)</name><value></value><timer>Pass: \"+$purgeinitpass+\" / Fail: \"+$purgeinitfail+\"</timer><time>\"+$purgeinitact+\" Pa</time><actualresult>\"+$purgeinitminnew+\" to \"+$purgeinitthres+\"</actualresult></row><row><name>Side 1 (FTP Sensor)</name><value></value><timer>Pass: \"+$purgeside1pass+\" / Fail: \"+$purgeside1fail+\"</timer><time>\"+$purgeside1result+\" Pa</time><actualresult>less than \"+$purgeside1thres+\"</actualresult></row><row><name>Side 2 (FTP Sensor)</name><value></value><timer>Pass: \"+$purgeside2pass+\" / Fail: \"+$purgeside2fail+\"</timer><time>\"+$purgeside2result+\" Pa</time><actualresult>greater than \"+$purgeside2thres+\"</actualresult></row><row><name>Purge Monitor - Overall</name><value>Complete: \"+$purgemoncomplete+\"</value><timer>Pass: \"+$purgeresultpass+\" / Fail: \"+$purgeresultfail+\"</timer><time></time><actualresult></actualresult></row><row><name>Large Leak (ESIM Switch closed)</name><value>Complete: \"+$largeleakcomplete+\"</value><timer>Pass: \"+$leakpass+\" / Fail: \"+$leakfail+\"</timer><time>\"+$leaktestresult+\" Seconds</time><actualresult>= \"+$leaktestthres+\"</actualresult></row><row><name>General Evap (ESIM Switch)</name><value></value><timer>Pass: \"+$genevappass+\" / Fail: \"+$genevapfail+\"</timer><time>Closed: \"+$genevappass+\" / Did not close: \"+$genevapfail+\"</time><actualresult></actualresult></row></tableData>"
+      ],
+      "store_as": "$tableData"
+    },
+    {
+      "id": "4.2.17",
+      "title": "Delay",
+      "action": "delay_ms",
+      "delay_ms": 500
+    },
+    {
+      "id": "4.2.18",
+      "title": "Table",
+      "action": "livedata",
+      "message": "Test Data",
+      "livedata_show": [
+        {
+          "from": "4.2.1",
+          "items": [
+            {
+              "name": "2170_217_2_0_0_prgActDc",
+              "byte": null,
+              "bit": null,
+              "store_as": "$purgevalve",
+              "logical_id": "",
+              "ComServiceData": "PRG_ACT_DC"
+            },
+            {
+              "name": "2170_223_0_5_1_pmNiInitRrPass",
+              "byte": null,
+              "bit": null,
+              "store_as": "$purgeinitpass",
+              "logical_id": "",
+              "ComServiceData": "PM_NI_INIT_RR_PASS"
+            },
+            {
+              "name": "2170_223_0_6_1_pmNiInitRrFail",
+              "byte": null,
+              "bit": null,
+              "store_as": "$purgeinitfail",
+              "logical_id": "",
+              "ComServiceData": "PM_NI_INIT_RR_FAIL"
+            },
+            {
+              "name": "2170_179_2_0_0_pmNiInitS1FtpsVal",
+              "byte": null,
+              "bit": null,
+              "store_as": "$purgeinitact",
+              "logical_id": "",
+              "ComServiceData": "PM_NI_INIT_S1_FTPS_VAL"
+            },
+            {
+              "name": "2170_183_2_0_0_pmNiIntRrMax",
+              "byte": null,
+              "bit": null,
+              "store_as": "$purgeinitthres",
+              "logical_id": "",
+              "ComServiceData": "PM_NI_INT_RR_MAX"
+            },
+            {
+              "name": "2170_223_0_1_1_pmNiS1DpTestPass",
+              "byte": null,
+              "bit": null,
+              "store_as": "$purgeside1pass",
+              "logical_id": "",
+              "ComServiceData": "PM_NI_S1_DP_TEST_PASS"
+            },
+            {
+              "name": "2170_223_0_2_1_pmNiS1DpTestFail",
+              "byte": null,
+              "bit": null,
+              "store_as": "$purgeside1fail",
+              "logical_id": "",
+              "ComServiceData": "PM_NI_S1_DP_TEST_FAIL"
+            },
+            {
+              "name": "2170_187_2_0_0_pmNiS1DpRslt",
+              "byte": null,
+              "bit": null,
+              "store_as": "$purgeside1result",
+              "logical_id": "",
+              "ComServiceData": "PM_NI_S1_DP_RSLT"
+            },
+            {
+              "name": "2170_189_2_0_0_pmNiS1DpThresh",
+              "byte": null,
+              "bit": null,
+              "store_as": "$purgeside1thres",
+              "logical_id": "",
+              "ComServiceData": "PM_NI_S1_DP_THRESH"
+            },
+            {
+              "name": "2170_181_2_0_0_pmNiInitS2FtpsVal",
+              "byte": null,
+              "bit": null,
+              "store_as": "$purgeside2resultinit",
+              "logical_id": "",
+              "ComServiceData": "PM_NI_INIT_S2_FTPS_VAL"
+            },
+            {
+              "name": "2170_224_0_3_1_pmNiS2DpTestPass",
+              "byte": null,
+              "bit": null,
+              "store_as": "$purgeside2pass",
+              "logical_id": "",
+              "ComServiceData": "PM_NI_S2_DP_TEST_PASS"
+            },
+            {
+              "name": "2170_224_0_4_1_pmNiS2DpTestFail",
+              "byte": null,
+              "bit": null,
+              "store_as": "$purgeside2fail",
+              "logical_id": "",
+              "ComServiceData": "PM_NI_S2_DP_TEST_FAIL"
+            },
+            {
+              "name": "2170_201_2_0_0_pmNiS2DpRslt",
+              "byte": null,
+              "bit": null,
+              "store_as": "$purgeside2result",
+              "logical_id": "",
+              "ComServiceData": "PM_NI_S2_DP_RSLT"
+            },
+            {
+              "name": "2170_203_2_0_0_pmNiS2DpThresh",
+              "byte": null,
+              "bit": null,
+              "store_as": "$purgeside2thres",
+              "logical_id": "",
+              "ComServiceData": "PM_NI_S2_DP_THRESH"
+            },
+            {
+              "name": "2170_223_0_4_1_pmNiPfmTestPass",
+              "byte": null,
+              "bit": null,
+              "store_as": "$purgeresultpass",
+              "logical_id": "",
+              "ComServiceData": "PM_NI_PFM_TEST_PASS"
+            },
+            {
+              "name": "2170_225_0_7_1_pmNiTestFailFlag",
+              "byte": null,
+              "bit": null,
+              "store_as": "$purgeresultfail",
+              "logical_id": "",
+              "ComServiceData": "PM_NI_TEST_FAIL_FLAG"
+            },
+            {
+              "name": "2170_58_0_2_1_envSwitchIsClosed",
+              "byte": null,
+              "bit": null,
+              "store_as": "$closedopen",
+              "logical_id": "",
+              "ComServiceData": "ENV_SWITCH_IS_CLOSED"
+            },
+            {
+              "name": "2170_177_2_0_0_pmNiInitRrMin",
+              "byte": null,
+              "bit": null,
+              "store_as": "$purgeinitminnew",
+              "logical_id": "",
+              "ComServiceData": "PM_NI_INIT_RR_MIN"
+            }
+          ]
+        },
+        {
+          "from": "4.2.3",
+          "items": [
+            {
+              "name": "2147_48_2_0_0_prgActFbkVlvFlow",
+              "byte": null,
+              "bit": null,
+              "store_as": "$purgeairflow",
+              "logical_id": "",
+              "ComServiceData": "PRG ACT FBK VLV FLOW"
+            }
+          ]
+        },
+        {
+          "from": "4.2.5",
+          "items": [
+            {
+              "name": "220AF0_3_2_0_0_fuelTankPressure",
+              "byte": null,
+              "bit": null,
+              "store_as": "$ftps",
+              "logical_id": "",
+              "ComServiceData": "Fuel Tank Pressure"
+            }
+          ]
+        },
+        {
+          "from": "4.2.7",
+          "items": [
+            {
+              "name": "220614_4_0_1_1_genEvapTestPassed",
+              "byte": null,
+              "bit": null,
+              "store_as": "$genevappass",
+              "logical_id": "",
+              "ComServiceData": "Gen Evap Test Passed"
+            },
+            {
+              "name": "220614_4_0_3_1_genEvapTestFailed",
+              "byte": null,
+              "bit": null,
+              "store_as": "$genevapfail",
+              "logical_id": "",
+              "ComServiceData": "Gen Evap Test Failed"
+            }
+          ]
+        },
+        {
+          "from": "4.2.9",
+          "items": [
+            {
+              "name": "220618_4_0_1_1_largeLeakTestPassed",
+              "byte": null,
+              "bit": null,
+              "store_as": "$leakpass",
+              "logical_id": "",
+              "ComServiceData": "Large Leak Test Passed"
+            },
+            {
+              "name": "220618_4_0_3_1_largeLeakTestFailed",
+              "byte": null,
+              "bit": null,
+              "store_as": "$leakfail",
+              "logical_id": "",
+              "ComServiceData": "Large Leak Test Failed"
+            },
+            {
+              "name": "220618_4_0_2_1_largeLeakTestComplete",
+              "byte": null,
+              "bit": null,
+              "store_as": "$largeleakcomplete",
+              "logical_id": "",
+              "ComServiceData": "Large Leak Test Complete"
+            }
+          ]
+        },
+        {
+          "from": "4.2.11",
+          "items": [
+            {
+              "name": "22061A_4_0_0_1_prgMonInternalTestCmplt",
+              "byte": null,
+              "bit": null,
+              "store_as": "$purgemoncomplete",
+              "logical_id": "",
+              "ComServiceData": "PRG MON INTERNAL TEST CMPLT"
+            }
+          ]
+        },
+        {
+          "from": "4.2.13",
+          "items": [
+            {
+              "name": "220499_3_2_0_0_obd2LargeLeakTimeLoThresh",
+              "byte": null,
+              "bit": null,
+              "store_as": "$leaktestthres",
+              "logical_id": "",
+              "ComServiceData": "OBD2_LARGE_LEAK_TIME_LO_THRESH"
+            }
+          ]
+        },
+        {
+          "from": "4.2.15",
+          "items": [
+            {
+              "name": "220498_3_2_0_0_obd2LargeLeakTimeResult",
+              "byte": null,
+              "bit": null,
+              "store_as": "$leaktestresult",
+              "logical_id": "",
+              "ComServiceData": "OBD2_LARGE_LEAK_TIME_RESULT"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "4.2.19",
+      "title": "",
+      "action": "goto",
+      "target": "4.2.1"
+    }
+  ],
+  "commands": {
+    "logical_definitions": [
+      {
+        "ecu": "PCM",
+        "xmit": "2201D5",
+        "identifier_type": "did",
+        "identifier": "$01D5",
+        "label": "Engine Speed",
+        "rx_tx": "RX",
+        "byte_index": 3,
+        "bit_index": 0,
+        "size_bytes": 2,
+        "size_bits": 0,
+        "data_type": "Linear",
+        "conversion": {
+          "kind": "linear",
+          "id": 564,
+          "name": "0 to 8160 RPM (1, 0)",
+          "units": "rpm",
+          "mask": "$FFFF",
+          "min_hex": "$0000",
+          "max_hex": "$1FE0",
+          "raw_min": "$0000",
+          "raw_max": "$1FE0",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "Unsigned",
+          "decimal_places": 0,
+          "factor_m": 1.0,
+          "offset_b": 0.0,
+          "scaled_min": 0.0,
+          "scaled_max": 8160.0
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "",
+          "rows_hint": "3 [0], Engine Speed",
+          "logical_id": "96"
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "2170",
+        "identifier_type": "lid",
+        "identifier": "$70",
+        "label": "PRG_ACT_DC",
+        "rx_tx": "RX",
+        "byte_index": 217,
+        "bit_index": 0,
+        "size_bytes": 2,
+        "size_bits": 0,
+        "data_type": "Linear",
+        "conversion": {
+          "kind": "linear",
+          "id": 6178,
+          "name": "0 to 100%DC (0.00305175,0,7)",
+          "units": "%DC",
+          "mask": "$FFFF",
+          "min_hex": "$0000",
+          "max_hex": "$8000",
+          "raw_min": "$0000",
+          "raw_max": "$8000",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "Unsigned",
+          "decimal_places": 7,
+          "factor_m": 0.00305175,
+          "offset_b": 0.0,
+          "scaled_min": 0.0,
+          "scaled_max": 99.999744
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$70 - ESIM / Purge Monitor",
+          "rows_hint": "Word Logical Definitions table: XMIT 2170 → RX Byte 217 Bit 0"
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "2170",
+        "identifier_type": "lid",
+        "identifier": "$70",
+        "label": "PM_NI_INIT_RR_PASS",
+        "rx_tx": "RX",
+        "byte_index": 223,
+        "bit_index": 5,
+        "size_bytes": 0,
+        "size_bits": 1,
+        "data_type": "Table",
+        "conversion": {
+          "kind": "table",
+          "id": 2029,
+          "name": "True/False",
+          "units": "",
+          "mask": "$1",
+          "min_hex": "$0",
+          "max_hex": "$0",
+          "raw_min": "",
+          "raw_max": "",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "",
+          "table": [
+            {
+              "raw": null,
+              "text": "True"
+            }
+          ]
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$70 - ESIM / Purge Monitor",
+          "rows_hint": "Word Logical Definitions table: XMIT 2170 → RX Byte 223 Bit 5"
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "2170",
+        "identifier_type": "lid",
+        "identifier": "$70",
+        "label": "PM_NI_INIT_RR_FAIL",
+        "rx_tx": "RX",
+        "byte_index": 223,
+        "bit_index": 6,
+        "size_bytes": 0,
+        "size_bits": 1,
+        "data_type": "Table",
+        "conversion": {
+          "kind": "table",
+          "id": 2029,
+          "name": "True/False",
+          "units": "",
+          "mask": "$1",
+          "min_hex": "$0",
+          "max_hex": "$0",
+          "raw_min": "",
+          "raw_max": "",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "",
+          "table": [
+            {
+              "raw": null,
+              "text": "True"
+            }
+          ]
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$70 - ESIM / Purge Monitor",
+          "rows_hint": "Word Logical Definitions table: XMIT 2170 → RX Byte 223 Bit 6"
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "2170",
+        "identifier_type": "lid",
+        "identifier": "$70",
+        "label": "PM_NI_INIT_S1_FTPS_VAL",
+        "rx_tx": "RX",
+        "byte_index": 179,
+        "bit_index": 0,
+        "size_bytes": 2,
+        "size_bits": 0,
+        "data_type": "Linear",
+        "conversion": {
+          "kind": "linear",
+          "id": 10108,
+          "name": "-32768 to 32767 Pa (1, 0, 0)",
+          "units": "Pa",
+          "mask": "$FFFF",
+          "min_hex": "$8000",
+          "max_hex": "$7FFF",
+          "raw_min": "$8000",
+          "raw_max": "$7FFF",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "Signed",
+          "decimal_places": 0,
+          "factor_m": 1.0,
+          "offset_b": 0.0,
+          "scaled_min": -32768.0,
+          "scaled_max": 32767.0
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$70 - ESIM / Purge Monitor",
+          "rows_hint": "Word Logical Definitions table: XMIT 2170 → RX Byte 179 Bit 0"
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "2170",
+        "identifier_type": "lid",
+        "identifier": "$70",
+        "label": "PM_NI_INT_RR_MAX",
+        "rx_tx": "RX",
+        "byte_index": 183,
+        "bit_index": 0,
+        "size_bytes": 2,
+        "size_bits": 0,
+        "data_type": "Linear",
+        "conversion": {
+          "kind": "linear",
+          "id": 10108,
+          "name": "-32768 to 32767 Pa (1, 0, 0)",
+          "units": "Pa",
+          "mask": "$FFFF",
+          "min_hex": "$8000",
+          "max_hex": "$7FFF",
+          "raw_min": "$8000",
+          "raw_max": "$7FFF",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "Signed",
+          "decimal_places": 0,
+          "factor_m": 1.0,
+          "offset_b": 0.0,
+          "scaled_min": -32768.0,
+          "scaled_max": 32767.0
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$70 - ESIM / Purge Monitor",
+          "rows_hint": "Word Logical Definitions table: XMIT 2170 → RX Byte 183 Bit 0"
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "2170",
+        "identifier_type": "lid",
+        "identifier": "$70",
+        "label": "PM_NI_S1_DP_TEST_PASS",
+        "rx_tx": "RX",
+        "byte_index": 223,
+        "bit_index": 1,
+        "size_bytes": 0,
+        "size_bits": 1,
+        "data_type": "Table",
+        "conversion": {
+          "kind": "table",
+          "id": 2029,
+          "name": "True/False",
+          "units": "",
+          "mask": "$1",
+          "min_hex": "$0",
+          "max_hex": "$0",
+          "raw_min": "",
+          "raw_max": "",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "",
+          "table": [
+            {
+              "raw": null,
+              "text": "True"
+            }
+          ]
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$70 - ESIM / Purge Monitor",
+          "rows_hint": "Word Logical Definitions table: XMIT 2170 → RX Byte 223 Bit 1"
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "2170",
+        "identifier_type": "lid",
+        "identifier": "$70",
+        "label": "PM_NI_S1_DP_TEST_FAIL",
+        "rx_tx": "RX",
+        "byte_index": 223,
+        "bit_index": 2,
+        "size_bytes": 0,
+        "size_bits": 1,
+        "data_type": "Table",
+        "conversion": {
+          "kind": "table",
+          "id": 2029,
+          "name": "True/False",
+          "units": "",
+          "mask": "$1",
+          "min_hex": "$0",
+          "max_hex": "$0",
+          "raw_min": "",
+          "raw_max": "",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "",
+          "table": [
+            {
+              "raw": null,
+              "text": "True"
+            }
+          ]
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$70 - ESIM / Purge Monitor",
+          "rows_hint": "Word Logical Definitions table: XMIT 2170 → RX Byte 223 Bit 2"
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "2170",
+        "identifier_type": "lid",
+        "identifier": "$70",
+        "label": "PM_NI_S1_DP_RSLT",
+        "rx_tx": "RX",
+        "byte_index": 187,
+        "bit_index": 0,
+        "size_bytes": 2,
+        "size_bits": 0,
+        "data_type": "Linear",
+        "conversion": {
+          "kind": "linear",
+          "id": 10108,
+          "name": "-32768 to 32767 Pa (1, 0, 0)",
+          "units": "Pa",
+          "mask": "$FFFF",
+          "min_hex": "$8000",
+          "max_hex": "$7FFF",
+          "raw_min": "$8000",
+          "raw_max": "$7FFF",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "Signed",
+          "decimal_places": 0,
+          "factor_m": 1.0,
+          "offset_b": 0.0,
+          "scaled_min": -32768.0,
+          "scaled_max": 32767.0
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$70 - ESIM / Purge Monitor",
+          "rows_hint": "Word Logical Definitions table: XMIT 2170 → RX Byte 187 Bit 0"
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "2170",
+        "identifier_type": "lid",
+        "identifier": "$70",
+        "label": "PM_NI_S1_DP_THRESH",
+        "rx_tx": "RX",
+        "byte_index": 189,
+        "bit_index": 0,
+        "size_bytes": 2,
+        "size_bits": 0,
+        "data_type": "Linear",
+        "conversion": {
+          "kind": "linear",
+          "id": 10108,
+          "name": "-32768 to 32767 Pa (1, 0, 0)",
+          "units": "Pa",
+          "mask": "$FFFF",
+          "min_hex": "$8000",
+          "max_hex": "$7FFF",
+          "raw_min": "$8000",
+          "raw_max": "$7FFF",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "Signed",
+          "decimal_places": 0,
+          "factor_m": 1.0,
+          "offset_b": 0.0,
+          "scaled_min": -32768.0,
+          "scaled_max": 32767.0
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$70 - ESIM / Purge Monitor",
+          "rows_hint": "Word Logical Definitions table: XMIT 2170 → RX Byte 189 Bit 0"
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "2170",
+        "identifier_type": "lid",
+        "identifier": "$70",
+        "label": "PM_NI_INIT_S2_FTPS_VAL",
+        "rx_tx": "RX",
+        "byte_index": 181,
+        "bit_index": 0,
+        "size_bytes": 2,
+        "size_bits": 0,
+        "data_type": "Linear",
+        "conversion": {
+          "kind": "linear",
+          "id": 10108,
+          "name": "-32768 to 32767 Pa (1, 0, 0)",
+          "units": "Pa",
+          "mask": "$FFFF",
+          "min_hex": "$8000",
+          "max_hex": "$7FFF",
+          "raw_min": "$8000",
+          "raw_max": "$7FFF",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "Signed",
+          "decimal_places": 0,
+          "factor_m": 1.0,
+          "offset_b": 0.0,
+          "scaled_min": -32768.0,
+          "scaled_max": 32767.0
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$70 - ESIM / Purge Monitor",
+          "rows_hint": "Word Logical Definitions table: XMIT 2170 → RX Byte 181 Bit 0"
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "2170",
+        "identifier_type": "lid",
+        "identifier": "$70",
+        "label": "PM_NI_S2_DP_TEST_PASS",
+        "rx_tx": "RX",
+        "byte_index": 224,
+        "bit_index": 3,
+        "size_bytes": 0,
+        "size_bits": 1,
+        "data_type": "Table",
+        "conversion": {
+          "kind": "table",
+          "id": 2029,
+          "name": "True/False",
+          "units": "",
+          "mask": "$1",
+          "min_hex": "$0",
+          "max_hex": "$0",
+          "raw_min": "",
+          "raw_max": "",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "",
+          "table": [
+            {
+              "raw": null,
+              "text": "True"
+            }
+          ]
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$70 - ESIM / Purge Monitor",
+          "rows_hint": "Word Logical Definitions table: XMIT 2170 → RX Byte 224 Bit 3"
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "2170",
+        "identifier_type": "lid",
+        "identifier": "$70",
+        "label": "PM_NI_S2_DP_TEST_FAIL",
+        "rx_tx": "RX",
+        "byte_index": 224,
+        "bit_index": 4,
+        "size_bytes": 0,
+        "size_bits": 1,
+        "data_type": "Table",
+        "conversion": {
+          "kind": "table",
+          "id": 2029,
+          "name": "True/False",
+          "units": "",
+          "mask": "$1",
+          "min_hex": "$0",
+          "max_hex": "$0",
+          "raw_min": "",
+          "raw_max": "",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "",
+          "table": [
+            {
+              "raw": null,
+              "text": "True"
+            }
+          ]
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$70 - ESIM / Purge Monitor",
+          "rows_hint": "Word Logical Definitions table: XMIT 2170 → RX Byte 224 Bit 4"
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "2170",
+        "identifier_type": "lid",
+        "identifier": "$70",
+        "label": "PM_NI_S2_DP_RSLT",
+        "rx_tx": "RX",
+        "byte_index": 201,
+        "bit_index": 0,
+        "size_bytes": 2,
+        "size_bits": 0,
+        "data_type": "Linear",
+        "conversion": {
+          "kind": "linear",
+          "id": 10108,
+          "name": "-32768 to 32767 Pa (1, 0, 0)",
+          "units": "Pa",
+          "mask": "$FFFF",
+          "min_hex": "$8000",
+          "max_hex": "$7FFF",
+          "raw_min": "$8000",
+          "raw_max": "$7FFF",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "Signed",
+          "decimal_places": 0,
+          "factor_m": 1.0,
+          "offset_b": 0.0,
+          "scaled_min": -32768.0,
+          "scaled_max": 32767.0
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$70 - ESIM / Purge Monitor",
+          "rows_hint": "Word Logical Definitions table: XMIT 2170 → RX Byte 201 Bit 0"
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "2170",
+        "identifier_type": "lid",
+        "identifier": "$70",
+        "label": "PM_NI_S2_DP_THRESH",
+        "rx_tx": "RX",
+        "byte_index": 203,
+        "bit_index": 0,
+        "size_bytes": 2,
+        "size_bits": 0,
+        "data_type": "Linear",
+        "conversion": {
+          "kind": "linear",
+          "id": 10108,
+          "name": "-32768 to 32767 Pa (1, 0, 0)",
+          "units": "Pa",
+          "mask": "$FFFF",
+          "min_hex": "$8000",
+          "max_hex": "$7FFF",
+          "raw_min": "$8000",
+          "raw_max": "$7FFF",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "Signed",
+          "decimal_places": 0,
+          "factor_m": 1.0,
+          "offset_b": 0.0,
+          "scaled_min": -32768.0,
+          "scaled_max": 32767.0
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$70 - ESIM / Purge Monitor",
+          "rows_hint": "Word Logical Definitions table: XMIT 2170 → RX Byte 203 Bit 0"
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "2170",
+        "identifier_type": "lid",
+        "identifier": "$70",
+        "label": "PM_NI_PFM_TEST_PASS",
+        "rx_tx": "RX",
+        "byte_index": 223,
+        "bit_index": 4,
+        "size_bytes": 0,
+        "size_bits": 1,
+        "data_type": "Table",
+        "conversion": {
+          "kind": "table",
+          "id": 2029,
+          "name": "True/False",
+          "units": "",
+          "mask": "$1",
+          "min_hex": "$0",
+          "max_hex": "$0",
+          "raw_min": "",
+          "raw_max": "",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "",
+          "table": [
+            {
+              "raw": null,
+              "text": "True"
+            }
+          ]
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$70 - ESIM / Purge Monitor",
+          "rows_hint": "Word Logical Definitions table: XMIT 2170 → RX Byte 223 Bit 4"
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "2170",
+        "identifier_type": "lid",
+        "identifier": "$70",
+        "label": "PM_NI_TEST_FAIL_FLAG",
+        "rx_tx": "RX",
+        "byte_index": 225,
+        "bit_index": 7,
+        "size_bytes": 0,
+        "size_bits": 1,
+        "data_type": "Table",
+        "conversion": {
+          "kind": "table",
+          "id": 2029,
+          "name": "True/False",
+          "units": "",
+          "mask": "$1",
+          "min_hex": "$0",
+          "max_hex": "$0",
+          "raw_min": "",
+          "raw_max": "",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "",
+          "table": [
+            {
+              "raw": null,
+              "text": "True"
+            }
+          ]
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$70 - ESIM / Purge Monitor",
+          "rows_hint": "Word Logical Definitions table: XMIT 2170 → RX Byte 225 Bit 7"
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "2170",
+        "identifier_type": "lid",
+        "identifier": "$70",
+        "label": "ENV_SWITCH_IS_CLOSED",
+        "rx_tx": "RX",
+        "byte_index": 58,
+        "bit_index": 2,
+        "size_bytes": 0,
+        "size_bits": 1,
+        "data_type": "Table",
+        "conversion": {
+          "kind": "table",
+          "id": 130,
+          "name": "True / False",
+          "units": "",
+          "mask": "$1",
+          "min_hex": "$0",
+          "max_hex": "$0",
+          "raw_min": "",
+          "raw_max": "",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "",
+          "table": [
+            {
+              "raw": null,
+              "text": "True"
+            }
+          ]
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$70 - ESIM / Purge Monitor",
+          "rows_hint": "Word Logical Definitions table: XMIT 2170 → RX Byte 58 Bit 2"
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "2170",
+        "identifier_type": "lid",
+        "identifier": "$70",
+        "label": "PM_NI_INIT_RR_MIN",
+        "rx_tx": "RX",
+        "byte_index": 177,
+        "bit_index": 0,
+        "size_bytes": 2,
+        "size_bits": 0,
+        "data_type": "Linear",
+        "conversion": {
+          "kind": "linear",
+          "id": 10108,
+          "name": "-32768 to 32767 Pa (1, 0, 0)",
+          "units": "Pa",
+          "mask": "$FFFF",
+          "min_hex": "$8000",
+          "max_hex": "$7FFF",
+          "raw_min": "$8000",
+          "raw_max": "$7FFF",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "Signed",
+          "decimal_places": 0,
+          "factor_m": 1.0,
+          "offset_b": 0.0,
+          "scaled_min": -32768.0,
+          "scaled_max": 32767.0
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$70 - ESIM / Purge Monitor",
+          "rows_hint": "Word Logical Definitions table: XMIT 2170 → RX Byte 177 Bit 0"
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "2147",
+        "identifier_type": "lid",
+        "identifier": "$47",
+        "label": "PRG ACT FBK VLV FLOW",
+        "rx_tx": "RX",
+        "byte_index": 48,
+        "bit_index": 0,
+        "size_bytes": 2,
+        "size_bits": 0,
+        "data_type": "Linear",
+        "conversion": {
+          "kind": "linear",
+          "id": 547,
+          "name": "0 to 63.999 g/s (.000977, 0)",
+          "units": "g/s",
+          "mask": "$FFFF",
+          "min_hex": "$0000",
+          "max_hex": "$FFFE",
+          "raw_min": "$0000",
+          "raw_max": "$FFFE",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "Unsigned",
+          "decimal_places": 4,
+          "factor_m": 0.0009767,
+          "offset_b": 0.0,
+          "scaled_min": 0.0,
+          "scaled_max": 64.0071
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$47 - Common Scan/New Fault Detected",
+          "rows_hint": "Word Logical Definitions table: XMIT 2147 → RX Byte 48 Bit 0"
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "220AF0",
+        "identifier_type": "did",
+        "identifier": "$0AF0",
+        "label": "Fuel Tank Pressure",
+        "rx_tx": "RX",
+        "byte_index": 3,
+        "bit_index": 0,
+        "size_bytes": 2,
+        "size_bits": 0,
+        "data_type": "Linear",
+        "conversion": {
+          "kind": "linear",
+          "id": 10132,
+          "name": "-32768 to 32767 Pa (1,0,2)",
+          "units": "Pa",
+          "mask": "$FFFF",
+          "min_hex": "$8000",
+          "max_hex": "$7FFF",
+          "raw_min": "$8000",
+          "raw_max": "$7FFF",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "Signed",
+          "decimal_places": 2,
+          "factor_m": 1.0,
+          "offset_b": 0.0,
+          "scaled_min": -32768.0,
+          "scaled_max": 32767.0
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$0AF0 - Fuel Tank Pressure ",
+          "rows_hint": "Word Logical Definitions table: XMIT 220AF0 → RX Byte 3 Bit 0"
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "220614",
+        "identifier_type": "did",
+        "identifier": "$0614",
+        "label": "Gen Evap Test Passed",
+        "rx_tx": "RX",
+        "byte_index": 4,
+        "bit_index": 1,
+        "size_bytes": 0,
+        "size_bits": 1,
+        "data_type": "Table",
+        "conversion": {
+          "kind": "table",
+          "id": 130,
+          "name": "True / False",
+          "units": "",
+          "mask": "$1",
+          "min_hex": "$0",
+          "max_hex": "$0",
+          "raw_min": "",
+          "raw_max": "",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "",
+          "table": [
+            {
+              "raw": null,
+              "text": "True"
+            }
+          ]
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$0614 - ENV_GEN_EVAP_TM_MIMIC",
+          "rows_hint": "Word Logical Definitions table: XMIT 220614 → RX Byte 4 Bit 1"
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "220614",
+        "identifier_type": "did",
+        "identifier": "$0614",
+        "label": "Gen Evap Test Failed",
+        "rx_tx": "RX",
+        "byte_index": 4,
+        "bit_index": 3,
+        "size_bytes": 0,
+        "size_bits": 1,
+        "data_type": "Table",
+        "conversion": {
+          "kind": "table",
+          "id": 130,
+          "name": "True / False",
+          "units": "",
+          "mask": "$1",
+          "min_hex": "$0",
+          "max_hex": "$0",
+          "raw_min": "",
+          "raw_max": "",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "",
+          "table": [
+            {
+              "raw": null,
+              "text": "True"
+            }
+          ]
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$0614 - ENV_GEN_EVAP_TM_MIMIC",
+          "rows_hint": "Word Logical Definitions table: XMIT 220614 → RX Byte 4 Bit 3"
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "220618",
+        "identifier_type": "did",
+        "identifier": "$0618",
+        "label": "Large Leak Test Passed",
+        "rx_tx": "RX",
+        "byte_index": 4,
+        "bit_index": 1,
+        "size_bytes": 0,
+        "size_bits": 1,
+        "data_type": "Table",
+        "conversion": {
+          "kind": "table",
+          "id": 130,
+          "name": "True / False",
+          "units": "",
+          "mask": "$1",
+          "min_hex": "$0",
+          "max_hex": "$0",
+          "raw_min": "",
+          "raw_max": "",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "",
+          "table": [
+            {
+              "raw": null,
+              "text": "True"
+            }
+          ]
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$0618 - ENV_LRG_LEAK_TM_MIMIC",
+          "rows_hint": "Word Logical Definitions table: XMIT 220618 → RX Byte 4 Bit 1"
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "220618",
+        "identifier_type": "did",
+        "identifier": "$0618",
+        "label": "Large Leak Test Failed",
+        "rx_tx": "RX",
+        "byte_index": 4,
+        "bit_index": 3,
+        "size_bytes": 0,
+        "size_bits": 1,
+        "data_type": "Table",
+        "conversion": {
+          "kind": "table",
+          "id": 130,
+          "name": "True / False",
+          "units": "",
+          "mask": "$1",
+          "min_hex": "$0",
+          "max_hex": "$0",
+          "raw_min": "",
+          "raw_max": "",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "",
+          "table": [
+            {
+              "raw": null,
+              "text": "True"
+            }
+          ]
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$0618 - ENV_LRG_LEAK_TM_MIMIC",
+          "rows_hint": "Word Logical Definitions table: XMIT 220618 → RX Byte 4 Bit 3"
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "220618",
+        "identifier_type": "did",
+        "identifier": "$0618",
+        "label": "Large Leak Test Complete",
+        "rx_tx": "RX",
+        "byte_index": 4,
+        "bit_index": 2,
+        "size_bytes": 0,
+        "size_bits": 1,
+        "data_type": "Table",
+        "conversion": {
+          "kind": "table",
+          "id": 130,
+          "name": "True / False",
+          "units": "",
+          "mask": "$1",
+          "min_hex": "$0",
+          "max_hex": "$0",
+          "raw_min": "",
+          "raw_max": "",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "",
+          "table": [
+            {
+              "raw": null,
+              "text": "True"
+            }
+          ]
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$0618 - ENV_LRG_LEAK_TM_MIMIC",
+          "rows_hint": "Word Logical Definitions table: XMIT 220618 → RX Byte 4 Bit 2"
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "22061A",
+        "identifier_type": "did",
+        "identifier": "$061A",
+        "label": "PRG MON INTERNAL TEST CMPLT",
+        "rx_tx": "RX",
+        "byte_index": 4,
+        "bit_index": 0,
+        "size_bytes": 0,
+        "size_bits": 1,
+        "data_type": "Table",
+        "conversion": {
+          "kind": "table",
+          "id": 130,
+          "name": "True / False",
+          "units": "",
+          "mask": "$1",
+          "min_hex": "$0",
+          "max_hex": "$0",
+          "raw_min": "",
+          "raw_max": "",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "",
+          "table": [
+            {
+              "raw": null,
+              "text": "True"
+            }
+          ]
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$061A - ENV_PRG_MON_TEST_STATUS",
+          "rows_hint": "Word Logical Definitions table: XMIT 22061A → RX Byte 4 Bit 0"
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "220499",
+        "identifier_type": "did",
+        "identifier": "$0499",
+        "label": "OBD2_LARGE_LEAK_TIME_LO_THRESH",
+        "rx_tx": "RX",
+        "byte_index": 3,
+        "bit_index": 0,
+        "size_bytes": 2,
+        "size_bits": 0,
+        "data_type": "Linear",
+        "conversion": {
+          "kind": "linear",
+          "id": 626,
+          "name": "0 to 655.35 s (.01, 0)",
+          "units": "seconds",
+          "mask": "$FFFF",
+          "min_hex": "$0000",
+          "max_hex": "$FFFF",
+          "raw_min": "$0000",
+          "raw_max": "$FFFF",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "Unsigned",
+          "decimal_places": 2,
+          "factor_m": 0.01,
+          "offset_b": 0.0,
+          "scaled_min": 0.0,
+          "scaled_max": 655.35
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$0499 - OBD2_LARGE_LEAK_TIME_LO_THRESH",
+          "rows_hint": "Word Logical Definitions table: XMIT 220499 → RX Byte 3 Bit 0"
+        }
+      },
+      {
+        "ecu": "PCM",
+        "xmit": "220498",
+        "identifier_type": "did",
+        "identifier": "$0498",
+        "label": "OBD2_LARGE_LEAK_TIME_RESULT",
+        "rx_tx": "RX",
+        "byte_index": 3,
+        "bit_index": 0,
+        "size_bytes": 2,
+        "size_bits": 0,
+        "data_type": "Linear",
+        "conversion": {
+          "kind": "linear",
+          "id": 626,
+          "name": "0 to 655.35 s (.01, 0)",
+          "units": "seconds",
+          "mask": "$FFFF",
+          "min_hex": "$0000",
+          "max_hex": "$FFFF",
+          "raw_min": "$0000",
+          "raw_max": "$FFFF",
+          "length_type": "",
+          "encoding_type": "",
+          "sign": "Unsigned",
+          "decimal_places": 2,
+          "factor_m": 0.01,
+          "offset_b": 0.0,
+          "scaled_min": 0.0,
+          "scaled_max": 655.35
+        },
+        "source_trace": {
+          "primary_sheet": "Read Write Data",
+          "identifier_block": "$0498 - OBD2_LARGE_LEAK_TIME_RESULT",
+          "rows_hint": "Word Logical Definitions table: XMIT 220498 → RX Byte 3 Bit 0"
+        }
+      }
+    ],
+    "xmit_definitions": [
+      {
+        "ecu": "PCM",
+        "xmit": "310A",
+        "service": "$31",
+        "subfunction": "$0A",
+        "identifier_type": "routine_id",
+        "identifier": "$0A",
+        "purpose": "ESIM Forced Monitor Test Routine Start",
+        "positive_response_prefix": "710A",
+        "source_trace": {
+          "sheet": "Routines",
+          "identifier_block": "$0A - ESIM Forced Monitor Test Routine Start",
+          "rows_hint": " - IO Control ..."
+        },
+        "value_to_write_variable": ""
+      }
+    ]
+  },
+  "variables": [
+    {
+      "name_var": "$rpm",
+      "type": "HexNumber"
+    },
+    {
+      "name_var": "$purgevalve",
+      "type": "String"
+    },
+    {
+      "name_var": "$purgeinitpass",
+      "type": "String"
+    },
+    {
+      "name_var": "$purgeinitfail",
+      "type": "String"
+    },
+    {
+      "name_var": "$purgeinitact",
+      "type": "String"
+    },
+    {
+      "name_var": "$purgeinitthres",
+      "type": "String"
+    },
+    {
+      "name_var": "$purgeside1pass",
+      "type": "String"
+    },
+    {
+      "name_var": "$purgeside1fail",
+      "type": "String"
+    },
+    {
+      "name_var": "$purgeside1result",
+      "type": "String"
+    },
+    {
+      "name_var": "$purgeside1thres",
+      "type": "String"
+    },
+    {
+      "name_var": "$purgeside2resultinit",
+      "type": "String"
+    },
+    {
+      "name_var": "$purgeside2pass",
+      "type": "String"
+    },
+    {
+      "name_var": "$purgeside2fail",
+      "type": "String"
+    },
+    {
+      "name_var": "$purgeside2result",
+      "type": "String"
+    },
+    {
+      "name_var": "$purgeside2thres",
+      "type": "String"
+    },
+    {
+      "name_var": "$purgeresultpass",
+      "type": "String"
+    },
+    {
+      "name_var": "$purgeresultfail",
+      "type": "String"
+    },
+    {
+      "name_var": "$closedopen",
+      "type": "String"
+    },
+    {
+      "name_var": "$purgeinitminnew",
+      "type": "String"
+    },
+    {
+      "name_var": "$purgeairflow",
+      "type": "String"
+    },
+    {
+      "name_var": "$ftps",
+      "type": "String"
+    },
+    {
+      "name_var": "$genevappass",
+      "type": "String"
+    },
+    {
+      "name_var": "$genevapfail",
+      "type": "String"
+    },
+    {
+      "name_var": "$leakpass",
+      "type": "String"
+    },
+    {
+      "name_var": "$leakfail",
+      "type": "String"
+    },
+    {
+      "name_var": "$largeleakcomplete",
+      "type": "String"
+    },
+    {
+      "name_var": "$purgemoncomplete",
+      "type": "String"
+    },
+    {
+      "name_var": "$leaktestthres",
+      "type": "String"
+    },
+    {
+      "name_var": "$leaktestresult",
+      "type": "String"
+    },
+    {
+      "name_var": "$tableData",
+      "type": "String"
+    }
+  ],
+  "Javascript": [
+    {
+      "function": "combineXml",
+      "code": "function combineXml() {\nvar outputXml = \"\";\nfor (i=0; i<arguments.length; i++) {\noutputXml += arguments[i];\n}\nreturn wrapContentInTags(\"tableData\", outputXml);\n}",
+      "explanation": "Combines multiple XML arguments into a single XML string wrapped in tableData tags"
+    },
+    {
+      "function": "wrapContentInTags",
+      "code": "function wrapContentInTags(tagName, content) {\nreturn \"<\" + tagName + \">\" + content + \"</\" + tagName + \">\";\n}",
+      "explanation": "Wraps content in specified XML tags"
+    }
+  ]
+}
